@@ -263,7 +263,7 @@ export default function EventsPage({ setView, currentUser, userRole, setSelected
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-3xl max-h-[92vh] rounded-3xl shadow-2xl text-slate-800 dark:text-slate-100 relative overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-3xl max-h-[92vh] rounded-3xl shadow-2xl text-slate-800 dark:text-slate-100 relative overflow-hidden flex flex-col animate-modal-enter"
           >
             <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
               <div className="min-w-0">

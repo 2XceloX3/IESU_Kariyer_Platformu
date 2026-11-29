@@ -1137,7 +1137,7 @@ export default function FloatingChatWidget({ setView, currentUser: propsCurrentU
          ═══════════════════════════════════════════════════════════════════ */}
       {isOpen && (
         <div 
-          className={`bg-white dark:bg-[#0f172a] w-[calc(100vw-1.5rem)] max-w-[430px] rounded-3xl shadow-2xl overflow-hidden flex flex-col transition-all animate-slide-up ${
+          className={`bg-white dark:bg-[#0f172a] w-[calc(100vw-1.5rem)] max-w-[430px] rounded-3xl shadow-2xl overflow-hidden flex flex-col transition-all animate-modal-enter ${
             isStaff ? 'border-2 border-indigo-400/70 shadow-[0_20px_60px_-15px_rgba(67,56,202,0.4)]' :
             isAdmin ? 'border-2 border-amber-400/90 shadow-[0_20px_60px_-15px_rgba(245,158,11,0.45)]' : 'border border-slate-200'
           }`} 
@@ -3792,7 +3792,7 @@ export default function FloatingChatWidget({ setView, currentUser: propsCurrentU
         <button 
           onClick={() => setIsOpen(true)}
           data-testid={isStaff ? 'staff-floating-chat-btn' : 'floating-chat-btn'}
-          className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full text-white shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 relative group cursor-pointer border-2 border-white/40 ${getLauncherGradient()}`}
+          className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full text-white shadow-2xl flex items-center justify-center ui-press ui-hover-scale relative group cursor-pointer border-2 border-white/40 ${getLauncherGradient()}`}
           title={
             isStaff ? "Personel Mesaj & Talep Merkezi" :
             isAdmin ? "Kariyer Geliştirme İletişim Merkezi" :
@@ -3818,7 +3818,7 @@ export default function FloatingChatWidget({ setView, currentUser: propsCurrentU
           )}
 
           {totalBadge > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-6 h-6 px-1 bg-red-600 text-white rounded-full border-2 border-white flex items-center justify-center text-[11px] font-black shadow-md animate-bounce">
+            <span className="absolute -top-1 -right-1 min-w-6 h-6 px-1 bg-red-600 text-white rounded-full border-2 border-white flex items-center justify-center text-[11px] font-black shadow-md tabular-figures">
               {totalBadge}
             </span>
           )}

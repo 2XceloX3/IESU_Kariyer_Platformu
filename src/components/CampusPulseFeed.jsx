@@ -853,7 +853,7 @@ export default function CampusPulseFeed({ currentUser, setView, onBack }) {
                                 >
                                   {post.votedOptionId && (
                                     <div
-                                      className="absolute inset-y-0 left-0 bg-[#990000]/10 transition-all duration-500"
+                                      className="absolute inset-y-0 left-0 bg-[#990000]/10 transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                                       style={{ width: `${pct}%` }}
                                     />
                                   )}

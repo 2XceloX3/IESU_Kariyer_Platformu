@@ -639,7 +639,7 @@ export default function JobsAndInternships({
                 </div>
               </div>
               {(isCompanyBranch || isStaffOrAdmin) && (
-                <button onClick={()=>setIsCreatingJob(true)} className={`text-white px-4 py-2 rounded-xl font-black text-[13px] shadow-md hover:shadow-lg flex items-center gap-1.5 shrink-0 hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer ${isStaffOrAdmin ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700' : 'bg-blue-950 hover:bg-slate-900'}`}>
+                <button onClick={()=>setIsCreatingJob(true)} className={`text-white px-4 py-2 rounded-xl font-black text-[13px] shadow-md hover:shadow-lg flex items-center gap-1.5 shrink-0 hover:-translate-y-0.5 ui-press cursor-pointer ${isStaffOrAdmin ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700' : 'bg-blue-950 hover:bg-slate-900'}`}>
                   <span className="text-lg leading-none">+</span> <span className="hidden sm:inline">Yeni İlan Oluştur</span>
                 </button>
               )}
@@ -674,7 +674,7 @@ export default function JobsAndInternships({
               {isStudentBranch && (
                 <button 
                   onClick={() => setShowDocSubmitModal(true)} 
-                  className={`px-4 py-2 bg-gradient-to-r ${theme.accentLine} text-white rounded-full text-[12px] font-black shadow-md hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ml-auto border border-white/30`}
+                  className={`px-4 py-2 bg-gradient-to-r ${theme.accentLine} text-white rounded-full text-[12px] font-black shadow-md ui-press ui-hover-scale flex items-center gap-1.5 shrink-0 cursor-pointer ml-auto border border-white/30`}
                 >
                   <FileText size={14} /> Staj & Evrak Yükle (Havuz)
                 </button>
@@ -1006,7 +1006,7 @@ export default function JobsAndInternships({
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div className="bg-emerald-50 px-5 py-4 border-b border-emerald-100 flex items-center gap-2"><FileText size={16} className="text-emerald-700"/><h4 className="font-bold text-emerald-800 text-[14px]">Görsel Kılavuz ve Formlar</h4></div>
                 <div className="p-5 flex items-center justify-center bg-gray-50 h-52 overflow-hidden group">
-                  <img src="https://www.esenyurt.edu.tr/uploads/2025/08/y2j65ag3nsq19-gonullu-staj-formu.jpg" alt="İsteğe Bağlı Staj İnfografik" className="w-full h-full object-contain cursor-zoom-in group-hover:scale-105 transition-transform duration-500" onError={(e)=>{if(e.target.src.includes('2025/08')){e.target.src='https://www.esenyurt.edu.tr/uploads/2023/11/y2j65ag3nsq19-gonullu-staj-formu.jpg';}}} />
+                  <img src="https://www.esenyurt.edu.tr/uploads/2025/08/y2j65ag3nsq19-gonullu-staj-formu.jpg" alt="İsteğe Bağlı Staj İnfografik" className="w-full h-full object-contain cursor-zoom-in group-hover:scale-105 transition-transform duration-200 ease-emil-out" onError={(e)=>{if(e.target.src.includes('2025/08')){e.target.src='https://www.esenyurt.edu.tr/uploads/2023/11/y2j65ag3nsq19-gonullu-staj-formu.jpg';}}} />
                 </div>
                 <div className="p-5 border-t border-gray-100"><a href="https://www.esenyurt.edu.tr/icerik/4540-kariyer-gelistirme-ofisi-koordinatorlugu-formlar-ve-belgeler" target="_blank" rel="noreferrer" className="w-full bg-[#990000] hover:bg-red-800 text-white py-3 rounded-xl font-bold text-[13px] transition flex items-center justify-center gap-2">Tüm Formlar Sayfasına Git <ExternalLink size={15}/></a></div>
               </div>

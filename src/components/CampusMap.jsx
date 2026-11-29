@@ -185,7 +185,7 @@ export default function CampusMap({ setView, currentUser, userRole, setSelectedU
             
             {/* Grid base */}
             <div 
-              className="relative w-full max-w-4xl aspect-[4/3] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 rounded-3xl border-4 border-slate-800 shadow-[0_30px_60px_rgba(0,0,0,0.8)] transition-all duration-700"
+              className="relative w-full max-w-4xl aspect-[4/3] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 rounded-3xl border-4 border-slate-800 shadow-[0_30px_60px_rgba(0,0,0,0.8)] transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
               style={{ 
                 transform: `rotateX(${perspectiveX}deg) rotateZ(${perspectiveZ}deg)`, 
                 transformStyle: 'preserve-3d', 

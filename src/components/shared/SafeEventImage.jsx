@@ -60,7 +60,7 @@ export default function SafeEventImage({
         alt={alt}
         loading="lazy"
         onError={handleError}
-        className={`relative z-10 w-full h-full ${fitClass} transition-transform duration-500 group-hover:scale-[1.03] ${imgClassName}`}
+        className={`relative z-10 w-full h-full ${fitClass} transition-transform duration-200 ease-emil-out group-hover:scale-[1.03] ${imgClassName}`}
       />
     </div>
   );

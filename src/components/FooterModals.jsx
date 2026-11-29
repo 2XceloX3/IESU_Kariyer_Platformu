@@ -131,7 +131,7 @@ export default function FooterModals({ activeModal, onClose, setView }) {
     >
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 animate-slide-up relative"
+        className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 animate-modal-enter relative"
       >
         {/* Header */}
         <div className="p-5 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">

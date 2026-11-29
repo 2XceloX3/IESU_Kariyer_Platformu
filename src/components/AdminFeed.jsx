@@ -169,12 +169,12 @@ export default function AdminFeed({ setView, setSelectedUserId, currentUser, use
           <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center justify-center pointer-events-none z-20">
             {isStaffPortal ? (
               <span className="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-900 shadow-lg shadow-slate-900/25 border-2 border-indigo-300/50 flex items-center gap-2 whitespace-nowrap shrink-0">
-                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+                <span className="w-2 h-2 rounded-full bg-emerald-300 ring-2 ring-white/25 shrink-0"></span>
                 🏛️ KURUMSAL PERSONEL & KGM ÇALIŞMA PORTALI
               </span>
             ) : (
               <span className="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 shadow-lg shadow-amber-500/25 border-2 border-yellow-300/60 flex items-center gap-2 whitespace-nowrap shrink-0">
-                <span className="w-2 h-2 rounded-full bg-yellow-200 animate-pulse shrink-0"></span>
+                <span className="w-2 h-2 rounded-full bg-yellow-200 ring-2 ring-white/25 shrink-0"></span>
                 👑 SÜPER YÖNETİCİ & KGM KONTROL PORTALI
               </span>
             )}
@@ -239,7 +239,7 @@ export default function AdminFeed({ setView, setSelectedUserId, currentUser, use
                   : 'SÜPER YÖNETİCİ & KOORDİNASYON MERKEZİ'}
               </p>
               
-              <div className="grid grid-cols-4 gap-1 border-y border-slate-100 py-3 text-center">
+              <div className="grid grid-cols-2 gap-2 border-y border-slate-100 py-3 text-center tabular-figures">
                 <div 
                   onClick={() => { 
                     const store = useAppStore.getState(); 
@@ -706,7 +706,7 @@ export default function AdminFeed({ setView, setSelectedUserId, currentUser, use
                   <p className="text-[11px] text-amber-200/80 font-medium">Reaktif Platform Sayaçları</p>
                 </div>
               </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white/25"></span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">

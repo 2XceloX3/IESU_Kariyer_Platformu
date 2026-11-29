@@ -1454,7 +1454,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
       {/* ─── MODAL: YENİ RESMÎ PROTOKOL EKLEME ─── */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto animate-scale-in">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto animate-modal-enter">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <h3 className="font-black text-slate-900 text-base">Yeni Resmî İş Birliği Protokolü</h3>
@@ -1679,7 +1679,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
       {/* ─── MODAL: PROTOKOL YENİLEME / UZATMA ─── */}
       {showRenewModal && selectedProtocol && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-scale-in">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-modal-enter">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <h3 className="font-black text-slate-900 text-base">Protokol Süre ve Kontenjan Yenileme</h3>
@@ -1763,7 +1763,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
       {/* ─── MODAL: DETAY GÖRÜNÜMÜ ─── */}
       {showDetailModal && selectedProtocol && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-scale-in space-y-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-modal-enter space-y-4">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3">
                 <SafeAvatar
@@ -1858,7 +1858,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
       {/* ─── MODAL: YENİ SEKTÖR HAMİSİ EKLEME ─── */}
       {showAddMentorModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-scale-in max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-modal-enter max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <h3 className="font-black text-slate-900 text-base">Yeni Sektör Hamisi / Danışma Kurulu Üyesi</h3>
@@ -2018,7 +2018,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
       {/* ─── MODAL: RESMÎ SENATO RAPORU CANLI ÖNİZLEME ─── */}
       {showSenatePreviewModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-scale-in max-h-[92vh] overflow-y-auto space-y-6">
+          <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-modal-enter max-h-[92vh] overflow-y-auto space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#990000] text-white font-black flex items-center justify-center text-xs tracking-wider">

@@ -1045,7 +1045,7 @@ export default function CareerNetwork({
       {/* ─── MODAL: KURUL & KATILIMCI DETAYI ─── */}
       {selectedParticipantModal && (
         <div className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl relative animate-scale-up space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl relative animate-modal-enter space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-red-50 text-[#990000] flex items-center justify-center shrink-0 border border-red-100 font-black">
@@ -1123,7 +1123,7 @@ export default function CareerNetwork({
       {/* ─── MODAL: SANAYİ PROTOKOL ORTAĞI DETAYI ─── */}
       {selectedCompanyModal && (
         <div className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl relative animate-scale-up space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl relative animate-modal-enter space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
@@ -1200,7 +1200,7 @@ export default function CareerNetwork({
       {/* ─── MODAL: STAJ KONTENJANI DETAYI ─── */}
       {selectedInternshipModal && (
         <div className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl relative animate-scale-up space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl relative animate-modal-enter space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200 inline-block mb-1">
@@ -1267,7 +1267,7 @@ export default function CareerNetwork({
       {/* ─── GENEL LİSTE MODALLARI (Tümünü Gör) ─── */}
       {activeModal && (
         <div className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden space-y-5 animate-scale-up">
+          <div className="bg-white rounded-3xl border border-slate-200 max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden space-y-5 animate-modal-enter">
             
             {/* Header */}
             <div className="flex items-center justify-between border-b pb-4 border-slate-100">

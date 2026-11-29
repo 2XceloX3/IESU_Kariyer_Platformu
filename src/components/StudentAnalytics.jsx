@@ -498,7 +498,7 @@ export default function StudentAnalytics({ setView, currentUser, userRole, previ
 
             {/* Card 2: Views */}
             <motion.div variants={itemVars} className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
-              <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform duration-500">
+              <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform duration-200 ease-emil-out">
                 <Eye size={120} className="text-[#990000]" />
               </div>
               <div className="relative z-10 flex flex-col justify-between h-full">
@@ -517,7 +517,7 @@ export default function StudentAnalytics({ setView, currentUser, userRole, previ
             
             {/* Card 3: Searches */}
             <motion.div variants={itemVars} className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
-              <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform duration-500">
+              <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform duration-200 ease-emil-out">
                 <Search size={120} className="text-purple-600" />
               </div>
               <div className="relative z-10 flex flex-col justify-between h-full">
@@ -536,7 +536,7 @@ export default function StudentAnalytics({ setView, currentUser, userRole, previ
 
             {/* Card 4: Ranking */}
             <motion.div variants={itemVars} className="bg-gradient-to-br from-red-800 via-[#990000] to-rose-900 rounded-3xl border border-red-800 p-6 shadow-lg relative overflow-hidden group text-white">
-              <div className="absolute -right-8 -top-8 text-white/10 group-hover:rotate-12 transition-transform duration-700">
+              <div className="absolute -right-8 -top-8 text-white/10 group-hover:rotate-12 transition-transform duration-300 ease-emil-out">
                 <Award size={150} />
               </div>
               <div className="relative z-10 flex flex-col justify-between h-full">

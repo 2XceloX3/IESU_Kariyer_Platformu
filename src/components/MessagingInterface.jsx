@@ -1309,7 +1309,7 @@ export default function MessagingInterface({ previousView, currentUser, userRole
               )}
 
               {showEmojiPicker && (
-                <div className="absolute bottom-16 left-2 sm:left-10 bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.25)] border border-slate-200/90 p-3.5 w-80 sm:w-96 h-80 flex flex-col z-40 animate-scale-up">
+                <div className="absolute bottom-16 left-2 sm:left-10 bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.25)] border border-slate-200/90 p-3.5 w-80 sm:w-96 h-80 flex flex-col z-40 animate-modal-enter">
                   {/* Category Tabs */}
                   <div className="flex gap-1 border-b border-slate-100 pb-2 mb-2 overflow-x-auto custom-scrollbar shrink-0">
                     {EMOJI_CATEGORIES.map(cat => (
@@ -1640,7 +1640,7 @@ export default function MessagingInterface({ previousView, currentUser, userRole
       {/* MODAL: Yeni Mesaj / Kişi Arama Modalı (Kalem Düğmesinden Açılır) */}
       {isNewChatModalOpen && (
         <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] animate-scale-up">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] animate-modal-enter">
             <div className="bg-[#990000] text-white p-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Edit3 size={18} />
@@ -1722,7 +1722,7 @@ export default function MessagingInterface({ previousView, currentUser, userRole
       {/* MODAL: Yeni Grup Kurma Modalı */}
       {showGroupModal && (
         <div className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] animate-scale-up">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] animate-modal-enter">
             <div className="bg-[#990000] text-white p-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Users size={18} />

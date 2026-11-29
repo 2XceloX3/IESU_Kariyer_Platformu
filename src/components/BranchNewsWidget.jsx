@@ -181,7 +181,7 @@ export default function BranchNewsWidget({ branch, currentUser }) {
       {/* ─── ESKİ GÖRÜNÜMÜNE SADIK ULTRA-ŞIK KGM HABERLERİ KARTI ─── */}
       <div className="relative bg-white dark:bg-[#111827] rounded-[24px] border border-slate-100 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden group">
         {/* Ambient Glow */}
-        <div className={`absolute top-0 right-0 w-32 h-32 ${cfg.glow} rounded-full blur-3xl -mr-10 -mt-10 transition-transform duration-700 group-hover:scale-150 pointer-events-none`}></div>
+        <div className={`absolute top-0 right-0 w-32 h-32 ${cfg.glow} rounded-full blur-3xl -mr-10 -mt-10 transition-transform duration-300 ease-emil-out group-hover:scale-150 pointer-events-none`}></div>
         
         <div className="p-5 sm:p-6 relative z-10">
           {/* Card Header */}
@@ -243,7 +243,7 @@ export default function BranchNewsWidget({ branch, currentUser }) {
           onClick={() => setSelectedNewsItem(null)}
         >
           <div 
-            className="bg-white dark:bg-[#131c31] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col animate-in fade-in zoom-in duration-200"
+            className="bg-white dark:bg-[#131c31] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col animate-modal-enter"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}

@@ -169,7 +169,7 @@ export default function BMICalculatorModal({ isOpen = true, onClose, setView }) 
     >
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 animate-slide-up relative my-auto max-h-[90vh] flex flex-col z-[1000000]"
+        className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 animate-modal-enter relative my-auto max-h-[90vh] flex flex-col z-[1000000]"
       >
         {/* Modal Header - Google Stitch Crimson Theme */}
         <div className="bg-gradient-to-r from-[#990000] via-[#7A0000] to-[#5C0000] p-5 sm:p-6 text-white relative overflow-hidden shadow-md shrink-0">
@@ -357,7 +357,7 @@ export default function BMICalculatorModal({ isOpen = true, onClose, setView }) 
                   </div>
                   {/* Dynamic Arrow Indicator */}
                   <div 
-                    className="absolute top-0 -ml-2.5 transition-all duration-500 ease-out flex flex-col items-center pointer-events-none"
+                    className="absolute top-0 -ml-2.5 transition-[transform,box-shadow,opacity] duration-200 ease-emil-out ease-out flex flex-col items-center pointer-events-none"
                     style={{ left: `${result.pointerPercent}%` }}
                   >
                     <ArrowDown size={18} className="text-slate-900 fill-slate-900 animate-bounce" />

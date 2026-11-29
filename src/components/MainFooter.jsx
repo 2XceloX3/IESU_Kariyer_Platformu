@@ -178,9 +178,9 @@ export default function MainFooter({ setView }) {
             <div className="space-y-3 text-xs text-red-100 font-medium">
               <div className="flex items-start gap-2.5">
                 <Mail size={16} className="text-white shrink-0 mt-0.5" />
-                <div>
+                <div className="min-w-0">
                   <span className="text-[10px] uppercase text-red-200 block font-black tracking-wider">E-Posta</span>
-                  <a href={`mailto:${tenant.supportEmail || 'kariyer@esenyurt.edu.tr'}`} className="hover:text-white transition font-bold text-white">{tenant.supportEmail || 'kariyer@esenyurt.edu.tr'}</a>
+                  <a href={`mailto:${tenant.supportEmail || 'kariyer@esenyurt.edu.tr'}`} className="hover:text-white transition font-bold text-white break-all">{tenant.supportEmail || 'kariyer@esenyurt.edu.tr'}</a>
                 </div>
               </div>
 
@@ -224,13 +224,13 @@ export default function MainFooter({ setView }) {
                     placeholder="E-posta adresiniz..."
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full p-3 bg-red-950/60 border border-red-700/80 rounded-xl text-xs text-white placeholder-red-200/60 focus:outline-none focus:ring-2 focus:ring-white font-medium shadow-inner"
+                    className="w-full py-3 pl-3 pr-28 bg-red-950/60 border border-red-700/80 rounded-xl text-xs text-white placeholder-red-200/60 focus:outline-none focus:ring-2 focus:ring-white font-medium shadow-inner"
                   />
                   <button
                     type="submit"
-                    className="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 bg-white text-[#990000] hover:bg-slate-100 rounded-lg text-xs font-black transition flex items-center gap-1 cursor-pointer shadow"
+                    className="ui-press absolute right-1.5 top-1.5 bottom-1.5 px-3.5 bg-white text-[#990000] hover:bg-slate-100 rounded-lg text-xs font-black flex items-center gap-1 cursor-pointer shadow"
                   >
-                    <Send size={12} /> Gönder
+                    <Send size={12} className="shrink-0" /> Gönder
                   </button>
                 </div>
 

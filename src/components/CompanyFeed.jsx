@@ -261,7 +261,7 @@ export default function CompanyFeed({
           {/* CENTER: Corporate Portal Badge */}
           <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center justify-center pointer-events-none z-20">
             <span className="px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider text-white bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-950 shadow-md shadow-blue-950/30 border border-blue-400/30 flex items-center gap-2 whitespace-nowrap shrink-0">
-              <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-amber-300 ring-2 ring-white/25 shrink-0" />
               FİRMA &amp; SANAYİ İŞ BİRLİĞİ PORTALI
             </span>
           </div>
@@ -1057,7 +1057,7 @@ export default function CompanyFeed({
               useAppStore.getState().setActivePortalBranch?.('company');
               setIsCreatingJob(true);
             }}
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-blue-300/40 cursor-pointer"
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-blue-300/40 cursor-pointer"
             title="Yeni İlan Yayınla"
           >
             <Plus size={24} strokeWidth={2.5} />
@@ -1068,7 +1068,7 @@ export default function CompanyFeed({
               useAppStore.getState().setActivePortalBranch?.('company');
               setView?.('company_ats');
             }}
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer"
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-white/50 cursor-pointer"
             title="ATS Aday Takip Panosu"
           >
             <Briefcase size={22} strokeWidth={2.5} />

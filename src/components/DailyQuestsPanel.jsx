@@ -55,7 +55,7 @@ export default function DailyQuestsPanel() {
           <span className="text-[#0A66C2]">{Math.round(progressPercent)}%</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2">
-          <div className="bg-[#0A66C2] h-2 rounded-full transition-all duration-500" style={{ width: `${progressPercent}%` }}></div>
+          <div className="bg-[#0A66C2] h-2 rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out" style={{ width: `${progressPercent}%` }}></div>
         </div>
       </div>
 

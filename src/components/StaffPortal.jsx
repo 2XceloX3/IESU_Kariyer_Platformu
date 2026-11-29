@@ -647,7 +647,7 @@ export default function StaffPortal({
           {/* Orta: İmza Portal Rozeti */}
           <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center justify-center pointer-events-none z-20">
             <span className="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-slate-900 via-indigo-700 to-blue-800 shadow-lg shadow-indigo-600/30 border border-indigo-300/60 flex items-center gap-2 whitespace-nowrap shrink-0">
-              <span className="w-2 h-2 rounded-full bg-sky-300 animate-pulse shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-sky-300 ring-2 ring-white/25 shrink-0" />
               KURUMSAL PERSONEL PORTALI
             </span>
           </div>
@@ -872,7 +872,7 @@ export default function StaffPortal({
                       className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-xs font-semibold text-white placeholder:text-indigo-200/70 focus:outline-none focus:bg-white/15 focus:border-sky-300/60 transition"
                     />
                     {instantSearchResults.length > 0 && (
-                      <div className="absolute left-0 right-0 top-12 bg-white dark:bg-[#131c31] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50 space-y-1">
+                      <div className="absolute left-0 right-0 top-12 bg-white dark:bg-[#131c31] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50 space-y-1 animate-popover origin-top">
                         {instantSearchResults.map(res => (
                           <button
                             key={res.id}
@@ -918,7 +918,7 @@ export default function StaffPortal({
                     <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-indigo-200/80 dark:border-indigo-500/30 p-5 shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-indigo-600 ring-2 ring-white/25" />
                           Hızlı Onay Kuyruğu ({totalPendingCount})
                         </h3>
                         <button

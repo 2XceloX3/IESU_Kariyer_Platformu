@@ -235,7 +235,7 @@ export default function CMSAlumniAssoc({ posts = [], setPosts, currentUser, setV
                 </div>
 
                 <div className="flex gap-3 mt-6">
-                  <button type="submit" form="assoc-post-form" className="flex-1 bg-[#990000] text-white py-3 rounded-xl font-bold text-sm hover:bg-red-700 shadow-[0_4px_12px_rgb(185,28,28,0.2)] transition-all active:scale-95 flex items-center justify-center gap-2">
+                  <button type="submit" form="assoc-post-form" className="flex-1 bg-[#990000] text-white py-3 rounded-xl font-bold text-sm hover:bg-red-700 shadow-[0_4px_12px_rgb(185,28,28,0.2)] ui-press flex items-center justify-center gap-2">
                     <CheckCircle size={18} /> Hemen Yayınla
                   </button>
                   <button type="button" onClick={() => setShowForm(false)} className="px-6 py-3 bg-white border border-gray-200 text-gray-600 font-bold text-sm rounded-xl hover:bg-gray-50 transition-colors">İptal</button>

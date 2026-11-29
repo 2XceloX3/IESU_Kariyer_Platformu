@@ -24,7 +24,7 @@ const NavIcon = ({ icon, label, badge, active, onClick }) => {
           {React.cloneElement(icon, { size: active ? 22 : 20, strokeWidth: active ? 2.5 : 2 })}
         </div>
       </div>
-      <div className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full transition-all duration-300 ${active ? `${theme.badge} opacity-100 scale-100` : 'opacity-0 scale-0'}`} />
+      <div className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full transition-all duration-300 ${active ? `${theme.badge} opacity-100 scale-100` : 'opacity-0 scale-75'}`} />
     </div>
   );
 };
@@ -198,7 +198,7 @@ export default function GroupsPanel({ previousView, currentUser, userRole, setVi
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-md overflow-hidden shadow-xl animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-xl w-full max-w-md overflow-hidden shadow-xl animate-modal-enter">
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
               <h3 className="text-xl font-black text-gray-900">Yeni Topluluk Kur</h3>
               <button onClick={() => setShowCreateModal(false)} className="text-gray-500 hover:text-gray-600">✕</button>

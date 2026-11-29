@@ -300,9 +300,9 @@ export default function NewsEvents({
           <div className={`text-white rounded-3xl p-6 shadow-xl relative overflow-hidden ${bannerGradient}`}>
             <div className="flex items-center justify-between mb-2">
               <span className="bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                <Megaphone size={11} /> KGM Basın &amp; Duyuru Portalı
+                <Megaphone size={11} className="shrink-0" /> KGM Basın &amp; Duyuru Portalı
               </span>
-              <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+              <span className="w-2 h-2 bg-emerald-400 rounded-full shadow-[0_0_8px_rgba(52,211,153,0.75)]"></span>
             </div>
             <h2 className="text-xl font-black text-white leading-tight mb-1">Resmi Kariyer Haber Akışı</h2>
             <p className="text-xs text-slate-200 font-medium">İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Merkezi tüm resmi duyuruları.</p>
@@ -317,13 +317,13 @@ export default function NewsEvents({
               >
                 {/* News Card Header */}
                 <div className="p-5 pb-3 flex items-center justify-between border-b border-slate-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-red-50 text-[#990000] flex items-center justify-center font-black border border-red-100 shadow-inner">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-red-50 text-[#990000] flex items-center justify-center font-black border border-red-100 shadow-inner shrink-0">
                       <Building2 size={20} />
                     </div>
-                    <div>
-                      <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1">
-                        Kariyer Geliştirme Merkezi <CheckCircle2 size={13} className="text-[#990000] fill-current text-white" />
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1 truncate">
+                        Kariyer Geliştirme Merkezi <CheckCircle2 size={13} className="text-[#990000] shrink-0" />
                       </h4>
                       <p className="text-[10px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
                         <Clock size={11} /> {item.time || item.date || 'Bugün'} • {item.category || 'Resmi Duyuru'}
@@ -428,7 +428,7 @@ export default function NewsEvents({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh] relative"
+            className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh] relative animate-modal-enter"
           >
             <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-[#990000] text-white flex items-center justify-between shrink-0">
               <h3 className="font-black text-sm text-white flex items-center gap-2">

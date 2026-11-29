@@ -16,7 +16,7 @@ export default function AdminOmniDock({ activeTab, setActiveTab, setView, setSel
   const isAmber = !isEmerald && !isStaff;
 
   return (
-    <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+    <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
       <div className={`bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 ${
         isEmerald 
           ? 'border-emerald-100 dark:border-emerald-500/40 shadow-[0_15px_40px_rgba(6,78,59,0.18)]' 

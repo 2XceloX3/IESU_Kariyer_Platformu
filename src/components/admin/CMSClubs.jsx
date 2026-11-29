@@ -874,7 +874,7 @@ export default function CMSClubs({
       {/* ======================================================== */}
       {selectedClubForView && (
         <div className="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative animate-scale-up max-h-[90vh] overflow-y-auto font-sans">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative animate-modal-enter max-h-[90vh] overflow-y-auto font-sans">
             <button
               onClick={() => setSelectedClubForView(null)}
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-600 transition cursor-pointer"
@@ -954,7 +954,7 @@ export default function CMSClubs({
       {/* ======================================================== */}
       {selectedAppForDetail && (
         <div className="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-scale-up max-h-[90vh] overflow-y-auto font-sans">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-modal-enter max-h-[90vh] overflow-y-auto font-sans">
             <button
               onClick={() => setSelectedAppForDetail(null)}
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-600 transition cursor-pointer"

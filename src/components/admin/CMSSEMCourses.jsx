@@ -863,7 +863,7 @@ export default function CMSSEMCourses({ semCourses = [], setSemCourses, posts = 
                       {/* Progress Bar */}
                       <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                         <div 
-                          className="bg-[#990000] h-full rounded-full transition-all duration-500" 
+                          className="bg-[#990000] h-full rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out" 
                           style={{ width: `${fillPercentage}%` }}
                         ></div>
                       </div>

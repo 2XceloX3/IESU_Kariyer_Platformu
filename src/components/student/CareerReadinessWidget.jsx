@@ -96,7 +96,7 @@ export default function CareerReadinessWidget({
       {/* Progress Bar */}
       <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
         <div
-          className="h-full bg-gradient-to-r from-red-800 via-[#990000] to-rose-500 rounded-full transition-all duration-700"
+          className="h-full bg-gradient-to-r from-red-800 via-[#990000] to-rose-500 rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
           style={{ width: `${readiness.score}%` }}
         />
       </div>

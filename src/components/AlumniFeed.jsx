@@ -242,7 +242,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
           </div>
 
           {/* CENTER: Portal Badge */}
-          <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center justify-center pointer-events-none z-20">
+          <div className="absolute left-1/2 -translate-x-1/2 hidden xl:flex items-center justify-center pointer-events-none z-20">
             <span className="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 shadow-md shadow-emerald-600/30 border border-emerald-300/60 flex items-center gap-2 whitespace-nowrap shrink-0">
               <span className="w-2 h-2 rounded-full bg-white animate-pulse shrink-0"></span>
               🎓 MEZUN AĞI & KARİYER PORTALI
@@ -648,7 +648,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
                     <button
                       type="button"
                       onClick={() => setVisibleFeedCount(prev => prev + 12)}
-                      className="px-6 py-3 bg-white dark:bg-[#131c31] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-2 border-emerald-100 dark:border-emerald-900/60 hover:border-emerald-600 font-bold text-sm rounded-2xl shadow-sm transition-all active:scale-95 cursor-pointer"
+                      className="px-6 py-3 bg-white dark:bg-[#131c31] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-2 border-emerald-100 dark:border-emerald-900/60 hover:border-emerald-600 font-bold text-sm rounded-2xl shadow-sm ui-press cursor-pointer"
                     >
                       Daha Fazla Gönderi Yükle ({filteredFeedItems.length - visibleFeedCount} kalan)
                     </button>
@@ -868,7 +868,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
         {activeTab === 'messaging' && (
           <div className="fixed inset-0 z-[60] bg-gray-900/40 flex items-end sm:items-center justify-center p-0 sm:p-6 backdrop-blur-sm">
-            <div className="bg-white w-full max-w-5xl h-[95vh] sm:h-[85vh] sm:rounded-xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl animate-slide-up sm:animate-fade-in relative">
+            <div className="bg-white w-full max-w-5xl h-[95vh] sm:h-[85vh] sm:rounded-xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl animate-modal-enter sm:animate-fade-in relative">
               {/* Modal Native Header */}
               <div className="h-12 w-full bg-white border-b border-gray-100 shrink-0 flex items-center justify-between px-4 z-50">
                 <div className="w-10 h-1 bg-gray-200 rounded-full absolute left-1/2 -translate-x-1/2 top-2 sm:hidden"></div>
@@ -923,7 +923,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
                 <X size={20} />
               </button>
               <div className="h-full mt-12">
-                <AICVBuilder currentUser={effectiveCurrentUser} />
+                <AICVBuilder currentUser={effectiveCurrentUser} embedded={true} />
               </div>
             </div>
           </div>
@@ -1058,12 +1058,12 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
           </button>
           
           {/* JOBS - VIBRANT GRADIENT EMERALD */}
-          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('alumni'); setView('jobs'); }} className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-800 text-white shadow-lg shadow-emerald-500/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" title="İş & Kariyer Fırsatları">
+          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('alumni'); setView('jobs'); }} className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-emerald-800 text-white shadow-lg shadow-emerald-500/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" title="İş & Kariyer Fırsatları">
             <Briefcase size={22} strokeWidth={2.5} />
           </button>
           
           {/* CENTER: SEARCH ICON (VIBRANT GRADIENT TEAL/EMERALD - KEŞFET & SOSYAL AĞ PORTALI) */}
-          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('alumni'); setActiveTab('search'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-teal-500 via-emerald-500 to-emerald-700 text-white shadow-lg shadow-teal-500/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer ${activeTab === 'search' ? 'ring-2 ring-white/80 ring-offset-2' : ''}`} title="Keşfet & Sosyal Ağ Portalı">
+          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('alumni'); setActiveTab('search'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-teal-500 via-emerald-500 to-emerald-700 text-white shadow-lg shadow-teal-500/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-white/50 cursor-pointer ${activeTab === 'search' ? 'ring-2 ring-white/80 ring-offset-2' : ''}`} title="Keşfet & Sosyal Ağ Portalı">
             <Search size={22} strokeWidth={2.8} />
           </button>
           
@@ -1087,7 +1087,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
       {/* EVENTS MODAL */}
       {showEventsModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto mx-4 shadow-2xl animate-scale-in">
+          <div className="bg-white rounded-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto mx-4 shadow-2xl animate-modal-enter">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
               <h3 className="font-bold text-lg text-gray-900">Etkinlikler</h3>
               <button onClick={() => setShowEventsModal(false)} className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center transition"><X size={18} className="text-gray-500"/></button>

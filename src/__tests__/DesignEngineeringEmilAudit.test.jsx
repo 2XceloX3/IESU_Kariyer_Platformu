@@ -67,4 +67,40 @@ describe('Emil Kowalski Design Engineering Foundation Audit', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  it('site-wide: no dead tailwindcss-animate classes, scale(0) entrances, or undefined durations remain in any component', () => {
+    const offenders = [];
+    const deadPattern = /animate-in\s|zoom-in-\d|slide-in-from-|animate-scale-up|animate-scale-in|animate-slide-up|animate-\[scale-up|duration-250|opacity-0 scale-0['"`\s]/;
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name === '__tests__') continue;
+          walk(full);
+        } else if (entry.name.endsWith('.jsx')) {
+          const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+          lines.forEach((line, i) => {
+            if (deadPattern.test(line)) offenders.push(`${path.relative(process.cwd(), full)}:${i + 1}`);
+          });
+        }
+      }
+    };
+    walk(path.resolve(process.cwd(), 'src'));
+    expect(offenders).toEqual([]);
+  });
+
+  it('persistent floating docks do not replay entrance animations on every view change', () => {
+    const docks = ['SubPanelFloatingDock.jsx', 'AdminOmniDock.jsx', 'StaffBottomDock.jsx'];
+    docks.forEach((file) => {
+      const src = fs.readFileSync(path.resolve(process.cwd(), 'src/components', file), 'utf8');
+      expect(src).not.toContain('animate-fade-in-up');
+      expect(src).toContain('ui-press');
+    });
+  });
+
+  it('polyfills Tailwind v4 hairline shadows (shadow-xs / shadow-2xs) for Tailwind v3 so cards are not rendered flat', () => {
+    const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+    expect(css).toMatch(/\.shadow-xs\s*\{/);
+    expect(css).toMatch(/\.shadow-2xs\s*\{/);
+  });
 });

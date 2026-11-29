@@ -254,7 +254,7 @@ export default function AIAgentCommandCenterWidget() {
                             </div>
                             <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                               <div 
-                                className={`h-full bg-gradient-to-r ${agent.color} transition-all duration-500`}
+                                className={`h-full bg-gradient-to-r ${agent.color} transition-[transform,box-shadow,opacity] duration-200 ease-emil-out`}
                                 style={{ width: `${agent.progress}%` }}
                               ></div>
                             </div>

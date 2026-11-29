@@ -1215,7 +1215,7 @@ export default function StudentClubPortal({
                               </div>
                             ) : (
                               <>
-                                <SafeAvatar src={currentImg} name="Club Post" size={400} className={`w-full h-full object-cover transition-all duration-500 ${getFilterClass(post.filter)}`} onDoubleClick={() => handleToggleLike(post.id)} />
+                                <SafeAvatar src={currentImg} name="Club Post" size={400} className={`w-full h-full object-cover transition-[transform,box-shadow,opacity] duration-200 ease-emil-out ${getFilterClass(post.filter)}`} onDoubleClick={() => handleToggleLike(post.id)} />
 
                                 {/* Floating Animated Heart on Double Tap */}
                                 {heartAnimId === post.id && (
@@ -1880,7 +1880,7 @@ export default function StudentClubPortal({
         {/* ============================================================== */}
         {showVenueModal && (
           <div className="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 font-sans animate-fade-in">
-            <div className="bg-white rounded-3xl max-w-xl w-full shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-scale-up border border-slate-100">
+            <div className="bg-white rounded-3xl max-w-xl w-full shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-modal-enter border border-slate-100">
               
               {/* Fixed Header */}
               <div className="p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-white">
@@ -2075,7 +2075,7 @@ export default function StudentClubPortal({
         {/* ============================================================== */}
         {showApplyMemberModal && (
           <div className="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 font-sans animate-fade-in">
-            <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-scale-up border border-slate-100">
+            <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-modal-enter border border-slate-100">
               
               {/* Fixed Header */}
               <div className="p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-white">
@@ -2243,7 +2243,7 @@ export default function StudentClubPortal({
         {/* ============================================================== */}
         {showUnauthorizedModal && (
           <div className="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 font-sans animate-fade-in">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-scale-up text-center border border-slate-100">
+            <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-modal-enter text-center border border-slate-100">
               <div className="w-16 h-16 rounded-3xl bg-red-100 text-[#990000] flex items-center justify-center mx-auto mb-4 border border-red-200">
                 <Lock size={30} />
               </div>
@@ -2271,7 +2271,7 @@ export default function StudentClubPortal({
         {/* ============================================================== */}
         {showCreatePostModal && (
           <div className="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 font-sans animate-fade-in">
-            <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-scale-up border border-slate-100">
+            <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-modal-enter border border-slate-100">
               
               {/* Fixed Header */}
               <div className="p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-white">
@@ -2603,7 +2603,7 @@ export default function StudentClubPortal({
         {/* ============================================================== */}
         {assignRoleModalMember && (
           <div className="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 font-sans animate-fade-in">
-            <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative animate-scale-up border border-slate-100">
+            <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative animate-modal-enter border border-slate-100">
               <h3 className="font-bold text-gray-900 text-base mb-1">Kulüp Yetkisi Ata</h3>
               <p className="text-xs text-slate-600 font-medium mb-4">{assignRoleModalMember.name} öğrencisine atanacak resmî kurul görevini seçiniz:</p>
               
@@ -2644,7 +2644,7 @@ export default function StudentClubPortal({
         {/* ============================================================== */}
         {ticketModalEvent && (
           <div className="fixed inset-0 z-[10000] bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 font-sans animate-fade-in">
-            <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl flex flex-col overflow-hidden animate-scale-up border border-slate-200">
+            <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl flex flex-col overflow-hidden animate-modal-enter border border-slate-200">
               
               {/* Header */}
               <div className="p-6 bg-gradient-to-r from-red-950 via-[#990000] to-rose-900 text-white flex items-start justify-between gap-4">
@@ -2807,7 +2807,7 @@ export default function StudentClubPortal({
         {/* ============================================================== */}
         {showTaskModal && (
           <div className="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 font-sans animate-fade-in">
-            <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl flex flex-col overflow-hidden animate-scale-up border border-slate-100">
+            <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl flex flex-col overflow-hidden animate-modal-enter border border-slate-100">
               <div className="p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider text-[#990000] bg-red-50 px-2.5 py-1 rounded-md inline-block mb-1">
@@ -3402,7 +3402,7 @@ export default function StudentClubPortal({
       {/* CREATE NEW CLUB MODAL (EK-1) */}
       {showCreateModal && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm font-sans animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-scale-up border border-slate-100">
+          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[88vh] overflow-hidden animate-modal-enter border border-slate-100">
             
             {/* Fixed Header */}
             <div className="p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0 bg-white">

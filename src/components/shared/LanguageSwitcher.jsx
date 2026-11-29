@@ -93,7 +93,7 @@ export default function LanguageSwitcher({ variant = 'default', className = '' }
 
       {isOpen && (
         <div 
-          className="absolute right-0 mt-2 w-44 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-gray-100 dark:border-slate-700 py-1.5 z-[120] animate-in fade-in zoom-in-95 duration-150 text-gray-800 dark:text-slate-100"
+          className="absolute right-0 mt-2 w-44 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-gray-100 dark:border-slate-700 py-1.5 z-[120] animate-popover origin-top-right text-gray-800 dark:text-slate-100"
           role="menu"
         >
           <div className="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-slate-400 border-b border-gray-100 dark:border-slate-800">

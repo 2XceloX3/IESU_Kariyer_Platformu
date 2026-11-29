@@ -128,7 +128,7 @@ export default function EmploymentPyramids({
                   {/* Basamak Çubuğu */}
                   <div className="w-full bg-slate-100 rounded-2xl h-8 p-1 overflow-hidden border border-slate-200/70 flex items-center">
                     <div
-                      className={`h-full rounded-xl bg-gradient-to-r ${meta.bg} transition-all duration-700 flex items-center px-3 text-[10px] font-black text-white shadow-sm`}
+                      className={`h-full rounded-xl bg-gradient-to-r ${meta.bg} transition-[transform,box-shadow,opacity] duration-200 ease-emil-out flex items-center px-3 text-[10px] font-black text-white shadow-sm`}
                       style={{ width: `${Math.max(6, pct)}%` }}
                     >
                       {pct > 5 && `%${pct}`}
@@ -158,7 +158,7 @@ export default function EmploymentPyramids({
                 </div>
                 <div className="w-full bg-slate-200/70 h-2 rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                     style={{ width: `${sec.percentage}%`, backgroundColor: sec.color || '#990000' }}
                   ></div>
                 </div>
@@ -213,7 +213,7 @@ export default function EmploymentPyramids({
                 </div>
                 <div className="w-full bg-slate-200 h-3.5 rounded-xl overflow-hidden p-0.5">
                   <div
-                    className="h-full bg-emerald-600 rounded-lg transition-all duration-700"
+                    className="h-full bg-emerald-600 rounded-lg transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                     style={{ width: `${inFieldRate}%` }}
                   ></div>
                 </div>
@@ -231,7 +231,7 @@ export default function EmploymentPyramids({
                 </div>
                 <div className="w-full bg-slate-200 h-3.5 rounded-xl overflow-hidden p-0.5">
                   <div
-                    className="h-full bg-amber-500 rounded-lg transition-all duration-700"
+                    className="h-full bg-amber-500 rounded-lg transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                     style={{ width: `${outOfFieldRate}%` }}
                   ></div>
                 </div>

@@ -174,7 +174,7 @@ Kısa, net, samimi, markdown (kalın yazı, madde imleri) kullanan ve emoji bar�
               <button 
                 onClick={handleSend} 
                 disabled={!input.trim() || isTyping}
-                className="absolute right-1.5 top-1.5 w-10 h-10 bg-gradient-to-r from-red-600 to-red-600 disabled:opacity-50 hover:shadow-lg text-white rounded-xl flex items-center justify-center transition-all active:scale-95 shrink-0"
+                className="absolute right-1.5 top-1.5 w-10 h-10 bg-gradient-to-r from-red-600 to-red-600 disabled:opacity-50 hover:shadow-lg text-white rounded-xl flex items-center justify-center ui-press shrink-0"
               >
                 <Send size={18} className="-ml-0.5" />
               </button>

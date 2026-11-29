@@ -321,7 +321,7 @@ export default function AIAssistantBot({ currentUser }) {
                   <BrainCircuit size={20} className="text-indigo-200 group-hover:animate-spin-slow" />
                   Akıllı Kariyer Asistanı
                 </h3>
-                <p className="text-xs text-indigo-200 opacity-90 mt-0.5 flex items-center gap-1 transition-all duration-500">
+                <p className="text-xs text-indigo-200 opacity-90 mt-0.5 flex items-center gap-1 transition-[transform,box-shadow,opacity] duration-200 ease-emil-out">
                   <Activity size={10} className="animate-pulse shrink-0" />
                   <span className="truncate max-w-[180px]">{currentBgTask}</span>
                 </p>

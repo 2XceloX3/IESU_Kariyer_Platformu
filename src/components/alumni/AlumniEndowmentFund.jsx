@@ -158,7 +158,7 @@ export default function AlumniEndowmentFund({
               </div>
               <div className="w-full bg-black/30 h-2.5 rounded-full overflow-hidden border border-white/10">
                 <div
-                  className="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500"
+                  className="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                   style={{ width: `${Math.min(100, metrics.fundingProgressPercent)}%` }}
                 />
               </div>

@@ -360,7 +360,7 @@ export default function ClubsDirectory({
       {/* Selected Club Modal (Modern College Showcase) */}
       {selectedClub && (
         <div className="fixed inset-0 z-[10000] bg-slate-900/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-scale-up relative border border-slate-100">
+          <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-modal-enter relative border border-slate-100">
             <button onClick={() => setSelectedClub(null)} className="absolute top-4 right-4 z-20 p-2 bg-black/30 hover:bg-black/50 text-white rounded-full transition-colors backdrop-blur-md cursor-pointer"><X size={18}/></button>
             
             <div className="h-48 relative bg-gradient-to-r from-red-800 via-[#990000] to-rose-900">
@@ -439,7 +439,7 @@ export default function ClubsDirectory({
       {/* Join Request Modal (Skills Based) */}
       {showJoinModal && selectedClub && (
         <div className="fixed inset-0 z-[10000] bg-slate-900/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl animate-scale-up relative border border-slate-100">
+          <div className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl animate-modal-enter relative border border-slate-100">
             <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white flex justify-between items-start">
               <div>
                 <UserPlus size={28} className="mb-2 opacity-90"/>
@@ -491,7 +491,7 @@ export default function ClubsDirectory({
       {/* New Application Modal (EK-1) */}
       {showApplicationModal && (
         <div className="fixed inset-0 z-[10000] bg-slate-900/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up relative border border-slate-100">
+          <div className="bg-white rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl animate-modal-enter relative border border-slate-100">
             <div className="bg-gradient-to-r from-red-800 via-[#990000] to-rose-900 p-6 text-white flex justify-between items-start">
               <div>
                 <FileText size={28} className="mb-2 text-white/90"/>

@@ -1332,34 +1332,36 @@ export default function Register({ setView, setCurrentUser, setUserRole }) {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center font-sans overflow-hidden bg-slate-950 py-10 px-4">
+    <div className="min-h-screen relative flex flex-col items-center justify-center font-sans overflow-hidden bg-slate-950 py-6 sm:py-10 px-4">
       {/* Background with Campus Image & Deep Gradient Overlay (Matching Login.jsx) */}
       <img
         src="https://panel.esenyurt.edu.tr/assets/2026/resimler/hitm/519cc07174684619b555d5bb4eecac4f_b54816bd1b5941a595a60eb469b5b4c7.jpg"
         alt="İESÜ Kampüs"
         referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover opacity-35 filter brightness-75 scale-105 fixed"
+        className="fixed inset-0 w-full h-full object-cover opacity-35 filter brightness-75 scale-105 pointer-events-none"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/65 to-slate-950/90 fixed" />
+      <div className="fixed inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/65 to-slate-950/90 pointer-events-none" />
 
-      {/* Top Left Back to Login Button */}
-      <button
-        type="button"
-        onClick={() => setView('login')}
-        className="absolute top-6 left-6 z-20 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white text-xs font-extrabold transition-all cursor-pointer shadow-lg hover:-translate-x-0.5"
-      >
-        <ArrowLeft size={16} />
-        <span>Giriş Ekranına Dön</span>
-      </button>
+      {/* Top Responsive Bar (prevents overlap on narrow 360px mobile screens) */}
+      <div className="relative z-20 w-full max-w-6xl flex items-center justify-between gap-2 mb-4 sm:mb-2">
+        <button
+          type="button"
+          onClick={() => setView('login')}
+          className="ui-press inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white text-xs font-extrabold cursor-pointer shadow-lg shrink-0"
+        >
+          <ArrowLeft size={16} className="shrink-0" />
+          <span className="hidden xs:inline sm:inline">Giriş Ekranına Dön</span>
+          <span className="sm:hidden">Geri</span>
+        </button>
 
-      {/* Top Right Language & Theme Controls */}
-      <div className="absolute top-6 right-6 z-20 flex items-center gap-2.5">
-        <LanguageSwitcher variant="dark" />
-        <ThemeToggle variant="header" />
+        <div className="flex items-center gap-2 shrink-0">
+          <LanguageSwitcher variant="dark" />
+          <ThemeToggle variant="header" />
+        </div>
       </div>
 
       {/* Centered Container Matching Login.jsx */}
-      <div className="relative z-10 w-full max-w-xl p-2 sm:p-4 mt-6 sm:mt-0">
+      <div className="relative z-10 w-full max-w-xl p-1 sm:p-4">
         {/* Header Title with Official Full-Size White Logo */}
         <div className="flex flex-col items-center justify-center mb-6">
           <div

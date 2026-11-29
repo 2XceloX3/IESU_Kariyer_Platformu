@@ -616,7 +616,7 @@ export default function StudentKGBPanel({ setView, currentUser, userRole, previo
               </div>
               <div className="h-2.5 w-full bg-gray-200 rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-red-800 via-[#990000] to-emerald-500 rounded-full transition-all duration-500" 
+                  className="h-full bg-gradient-to-r from-red-800 via-[#990000] to-emerald-500 rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out" 
                   style={{ width: `${studentData.accreditationScore ?? 0}%` }}
                 />
               </div>

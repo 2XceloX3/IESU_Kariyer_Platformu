@@ -122,7 +122,7 @@ export default function CMSStaff() {
                   name={staff.name}
                   size="full"
                   rounded="rounded-none"
-                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-200 ease-emil-out"
                 />
                 <div className="absolute top-3 right-3 flex items-center gap-1.5">
                   <button

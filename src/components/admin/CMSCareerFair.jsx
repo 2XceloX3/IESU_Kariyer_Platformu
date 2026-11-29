@@ -1021,7 +1021,7 @@ const CMSCareerFair = () => {
           </div>
 
           {/* 2D Interactive Map Matrix Canvas */}
-          <div className={`rounded-3xl p-6 md:p-8 shadow-2xl border transition-all duration-500 text-white space-y-8 ${
+          <div className={`rounded-3xl p-6 md:p-8 shadow-2xl border transition-[transform,box-shadow,opacity] duration-200 ease-emil-out text-white space-y-8 ${
             mapTheme === 'cyber' ? 'bg-slate-950 border-cyan-500/40 shadow-cyan-900/30' :
             mapTheme === 'crimson' ? 'bg-red-950 border-red-600/40 shadow-red-900/30' :
             mapTheme === 'emerald' ? 'bg-emerald-950 border-emerald-500/40 shadow-emerald-900/30' :
@@ -1309,7 +1309,7 @@ const CMSCareerFair = () => {
       {activeTab === 'live_stage' && (
         <div className="space-y-6 animate-fade-in">
           {/* Dynamic Theme Banner */}
-          <div className={`p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-500 ${
+          <div className={`p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 transition-[transform,box-shadow,opacity] duration-200 ease-emil-out ${
             stageTheme === 'bordo' ? 'bg-gradient-to-r from-red-950 via-[#990000] to-red-900' :
             stageTheme === 'midnight' ? 'bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900' :
             stageTheme === 'emerald' ? 'bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950' :

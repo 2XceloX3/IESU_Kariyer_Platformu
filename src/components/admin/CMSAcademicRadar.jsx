@@ -760,7 +760,7 @@ export default function CMSAcademicRadar() {
       {/* MODAL 1: STAJ ONAY DETAY POPUP */}
       {selectedApprovalModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-modal-enter">
             <div className="bg-gradient-to-r from-[#990000] to-red-900 text-white p-5 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-white/10 rounded-xl">
@@ -834,7 +834,7 @@ export default function CMSAcademicRadar() {
       {/* MODAL 2: DANIŞMANLIK TALEP DETAY POPUP */}
       {selectedMentorshipModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-modal-enter">
             <div className="bg-gradient-to-r from-indigo-700 to-slate-900 text-white p-5 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-white/10 rounded-xl">
@@ -900,7 +900,7 @@ export default function CMSAcademicRadar() {
       {/* MODAL 3: FAKÜLTE PROGRAM DETAY POPUP */}
       {selectedFacultyModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-modal-enter">
             <div className={`bg-gradient-to-r ${selectedFacultyModal.color} text-white p-5 flex items-center justify-between shrink-0`}>
               <div>
                 <span className="text-[10px] font-black tracking-widest uppercase bg-white/20 px-2 py-0.5 rounded">
@@ -982,7 +982,7 @@ export default function CMSAcademicRadar() {
 
                       {/* Grade Breakdown (Lisans 4 Sınıf, MYO 2 Sınıf) */}
                       {isExpanded && (
-                        <div className="mt-3 pt-3 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-2 animate-in fade-in duration-200">
+                        <div className="mt-3 pt-3 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-2 animate-fade-in">
                           <div className="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
                             <span className="text-[9px] font-bold text-slate-600 uppercase block">1. Sınıf Stajyer</span>
                             <span className="text-xs font-black text-slate-800">{g1} Öğrenci</span>
@@ -1033,7 +1033,7 @@ export default function CMSAcademicRadar() {
       {/* MODAL 4: ÖĞRENCİ YÜKLENEN EVRAK VE SGK KONTROL POPUP */}
       {selectedDocModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-modal-enter">
             
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 text-white p-5 flex items-center justify-between shrink-0">

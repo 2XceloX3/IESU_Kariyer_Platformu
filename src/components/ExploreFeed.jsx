@@ -511,7 +511,7 @@ export default function ExploreFeed({
                     title={post.title || post.content}
                     author={authorName}
                     fallbackCategory={post.exploreCategory}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 ease-emil-out"
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-[#800000] p-4 flex flex-col justify-between text-white select-none">

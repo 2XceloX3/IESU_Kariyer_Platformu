@@ -554,7 +554,7 @@ export default function ProfileUpdate({
         <span className="text-xs font-bold text-gray-500">Profil Doluluk:</span>
         <div className="w-32 bg-gray-200 h-2 rounded-full overflow-hidden">
           <div 
-            className={`h-full rounded-full transition-all duration-500 ${
+            className={`h-full rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out ${
               completeness >= 80 ? 'bg-emerald-500' : completeness >= 50 ? 'bg-amber-500' : 'bg-red-500'
             }`}
             style={{ width: `${completeness}%` }}
@@ -808,7 +808,7 @@ export default function ProfileUpdate({
           </div>
 
           {/* CENTER: Dynamic Colorful Portal Badge Based on Effective Branch */}
-          <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center gap-2 pointer-events-none">
+          <div className="absolute left-1/2 -translate-x-1/2 hidden xl:flex items-center gap-2 pointer-events-none">
             <span className={`px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-white bg-gradient-to-r ${cfg.badgeGradient} shadow-md border ${cfg.badgeBorder} flex items-center gap-2`}>
               <span className={`w-2 h-2 rounded-full ${cfg.badgePulse} animate-pulse`}></span>
               {cfg.badgeLabel}
@@ -2511,7 +2511,7 @@ export default function ProfileUpdate({
                 store.setActivePortalBranch?.('alumni');
                 setView('jobs');
               }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-lg shadow-emerald-900/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-lg shadow-emerald-900/30 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" 
               title="Mezun İş & Kariyer Olanakları"
             >
               <Briefcase size={20} strokeWidth={2.5} />
@@ -2524,7 +2524,7 @@ export default function ProfileUpdate({
                 store.setActivePortalBranch?.('alumni');
                 setView('global_map');
               }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-50 to-teal-100 text-emerald-800 shadow-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-emerald-300/60 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-50 to-teal-100 text-emerald-800 shadow-md flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-emerald-300/60 cursor-pointer" 
               title="Küresel Mezun Haritası & Ağı"
             >
               <Globe size={20} strokeWidth={2.5} />
@@ -2578,7 +2578,7 @@ export default function ProfileUpdate({
                 store.setActivePortalBranch?.('company');
                 setView('create_job');
               }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
               title="Yeni İlan Yayınla"
             >
               <Plus size={24} strokeWidth={2.5} />
@@ -2591,7 +2591,7 @@ export default function ProfileUpdate({
                 store.setActivePortalBranch?.('company');
                 setView('company_ats');
               }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-white/50 cursor-pointer" 
               title="ATS Aday Takip Panosu"
             >
               <Briefcase size={22} strokeWidth={2.5} />
@@ -2658,7 +2658,7 @@ export default function ProfileUpdate({
       {/* MODALS - Redesigned to look like macOS Dialogs */}
       {showExpModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[10000] flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up transform transition-all">
+          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-modal-enter transform transition-all">
             <div className="px-6 py-5 flex justify-between items-center">
               <h3 className="text-lg font-black text-gray-900">Yeni Deneyim</h3>
               <button onClick={() => setShowExpModal(false)} className="text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 transition-colors p-1.5 rounded-full"><X size={18}/></button>
@@ -2686,14 +2686,14 @@ export default function ProfileUpdate({
 
       {showSkillModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[10000] flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-sm overflow-hidden animate-slide-up transform transition-all">
+          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-sm overflow-hidden animate-modal-enter transform transition-all">
             <div className="px-6 py-5 flex justify-between items-center">
               <h3 className="text-lg font-black text-gray-900">Yetenek Ekle</h3>
               <button onClick={() => setShowSkillModal(false)} className="text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 transition-colors p-1.5 rounded-full"><X size={18}/></button>
             </div>
             <div className="p-6 pt-0 space-y-4">
               <input type="text" autoFocus value={tempSkill} onChange={e => setTempSkill(e.target.value)} onKeyDown={e => e.key === 'Enter' && addSkill()} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all shadow-sm" placeholder="Örn: React.js, Liderlik..." />
-              <button onClick={addSkill} className="w-full bg-red-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition-all shadow-md">Ekle</button>
+              <button onClick={addSkill} className="ui-press w-full bg-[#990000] text-white font-bold py-3 rounded-xl hover:bg-red-800 shadow-md cursor-pointer">Ekle</button>
             </div>
           </div>
         </div>
@@ -2701,7 +2701,7 @@ export default function ProfileUpdate({
 
       {showLangModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[10000] flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-sm overflow-hidden animate-slide-up transform transition-all">
+          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-sm overflow-hidden animate-modal-enter transform transition-all">
             <div className="px-6 py-5 flex justify-between items-center">
               <h3 className="text-lg font-black text-gray-900">Dil Ekle</h3>
               <button onClick={() => setShowLangModal(false)} className="text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 transition-colors p-1.5 rounded-full"><X size={18}/></button>
@@ -2725,7 +2725,7 @@ export default function ProfileUpdate({
 
       {showCertModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[10000] flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-sm overflow-hidden animate-slide-up transform transition-all">
+          <div className="bg-white/90 backdrop-blur-2xl border border-white/50 rounded-xl shadow-2xl w-full max-w-sm overflow-hidden animate-modal-enter transform transition-all">
             <div className="px-6 py-5 flex justify-between items-center">
               <h3 className="text-lg font-black text-gray-900">Sertifika Ekle</h3>
               <button onClick={() => setShowCertModal(false)} className="text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 transition-colors p-1.5 rounded-full"><X size={18}/></button>
@@ -2739,7 +2739,7 @@ export default function ProfileUpdate({
                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5 ml-1">Veren Kurum</label>
                 <input type="text" onKeyDown={e => e.key === 'Enter' && addCert()} value={tempCert.issuer} onChange={e => setTempCert({...tempCert, issuer: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all shadow-sm" placeholder="Örn: Google" />
               </div>
-              <button onClick={addCert} className="w-full bg-red-600 text-white font-bold py-3.5 rounded-xl mt-2 hover:bg-indigo-700 transition-all shadow-md">Listeye Ekle</button>
+              <button onClick={addCert} className="ui-press w-full bg-[#990000] text-white font-bold py-3.5 rounded-xl mt-2 hover:bg-red-800 shadow-md cursor-pointer">Listeye Ekle</button>
             </div>
           </div>
         </div>

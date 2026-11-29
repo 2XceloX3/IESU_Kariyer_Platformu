@@ -420,7 +420,7 @@ export default function CompanyATSBoard({ setView, currentUser: propsCurrentUser
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <span className="hidden md:flex items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200">
               <Building2 size={14} className="text-blue-900 dark:text-blue-300 shrink-0" />
-              <span className="font-black text-slate-900 dark:text-white">{currentUser?.name || 'Kurumsal Firma'}</span>
+              <span className="font-black text-slate-900 dark:text-white max-w-[200px] truncate inline-block align-bottom">{currentUser?.name || 'Kurumsal Firma'}</span>
             </span>
 
             <button
@@ -1064,7 +1064,7 @@ export default function CompanyATSBoard({ setView, currentUser: propsCurrentUser
             onClick={() => {
               setViewMode(prev => prev === 'kanban' ? 'list' : 'kanban');
             }} 
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer" 
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-white/50 cursor-pointer" 
             title={`Görünümü Değiştir (${viewMode === 'kanban' ? 'Kanban Görünümü' : 'Liste Görünümü'})`}
           >
             {viewMode === 'kanban' ? <LayoutGrid size={22} strokeWidth={2.5} /> : <List size={22} strokeWidth={2.5} />}
@@ -1077,7 +1077,7 @@ export default function CompanyATSBoard({ setView, currentUser: propsCurrentUser
               if (store.setActivePortalBranch) store.setActivePortalBranch('company');
               if (setView) setView('create_job');
             }} 
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
             title="Yeni İlan Yayınla"
           >
             <Plus size={24} strokeWidth={2.5} />

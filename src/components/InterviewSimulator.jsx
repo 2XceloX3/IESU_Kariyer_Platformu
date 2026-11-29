@@ -660,14 +660,14 @@ export default function InterviewSimulator({ setView, userRole, currentUser, set
                       {recordingState === 'idle' ? (
                         <button aria-label="İşlem Butonu" 
                           onClick={handleStartRecording}
-                          className="w-24 h-24 rounded-full bg-[#990000] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-[0_0_40px_rgba(185,28,28,0.3)] hover:shadow-[0_0_60px_rgba(185,28,28,0.5)]"
+                          className="w-24 h-24 rounded-full bg-[#990000] text-white flex items-center justify-center ui-press ui-hover-scale shadow-[0_0_40px_rgba(185,28,28,0.3)] hover:shadow-[0_0_60px_rgba(185,28,28,0.5)]"
                         >
                           <Mic size={40} />
                         </button>
                       ) : (
                         <button aria-label="İşlem Butonu" 
                           onClick={handleStopRecording}
-                          className="w-24 h-24 rounded-full bg-gray-900 text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-[0_0_40px_rgba(0,0,0,0.2)]"
+                          className="w-24 h-24 rounded-full bg-gray-900 text-white flex items-center justify-center ui-press ui-hover-scale shadow-[0_0_40px_rgba(0,0,0,0.2)]"
                         >
                           <Square size={32} className="fill-current" />
                         </button>

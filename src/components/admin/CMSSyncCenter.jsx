@@ -192,7 +192,7 @@ export default function CMSSyncCenter() {
             </div>
             <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
               <div
-                className="bg-white h-full rounded-full transition-all duration-500"
+                className="bg-white h-full rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                 style={{ width: `${progress.percentage}%` }}
               />
             </div>

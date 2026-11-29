@@ -90,7 +90,7 @@ export default function MainHeader({ setView, currentUser, userRole }) {
           </div>
 
           {/* CENTER & RIGHT GROUP: Search Bar + Nav Links */}
-          <div className="flex items-center gap-2.5 md:gap-5 overflow-x-auto py-1">
+          <div className="flex items-center gap-2.5 md:gap-5 overflow-x-auto no-scrollbar py-1">
             {/* Search Bar */}
             <form onSubmit={submitSearch} role="search" className="relative hidden md:block w-40 lg:w-52 flex-shrink-0">
               <Search className="absolute left-3 top-2.5 text-white/60" size={14} />
@@ -100,17 +100,17 @@ export default function MainHeader({ setView, currentUser, userRole }) {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder={currentUser ? t('common.searchPlaceholder') : 'Haber, duyuru veya etkinlik ara...'}
                 aria-label={currentUser ? t('common.searchPlaceholder') : 'Haber, duyuru veya etkinlik ara...'}
-                className="w-full bg-white/10 text-white placeholder-white/60 text-xs font-medium pl-9 pr-3 py-2 rounded-xl border border-white/20 focus:outline-none focus:bg-white/20 focus-visible:ring-2 focus-visible:ring-white transition shadow-inner"
+                className="w-full bg-white/10 text-white placeholder-white/60 text-xs font-medium pl-9 pr-3 py-2 rounded-xl border border-white/20 focus:outline-none focus:bg-white/20 focus-visible:ring-2 focus-visible:ring-white transition-colors duration-150 shadow-inner"
               />
             </form>
 
             {/* Nav Links (Desktop) */}
             <div className="hidden lg:flex items-center gap-5 text-xs font-extrabold text-white/90 whitespace-nowrap">
-              <button onClick={() => setView && setView('about_us')} className="hover:text-white hover:scale-105 transition-all">{t('nav.aboutUs')}</button>
-              <button onClick={() => setView && setView('services')} className="hover:text-white hover:scale-105 transition-all">{t('nav.services')}</button>
-              <button onClick={() => setView && setView('events_list')} className="hover:text-white hover:scale-105 transition-all">{t('nav.events')}</button>
-              <button onClick={() => setView && setView('contact_us')} className="hover:text-white hover:scale-105 transition-all">{t('nav.contact')}</button>
-              <button onClick={() => setView && setView('haberler')} className="hover:text-white hover:scale-105 transition-all">{t('nav.news')}</button>
+              <button onClick={() => setView && setView('about_us')} className="hover:text-white transition-colors duration-150 cursor-pointer">{t('nav.aboutUs')}</button>
+              <button onClick={() => setView && setView('services')} className="hover:text-white transition-colors duration-150 cursor-pointer">{t('nav.services')}</button>
+              <button onClick={() => setView && setView('events_list')} className="hover:text-white transition-colors duration-150 cursor-pointer">{t('nav.events')}</button>
+              <button onClick={() => setView && setView('contact_us')} className="hover:text-white transition-colors duration-150 cursor-pointer">{t('nav.contact')}</button>
+              <button onClick={() => setView && setView('haberler')} className="hover:text-white transition-colors duration-150 cursor-pointer">{t('nav.news')}</button>
             </div>
 
             {/* Language Switcher & Theme Toggle */}
@@ -125,18 +125,18 @@ export default function MainHeader({ setView, currentUser, userRole }) {
             {currentUser ? (
               <button 
                 onClick={() => setView && setView(getDestination())}
-                className="flex items-center gap-2 bg-white text-[#990000] hover:bg-red-50 px-3 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shadow-lg hover:scale-105 whitespace-nowrap flex-shrink-0"
+                className="ui-press flex items-center gap-2 bg-white text-[#990000] hover:bg-red-50 px-3 sm:px-4 py-2 rounded-xl text-xs font-black shadow-lg whitespace-nowrap flex-shrink-0 cursor-pointer"
               >
                 <SafeAvatar src={currentUser.avatar || '/iesu-logo.svg'} name={currentUser.name || 'U'} size={20} className="w-5 h-5 rounded-full object-cover border border-[#990000]" />
-                <span className="hidden sm:inline">{t('nav.backToDashboard')} ({currentUser.name?.split(' ')[0]})</span>
+                <span className="hidden sm:inline max-w-[140px] truncate">{t('nav.backToDashboard')} ({currentUser.name?.split(' ')[0]})</span>
                 <span className="sm:hidden">{t('nav.panel')}</span>
               </button>
             ) : (
               <button 
                 onClick={() => setView && setView('login')}
-                className="flex items-center gap-1.5 bg-white text-[#990000] hover:bg-red-50 px-3 sm:px-4 py-2 rounded-xl text-xs font-black transition-all shadow-lg hover:shadow-xl whitespace-nowrap flex-shrink-0 hover:scale-105"
+                className="ui-press flex items-center gap-1.5 bg-white text-[#990000] hover:bg-red-50 px-3 sm:px-4 py-2 rounded-xl text-xs font-black shadow-lg hover:shadow-xl whitespace-nowrap flex-shrink-0 cursor-pointer"
               >
-                <LogIn size={15} strokeWidth={2.5} /> <span>{t('nav.signIn')}</span>
+                <LogIn size={15} strokeWidth={2.5} className="shrink-0" /> <span>{t('nav.signIn')}</span>
               </button>
             )}
 
@@ -144,7 +144,7 @@ export default function MainHeader({ setView, currentUser, userRole }) {
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-expanded={isMobileMenuOpen}
-              className="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition focus:outline-none flex-shrink-0"
+              className="ui-press lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white focus:outline-none flex-shrink-0 cursor-pointer"
               aria-label="Menüyü Aç/Kapat"
             >
               {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}

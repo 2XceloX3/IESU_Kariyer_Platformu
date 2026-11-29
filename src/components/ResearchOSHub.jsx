@@ -1220,7 +1220,7 @@ export default function ResearchOSHub({ setView, currentUser, userRole, setSelec
               if (store.setActivePortalBranch) store.setActivePortalBranch('academic');
               if (setView) setView('academic');
             }} 
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-purple-50 to-indigo-100 text-purple-900 shadow-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-purple-300/40 cursor-pointer" 
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-purple-50 to-indigo-100 text-purple-900 shadow-md flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-purple-300/40 cursor-pointer" 
             title="Evrak & Staj Onayı"
           >
             <FileText size={22} strokeWidth={2.5} />
@@ -1231,7 +1231,7 @@ export default function ResearchOSHub({ setView, currentUser, userRole, setSelec
             onClick={() => {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }} 
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-[#4C1D95] via-purple-700 to-indigo-600 text-white shadow-lg shadow-purple-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-purple-300/60 cursor-pointer" 
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-[#4C1D95] via-purple-700 to-indigo-600 text-white shadow-lg shadow-purple-950/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-purple-300/60 cursor-pointer" 
             title="Araştırma OS Hub"
           >
             <BookOpen size={20} strokeWidth={2.5} />

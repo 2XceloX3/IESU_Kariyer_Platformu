@@ -80,7 +80,7 @@ export default function HeroSlider({ onSelectSlide }) {
               <img 
                 src={slide.image} 
                 alt={slide.title} 
-                className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.01]"
+                className="w-full h-full object-cover object-center transition-transform duration-300 ease-emil-out hover:scale-[1.01]"
               />
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function HeroSlider({ onSelectSlide }) {
               onClick={() => setCurrentSlide(idx)}
               aria-label={`${idx + 1}. slayta git`}
               aria-current={idx === currentSlide ? 'true' : undefined}
-              className={`h-2.5 rounded-full transition-all duration-500 shadow-md cursor-pointer ${idx === currentSlide ? 'w-8 bg-[#990000]' : 'w-2.5 bg-white/70 hover:bg-white'}`}
+              className={`h-2.5 rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out shadow-md cursor-pointer ${idx === currentSlide ? 'w-8 bg-[#990000]' : 'w-2.5 bg-white/70 hover:bg-white'}`}
             />
           ))}
         </div>

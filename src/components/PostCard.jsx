@@ -654,7 +654,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
   if (!post || typeof post !== 'object') return null;
 
   return (
-    <div className="bg-white/80 backdrop-blur-xl rounded-xl border border-[var(--border-soft)] shadow-[var(--shadow-soft)] overflow-hidden transition-all duration-300 hover:scale-[1.01] hover:shadow-lg">
+    <div className="bg-white/80 backdrop-blur-xl rounded-xl border border-[var(--border-soft)] shadow-[var(--shadow-soft)] overflow-hidden ui-surface-card hover:shadow-lg">
       {/* Header */}
       <div className="p-4 flex justify-between items-center">
         <div onClick={handleProfileClick} className="flex items-center gap-3 cursor-pointer group hover:opacity-90 transition-opacity">
@@ -688,7 +688,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
           </button>
           
           {isMenuOpen && (
-            <div className="absolute right-0 mt-1 w-48 bg-white border border-gray-100 rounded-xl shadow-lg py-1 z-10 animate-fade-in">
+            <div className="absolute right-0 mt-1 w-48 bg-white border border-gray-100 rounded-xl shadow-lg py-1 z-10 animate-popover origin-top-right">
               {canEdit ? (
                 <>
                   <button aria-label="Düzenle" onClick={() => setIsEditing(true)} className="w-full text-left px-4 py-2 text-[13px] font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2 active:scale-95">
@@ -846,7 +846,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
                 src={activeSlide.previewUrl || activeSlide.image || activeSlide.url} 
                 alt={`Post Slide ${activeSlideIndex + 1}`} 
                 loading="lazy" 
-                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" 
+                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200 ease-emil-out" 
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src = 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80';
@@ -857,7 +857,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
               {showHeart && (
                 <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
                   <Heart size={80} className="text-white fill-current animate-[ping_1s_ease-out_forwards] opacity-0" />
-                  <Heart size={80} className="text-white fill-current absolute animate-[scale-up_0.3s_ease-out_forwards] drop-shadow-2xl" />
+                  <Heart size={80} className="text-white fill-current absolute animate-popover drop-shadow-2xl" />
                 </div>
               )}
 
@@ -930,7 +930,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
                     <div
                       key={tag.id || tag.username}
                       style={getTagTooltipStyle(tag.x, tag.y)}
-                      className="absolute z-20 flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/85 backdrop-blur-md text-white text-[11px] font-bold border border-white/20 shadow-xl pointer-events-none animate-in fade-in zoom-in-75 duration-150"
+                      className="absolute z-20 flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/85 backdrop-blur-md text-white text-[11px] font-bold border border-white/20 shadow-xl pointer-events-none animate-popover origin-bottom"
                     >
                       <span>@{tag.username || tag.name}</span>
                     </div>
@@ -983,7 +983,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
                 src={mediaSrc} 
                 alt={post.title || 'Post Cover'} 
                 loading="lazy" 
-                className={`relative z-10 w-full h-full ${isPosterMedia ? 'object-cover object-top group-hover:scale-[1.02]' : 'object-cover group-hover:scale-105'} transition-transform duration-500`} 
+                className={`relative z-10 w-full h-full ${isPosterMedia ? 'object-cover object-top group-hover:scale-[1.02]' : 'object-cover group-hover:scale-105'} transition-transform duration-200 ease-emil-out`} 
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src = fallbackUrl;
@@ -992,7 +992,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
               {showHeart && (
                 <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
                   <Heart size={80} className="text-white fill-current animate-[ping_1s_ease-out_forwards] opacity-0" />
-                  <Heart size={80} className="text-white fill-current absolute animate-[scale-up_0.3s_ease-out_forwards] drop-shadow-2xl" />
+                  <Heart size={80} className="text-white fill-current absolute animate-popover drop-shadow-2xl" />
                 </div>
               )}
               {Array.isArray(post.tags) && post.tags.length > 0 && (
@@ -1012,7 +1012,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
                     <div
                       key={tag.id || tag.username}
                       style={getTagTooltipStyle(tag.x, tag.y)}
-                      className="absolute z-20 flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/85 backdrop-blur-md text-white text-[11px] font-bold border border-white/20 shadow-xl pointer-events-none animate-in fade-in zoom-in-75 duration-150"
+                      className="absolute z-20 flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/85 backdrop-blur-md text-white text-[11px] font-bold border border-white/20 shadow-xl pointer-events-none animate-popover origin-bottom"
                     >
                       <span>@{tag.username || tag.name}</span>
                     </div>
@@ -1105,7 +1105,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
           onClick={() => setIsRepostModalOpen(false)}
         >
           <div 
-            className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden border border-gray-100 animate-scale-up"
+            className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden border border-gray-100 animate-modal-enter"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex justify-between items-center p-4 border-b border-gray-100 bg-slate-50/50">
@@ -1177,7 +1177,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
           onClick={() => setIsShareModalOpen(false)}
         >
           <div 
-            className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-gray-100 max-h-[90vh] flex flex-col animate-scale-up"
+            className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-gray-100 max-h-[90vh] flex flex-col animate-modal-enter"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex justify-between items-center p-4 border-b border-gray-100 shrink-0 bg-slate-50/50">
@@ -1374,7 +1374,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
           onClick={() => setIsApplyModalOpen(false)}
         >
           <div 
-            className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] relative animate-scale-up"
+            className="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] relative animate-modal-enter"
             onClick={e => e.stopPropagation()}
           >
             
@@ -1513,7 +1513,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
           onClick={() => setIsSurveyModalOpen(false)}
         >
           <div 
-            className="bg-white rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden animate-scale-up"
+            className="bg-white rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden animate-modal-enter"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-red-50/50">
@@ -1555,7 +1555,7 @@ const PostCard = memo(function PostCard({ post, currentUser, setPosts, setMessag
                                   type="button"
                                   aria-label={`Puan ${score}`}
                                   onClick={() => setSurveyAnswers({...surveyAnswers, [q.id]: score})}
-                                  className={`w-10 h-10 rounded-full font-bold transition-all active:scale-95 ${
+                                  className={`w-10 h-10 rounded-full font-bold ui-press ${
                                     surveyAnswers[q.id] === score 
                                     ? 'bg-red-600 text-white shadow-md scale-110' 
                                     : 'bg-white text-gray-600 hover:bg-red-50 hover:text-red-600 border border-gray-200'

@@ -266,7 +266,7 @@ export default function StudentOnboarding({ onComplete, currentUser, setView, is
             type="button"
             disabled={saving}
             onClick={handleNext}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#990000] hover:bg-red-800 text-white text-xs font-black cursor-pointer disabled:opacity-60 shadow-sm active:scale-95 transition-all"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#990000] hover:bg-red-800 text-white text-xs font-black cursor-pointer disabled:opacity-60 shadow-sm ui-press"
           >
             {step < 2 ? 'Devam' : (saving ? 'Kaydediliyor…' : 'Tamamla')}
             <ChevronRight size={14} />

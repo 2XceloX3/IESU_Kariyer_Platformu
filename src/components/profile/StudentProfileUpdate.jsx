@@ -706,7 +706,7 @@ export default function StudentProfileUpdate({
               </div>
               <div className="w-full bg-black/30 h-2.5 rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-amber-400 via-teal-300 to-emerald-400 rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-amber-400 via-teal-300 to-emerald-400 rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                   style={{ width: `${completeness}%` }}
                 />
               </div>
@@ -2434,6 +2434,7 @@ export default function StudentProfileUpdate({
               currentUser={currentUser} 
               setView={() => setShowAICVModal(false)}
               setSelectedUserId={setSelectedUserId}
+              embedded={true}
             />
           </div>
         </div>

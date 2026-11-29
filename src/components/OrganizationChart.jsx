@@ -49,8 +49,8 @@ export default function OrganizationChart({ setView, userRole = 'student', curre
         
         <div className="bg-white rounded-xl p-6 md:p-12 border border-gray-100 shadow-xl shadow-red-900/5 relative overflow-hidden group">
           {/* Background Accents */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-red-50 to-transparent rounded-full blur-3xl -z-10 group-hover:scale-110 transition-transform duration-700"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-gradient-to-tr from-rose-50 to-transparent rounded-full blur-3xl -z-10 group-hover:scale-110 transition-transform duration-700"></div>
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-red-50 to-transparent rounded-full blur-3xl -z-10 group-hover:scale-110 transition-transform duration-300 ease-emil-out"></div>
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-gradient-to-tr from-rose-50 to-transparent rounded-full blur-3xl -z-10 group-hover:scale-110 transition-transform duration-300 ease-emil-out"></div>
 
           <p className="text-lg text-gray-600 mb-10 font-medium max-w-2xl leading-relaxed border-l-4 border-[#990000] pl-5">
             Öğrencilerimizin ve mezunlarımızın kariyer yolculuklarına en iyi şekilde destek olabilmek için uzman kadromuzla yanınızdayız. Kariyer Geliştirme Merkezi Organizasyon Şemamızı aşağıdan inceleyebilirsiniz.
@@ -66,7 +66,7 @@ export default function OrganizationChart({ setView, userRole = 'student', curre
               <img 
                 src="https://panel.esenyurt.edu.tr/assets/2026/resimler/hitm/fbbb6373704b482eb73b8956301a06f6_cae86cbcd5a54dd985e6e8ec2b899645.jpg" 
                 alt="Organizasyon Şeması" 
-                className="w-full max-w-4xl h-auto object-contain rounded-lg hover:scale-[1.02] transition-transform duration-500 cursor-zoom-in shadow-sm"
+                className="w-full max-w-4xl h-auto object-contain rounded-lg hover:scale-[1.02] transition-transform duration-200 ease-emil-out cursor-zoom-in shadow-sm"
                 onError={() => setImageError(true)}
               />
             )}

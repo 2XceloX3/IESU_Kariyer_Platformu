@@ -157,7 +157,7 @@ export default function SemPanel({ setView, userRole, currentUser, setSelectedUs
                         src={egitim.img || egitim.image || egitim.imageUrl || '/iesu-logo.svg'} 
                         alt={egitim.title} 
                         onError={(e) => { e.target.onerror = null; e.target.src = '/iesu-logo.svg'; }} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 ease-emil-out" 
                       />
                       
                       <div className="absolute top-3 right-3 z-10">

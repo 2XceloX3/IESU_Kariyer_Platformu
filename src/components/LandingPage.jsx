@@ -481,7 +481,7 @@ export default function LandingPage({ setView, currentUser, userRole }) {
               })}
             >
               <div className="h-full flex flex-col justify-end p-8 md:p-10 relative">
-                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center mix-blend-overlay opacity-20 group-hover:scale-105 transition-transform duration-700"></div>
+                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center mix-blend-overlay opacity-20 group-hover:scale-105 transition-transform duration-300 ease-emil-out"></div>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#064e3b] via-[#065f46]/80 to-transparent"></div>
                 <div className="relative z-10">
                   <div className="w-14 h-14 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-white mb-6 border border-white/20">
@@ -627,7 +627,7 @@ export default function LandingPage({ setView, currentUser, userRole }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:auto-rows-[260px]">
             {/* Top Left: Featured News (Large) */}
             {news[0] && (
-              <div onClick={() => setSelectedItem(news[0])} className="md:col-span-2 md:row-span-2 min-h-[300px] md:min-h-0 relative bg-slate-950 rounded-2xl overflow-hidden cursor-pointer group shadow-sm hover:shadow-2xl transition-all duration-500">
+              <div onClick={() => setSelectedItem(news[0])} className="md:col-span-2 md:row-span-2 min-h-[300px] md:min-h-0 relative bg-slate-950 rounded-2xl overflow-hidden cursor-pointer group shadow-sm hover:shadow-2xl transition-[transform,box-shadow,opacity] duration-200 ease-emil-out">
                 <SafeEventImage
                   src={news[0].imageUrl}
                   alt={news[0].title}

@@ -729,7 +729,7 @@ export default function PublicUserProfile({
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border shadow-xs pointer-events-none select-none ${viewerHiveInfo.badgeClass}`}
               title={`You are viewing this profile from the ${viewerHiveInfo.label} Portal`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${viewerHiveInfo.dotClass}`}></span>
+              <span className={`w-1.5 h-1.5 rounded-full ring-2 ring-white/25 ${viewerHiveInfo.dotClass}`}></span>
               <span>{viewerHiveInfo.icon} You are viewing from {viewerHiveInfo.label} portal</span>
             </span>
           </div>
@@ -1493,7 +1493,7 @@ export default function PublicUserProfile({
             {/* 2. Mezun Kariyer & İş İlanları */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('alumni'); setView('jobs'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-lg shadow-emerald-900/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-lg shadow-emerald-900/30 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" 
               title="Mezun İş & Kariyer Olanakları"
             >
               <Briefcase size={20} strokeWidth={2.5} />
@@ -1501,7 +1501,7 @@ export default function PublicUserProfile({
             {/* 3. Küresel Mezun Haritası */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('alumni'); setView('global_map'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-50 to-teal-100 text-emerald-800 shadow-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-emerald-300/60 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-50 to-teal-100 text-emerald-800 shadow-md flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-emerald-300/60 cursor-pointer" 
               title="Küresel Mezun Haritası & Ağı"
             >
               <Globe size={20} strokeWidth={2.5} />
@@ -1541,14 +1541,14 @@ export default function PublicUserProfile({
             </button>
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('staff'); setView('jobs'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-900 via-indigo-700 to-blue-700 text-white shadow-lg shadow-indigo-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-indigo-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-900 via-indigo-700 to-blue-700 text-white shadow-lg shadow-indigo-950/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-indigo-300/40 cursor-pointer" 
               title="İlan & Staj Havuzu"
             >
               <Briefcase size={20} strokeWidth={2.5} />
             </button>
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('staff'); setView('messaging'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-50 to-blue-100 text-indigo-800 shadow-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-indigo-300/60 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-50 to-blue-100 text-indigo-800 shadow-md flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-indigo-300/60 cursor-pointer" 
               title="Kurumsal Mesajlar"
             >
               <FileText size={20} strokeWidth={2.5} />
@@ -1589,7 +1589,7 @@ export default function PublicUserProfile({
             {/* 2. Yeni İlan Yayınla */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('company'); setView('create_job'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
               title="Yeni İlan Yayınla"
             >
               <Plus size={24} strokeWidth={2.5} />
@@ -1597,7 +1597,7 @@ export default function PublicUserProfile({
             {/* 3. ATS Aday Takip Panosu */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('company'); setView('company_ats'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-white/50 cursor-pointer" 
               title="ATS Aday Takip Panosu"
             >
               <Briefcase size={22} strokeWidth={2.5} />
@@ -1639,7 +1639,7 @@ export default function PublicUserProfile({
             {/* 2. İş & Staj Olanakları */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('student'); setView('jobs'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-red-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-red-300/40 cursor-pointer" 
               title="Öğrenci İş & Staj Olanakları"
             >
               <Briefcase size={20} strokeWidth={2.5} />
@@ -1647,7 +1647,7 @@ export default function PublicUserProfile({
             {/* 3. Keşfet & Sosyal Ağ */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('student'); setView('explore'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-red-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-red-300/40 cursor-pointer" 
               title="Keşfet & Sosyal Ağ Portalı"
             >
               <Search size={20} strokeWidth={2.8} />

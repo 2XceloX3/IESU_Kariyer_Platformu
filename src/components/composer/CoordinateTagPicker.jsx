@@ -145,7 +145,7 @@ export default function CoordinateTagPicker() {
             <div
               key={tag.id}
               style={getTooltipStyle(tag.x, tag.y)}
-              className="absolute z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/90 text-white text-[11px] font-bold border border-white/20 shadow-xl backdrop-blur-md animate-in fade-in zoom-in-75 duration-150"
+              className="absolute z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/90 text-white text-[11px] font-bold border border-white/20 shadow-xl backdrop-blur-md animate-popover origin-bottom"
               onClick={(e) => e.stopPropagation()}
             >
               <span>@{tag.username}</span>
@@ -164,7 +164,7 @@ export default function CoordinateTagPicker() {
           {activePin && (
             <div
               style={getTooltipStyle(activePin.x, activePin.y)}
-              className="absolute z-30 w-56 bg-slate-950 border border-slate-700 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95"
+              className="absolute z-30 w-56 bg-slate-950 border border-slate-700 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl animate-popover origin-top"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between pb-1.5 border-b border-slate-800 mb-2">

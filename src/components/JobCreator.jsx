@@ -669,7 +669,7 @@ Sunduğumuz Olanaklar:
               <button
                 type="button"
                 onClick={handleSubmit}
-                className={`px-5 py-2.5 text-white text-xs font-black rounded-xl shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95 ${
+                className={`px-5 py-2.5 text-white text-xs font-black rounded-xl shadow-sm flex items-center gap-2 cursor-pointer ui-press ${
                   isAdmin 
                     ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700' 
                     : 'bg-gradient-to-r from-[#0A2342] to-blue-900 hover:from-slate-950 hover:to-blue-950'
@@ -825,7 +825,7 @@ Sunduğumuz Olanaklar:
                 if (store.setActivePortalBranch) store.setActivePortalBranch('company');
                 if (setView) setView('company_ats');
               }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl text-white shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 shadow-blue-600/40" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl text-white shadow-lg flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-white/50 cursor-pointer bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 shadow-blue-600/40" 
               title="ATS Aday Takip Panosu (Kanban)"
             >
               <Briefcase size={22} strokeWidth={2.5} />

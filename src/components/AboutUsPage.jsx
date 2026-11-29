@@ -251,7 +251,7 @@ export default function AboutUsPage({ setView, currentUser, userRole, setSelecte
                           src={staff.photo} 
                           alt={staff.name} 
                           onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/iesu-logo.svg'; }}
-                          className="h-full w-full object-contain drop-shadow-md rounded-2xl group-hover:scale-105 transition-transform duration-500" 
+                          className="h-full w-full object-contain drop-shadow-md rounded-2xl group-hover:scale-105 transition-transform duration-200 ease-emil-out" 
                         />
                         <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
                           İESÜ Kadro

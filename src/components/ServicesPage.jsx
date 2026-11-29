@@ -287,7 +287,7 @@ export default function ServicesPage({ setView, currentUser, userRole, setSelect
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-slate-200 w-full max-w-xl rounded-3xl p-6 md:p-8 shadow-2xl text-slate-800 relative animate-in fade-in zoom-in-95 duration-200"
+            className="bg-white border border-slate-200 w-full max-w-xl rounded-3xl p-6 md:p-8 shadow-2xl text-slate-800 relative animate-modal-enter"
           >
             <button 
               onClick={() => setSelectedServicePreview(null)}

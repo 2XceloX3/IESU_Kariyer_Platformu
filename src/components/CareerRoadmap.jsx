@@ -514,7 +514,7 @@ export default function CareerRoadmap({ setView, currentUser, userRole, setSelec
             </div>
             <div className="w-full bg-white/20 h-3 rounded-full overflow-hidden p-0.5">
               <div 
-                className="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-500"
+                className="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
                 style={{ width: `${percent}%` }}
               />
             </div>

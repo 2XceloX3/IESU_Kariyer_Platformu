@@ -226,7 +226,7 @@ export default function StudentFeed({ setView, setSelectedUserId, currentUser, u
           </div>
 
           {/* CENTER: Portal Badge */}
-          <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center justify-center pointer-events-none z-20">
+          <div className="absolute left-1/2 -translate-x-1/2 hidden xl:flex items-center justify-center pointer-events-none z-20">
             <span className="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-red-900 via-[#990000] to-red-700 shadow-md shadow-red-900/30 border border-red-300/60 flex items-center gap-2 whitespace-nowrap shrink-0">
               <span className="w-2 h-2 rounded-full bg-white animate-pulse shrink-0"></span>
               🎓 ÖĞRENCİ AĞI & KARİYER PORTALI
@@ -768,7 +768,7 @@ export default function StudentFeed({ setView, setSelectedUserId, currentUser, u
                     <button
                       type="button"
                       onClick={() => setVisibleFeedCount(prev => prev + 12)}
-                      className="px-6 py-3 bg-white dark:bg-[#131c31] hover:bg-red-50 dark:hover:bg-rose-950/40 text-[#990000] dark:text-rose-400 border-2 border-red-100 dark:border-rose-900/50 hover:border-[#990000] font-bold text-sm rounded-2xl shadow-sm transition-all active:scale-95 cursor-pointer"
+                      className="px-6 py-3 bg-white dark:bg-[#131c31] hover:bg-red-50 dark:hover:bg-rose-950/40 text-[#990000] dark:text-rose-400 border-2 border-red-100 dark:border-rose-900/50 hover:border-[#990000] font-bold text-sm rounded-2xl shadow-sm ui-press cursor-pointer"
                     >
                       Daha Fazla Gönderi Yükle ({filteredFeedItems.length - visibleFeedCount} kalan)
                     </button>
@@ -1089,7 +1089,7 @@ export default function StudentFeed({ setView, setSelectedUserId, currentUser, u
 
         {activeTab === 'messaging' && (
           <div className="fixed inset-0 z-[60] bg-gray-900/40 flex items-end sm:items-center justify-center p-0 sm:p-6 backdrop-blur-sm">
-            <div className="bg-white w-full max-w-5xl h-[95vh] sm:h-[85vh] sm:rounded-xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl animate-slide-up sm:animate-fade-in relative">
+            <div className="bg-white w-full max-w-5xl h-[95vh] sm:h-[85vh] sm:rounded-xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl animate-modal-enter sm:animate-fade-in relative">
               {/* Modal Native Header */}
               <div className="h-12 w-full bg-white border-b border-gray-100 shrink-0 flex items-center justify-between px-4 z-50">
                 <div className="w-10 h-1 bg-gray-200 rounded-full absolute left-1/2 -translate-x-1/2 top-2 sm:hidden"></div>
@@ -1205,7 +1205,7 @@ groups={groups}
                 <X size={20} />
               </button>
               <div className="h-full mt-12">
-                <AICVBuilder currentUser={effectiveCurrentUser} />
+                <AICVBuilder currentUser={effectiveCurrentUser} embedded={true} />
               </div>
             </div>
           </div>
@@ -1289,12 +1289,12 @@ groups={groups}
           </button>
           
           {/* JOBS - VIBRANT GRADIENT CRIMSON */}
-          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('student'); setView('jobs'); }} className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-red-300/40 cursor-pointer" title="İş & Staj Olanakları">
+          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('student'); setView('jobs'); }} className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-red-300/40 cursor-pointer" title="İş & Staj Olanakları">
             <Briefcase size={22} strokeWidth={2.5} />
           </button>
           
           {/* CENTER: SEARCH ICON (VIBRANT CRIMSON GRADIENT - KEŞFET & SOSYAL AĞ PORTALI) */}
-          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('student'); setActiveTab('search'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-red-300/40 cursor-pointer ${activeTab === 'search' ? 'ring-2 ring-white/80 ring-offset-2' : ''}`} title="Keşfet & Sosyal Ağ Portalı">
+          <button onClick={() => { useAppStore.getState().setActivePortalBranch?.('student'); setActiveTab('search'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-red-300/40 cursor-pointer ${activeTab === 'search' ? 'ring-2 ring-white/80 ring-offset-2' : ''}`} title="Keşfet & Sosyal Ağ Portalı">
             <Search size={22} strokeWidth={2.8} />
           </button>
           
@@ -1318,7 +1318,7 @@ groups={groups}
       {/* KGM HABERLERİ POP-UP MODAL (Google Stitch Ultra Design) */}
       {selectedNewsItem && (
         <div className="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] overflow-hidden shadow-2xl flex flex-col border border-slate-100 animate-slide-up relative">
+          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] overflow-hidden shadow-2xl flex flex-col border border-slate-100 animate-modal-enter relative">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-red-800 via-[#990000] to-rose-900 p-6 text-white shrink-0 relative">
               <button 

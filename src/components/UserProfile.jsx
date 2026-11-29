@@ -2388,7 +2388,7 @@ export default function UserProfile({
                 <BarChart2 size={18} className="text-[#4C1D95]" /> Akademik Metrikler
               </h3>
               <span className="text-[10px] font-black uppercase tracking-wider bg-purple-50 text-[#4C1D95] px-2.5 py-0.5 rounded-full border border-purple-100 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse"></span> Canlı KGM
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-600 ring-2 ring-white/25"></span> Canlı KGM
               </span>
             </div>
 
@@ -3039,7 +3039,7 @@ export default function UserProfile({
       {/* ─── RESMÎ DANIŞMANLIK & RANDEVU TALEBİ İLET MODALI (EMERALD FOREST PRESTIGE THEME #064E3B) ─── */}
       {showMentorshipRequestModal && (
         <div className="fixed inset-0 z-[99999] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col border border-slate-100 animate-slide-up relative">
+          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col border border-slate-100 animate-modal-enter relative">
             
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-slate-950 via-[#064E3B] to-[#0D9488] p-6 text-white shrink-0 relative border-b border-emerald-500/30">
@@ -3785,7 +3785,7 @@ export default function UserProfile({
                 if (store.setActivePortalBranch) store.setActivePortalBranch('company');
                 if (setView) setView('create_job');
               }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
               title="Yeni İlan Yayınla"
             >
               <Plus size={24} strokeWidth={2.5} />
@@ -3798,7 +3798,7 @@ export default function UserProfile({
                 if (store.setActivePortalBranch) store.setActivePortalBranch('company');
                 if (setView) setView('company_ats');
               }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-white/50 cursor-pointer" 
               title="ATS Aday Takip Panosu (Kanban)"
             >
               <Briefcase size={22} strokeWidth={2.5} />
@@ -3836,7 +3836,7 @@ export default function UserProfile({
             {/* 2. Mezun Kariyer & İş İlanları */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('alumni'); setView('jobs'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-lg shadow-emerald-900/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-lg shadow-emerald-900/30 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-emerald-300/40 cursor-pointer" 
               title="Mezun İş & Kariyer Olanakları"
             >
               <Briefcase size={20} strokeWidth={2.5} />
@@ -3844,7 +3844,7 @@ export default function UserProfile({
             {/* 3. Küresel Mezun Haritası */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('alumni'); setView('global_map'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-50 to-teal-100 text-emerald-800 shadow-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-emerald-300/60 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-emerald-50 to-teal-100 text-emerald-800 shadow-md flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-emerald-300/60 cursor-pointer" 
               title="Küresel Mezun Haritası & Ağı"
             >
               <Globe size={20} strokeWidth={2.5} />
@@ -3886,7 +3886,7 @@ export default function UserProfile({
             {/* 2. İş & Staj Olanakları */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('student'); setView('jobs'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-red-300/40 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-red-900 via-[#990000] to-rose-700 text-white shadow-lg shadow-red-900/40 flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-red-300/40 cursor-pointer" 
               title="Öğrenci İş & Staj Olanakları"
             >
               <Briefcase size={20} strokeWidth={2.5} />
@@ -3894,7 +3894,7 @@ export default function UserProfile({
             {/* 3. Keşfet */}
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('student'); setView('explore'); }} 
-              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-rose-500 via-red-600 to-rose-700 text-white shadow-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-red-300/60 cursor-pointer" 
+              className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-rose-500 via-red-600 to-rose-700 text-white shadow-md flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border border-red-300/60 cursor-pointer" 
               title="Keşfet & Sosyal Ağ"
             >
               <Search size={20} strokeWidth={2.5} />

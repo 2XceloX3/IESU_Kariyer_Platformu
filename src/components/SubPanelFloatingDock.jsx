@@ -128,7 +128,7 @@ export default function SubPanelFloatingDock({
   const Action2Icon = isCompany ? Plus : isStaff ? LayoutDashboard : Search;
 
   return (
-    <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+    <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
       <div className={`bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 ${borderColor} p-2 sm:p-2.5 rounded-full ${shadowColor} flex items-center justify-between px-4 text-gray-800 dark:text-slate-100`}>
         
         {/* 1. AKIŞ / ANA SAYFA */}

@@ -77,7 +77,7 @@ export default function CoAuthorSelector() {
 
       {/* Dropdown Directory Selector */}
       {isOpen && (
-        <div className="mt-2 bg-white dark:bg-[#131c31] rounded-xl border border-gray-200 dark:border-slate-700 p-2 shadow-lg animate-in fade-in duration-150">
+        <div className="mt-2 bg-white dark:bg-[#131c31] rounded-xl border border-gray-200 dark:border-slate-700 p-2 shadow-lg animate-fade-in">
           <input
             type="text"
             placeholder="Kulüp veya öğrenci adı ara..."

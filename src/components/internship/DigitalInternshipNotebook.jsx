@@ -231,7 +231,7 @@ export default function DigitalInternshipNotebook({
           </div>
           <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
             <div 
-              className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-[transform,box-shadow,opacity] duration-200 ease-emil-out"
               style={{ width: `${progress.percentage}%` }}
             />
           </div>
