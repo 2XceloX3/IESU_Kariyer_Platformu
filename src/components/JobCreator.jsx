@@ -793,7 +793,7 @@ Sunduğumuz Olanaklar:
       {isAdmin ? (
         <AdminOmniDock activeView="job_creator" setView={setView} setSelectedUserId={setSelectedUserId} currentUser={currentUser} />
       ) : (
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
           <div className="bg-white/95 backdrop-blur-2xl border-2 border-blue-200 shadow-[0_15px_40px_rgba(10,35,66,0.22)] p-2 sm:p-2.5 rounded-full flex items-center justify-between px-4 text-slate-800">
             
             {/* 1. Akış & Ana Sayfa */}

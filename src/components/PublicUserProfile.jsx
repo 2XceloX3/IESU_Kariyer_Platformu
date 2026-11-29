@@ -1480,7 +1480,7 @@ export default function PublicUserProfile({
       {/* ─── DİNAMİK ALT NAVİGASYON DOCK'U (HER DALA ÖZEL EGEMEN DOCK) ─── */}
       {currentBranch === 'admin' ? null : currentBranch === 'alumni' ? (
         /* 🌿 MEZUNLAR AĞINA ÖZEL ZÜMRÜT DOCK */
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
           <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 border-emerald-100 dark:border-emerald-500/40 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(6,78,59,0.18)] flex items-center justify-between px-4 text-gray-800 dark:text-slate-100">
             {/* 1. Mezun Akışı */}
             <button 
@@ -1530,7 +1530,7 @@ export default function PublicUserProfile({
         </div>
       ) : currentBranch === 'staff' ? (
         /* 🛡️ KURUMSAL PERSONELE ÖZEL İNDİGO DOCK (ASLA SÜPER ADMİNE ATMAZ) */
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
           <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 border-indigo-200 dark:border-indigo-500/40 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(49,46,129,0.22)] flex items-center justify-between px-4 text-gray-800 dark:text-slate-100">
             <button 
               onClick={() => { const store = useAppStore.getState(); store.setActivePortalBranch?.('staff'); setView('staff'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
@@ -1576,7 +1576,7 @@ export default function PublicUserProfile({
         </div>
       ) : currentBranch === 'company' ? (
         /* 🏢 KURUMSAL FİRMAYA ÖZEL LACİVERT DOCK (Ana Akış ile Birebir Uyumlu #0A2342) */
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
           <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 border-blue-200 dark:border-blue-500/40 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(10,35,66,0.22)] flex items-center justify-between px-4 text-slate-800 dark:text-slate-100">
             {/* 1. Kurumsal Akış */}
             <button 
@@ -1626,7 +1626,7 @@ export default function PublicUserProfile({
         </div>
       ) : (
         /* 🎓 ÖĞRENCİYE ÖZEL KIRMIZI/CRIMSON DOCK */
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
           <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 border-red-100 dark:border-rose-500/40 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(153,0,0,0.18)] flex items-center justify-between px-4 text-gray-800 dark:text-slate-100">
             {/* 1. Öğrenci Akışı */}
             <button 

@@ -1678,7 +1678,7 @@ export default function AcademicStaffFeed({
       )}
 
       {/* FLOATING DOCK (AKADEMİK PERSONEL - ASİL MOR TEMASI) */}
-      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[320px]">
+      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[320px]">
         <div className="bg-white/95 backdrop-blur-2xl border-2 border-purple-200 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(76,29,149,0.2)] flex items-center justify-around px-4 text-gray-800">
           
           {/* HOME */}

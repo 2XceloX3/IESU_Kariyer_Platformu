@@ -103,4 +103,30 @@ describe('Emil Kowalski Design Engineering Foundation Audit', () => {
     expect(css).toMatch(/\.shadow-xs\s*\{/);
     expect(css).toMatch(/\.shadow-2xs\s*\{/);
   });
+
+  it('prevents centered fixed floating docks from shifting right via transform-overriding animations', () => {
+    const tailwindCfg = fs.readFileSync(path.resolve(process.cwd(), 'tailwind.config.js'), 'utf8');
+    expect(tailwindCfg).not.toMatch(/'fade-in-up':.*both/);
+    expect(tailwindCfg).not.toMatch(/'fade-in-up':.*forwards/);
+
+    const offenders = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name === '__tests__') continue;
+          walk(full);
+        } else if (entry.name.endsWith('.jsx')) {
+          const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+          lines.forEach((line, i) => {
+            if (/left-1\/2\s+-translate-x-1\/2.*animate-(?:fade-in-up|bounce)/.test(line)) {
+              offenders.push(`${path.relative(process.cwd(), full)}:${i + 1}`);
+            }
+          });
+        }
+      }
+    };
+    walk(path.resolve(process.cwd(), 'src/components'));
+    expect(offenders).toEqual([]);
+  });
 });

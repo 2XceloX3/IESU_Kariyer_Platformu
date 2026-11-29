@@ -2488,7 +2488,7 @@ export default function ProfileUpdate({
       {/* FLOATING BOTTOM DOCK (HER PANELİN NORMAL AKIŞTAKİ İLE BİREBİR AYNI 4'LÜ DOCK'U) */}
       {effectiveBranch === 'admin' ? null : effectiveBranch === 'alumni' ? (
         /* 🌿 MEZUNLAR AĞINA ÖZEL ZÜMRÜT DOCK (Normal Akıştaki ile Birebir) */
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
           <div className="bg-white/95 backdrop-blur-2xl border-2 border-emerald-100 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(6,78,59,0.18)] flex items-center justify-between px-4 text-gray-800">
             {/* 1. Mezun Akışı */}
             <button 
@@ -2554,7 +2554,7 @@ export default function ProfileUpdate({
         </div>
       ) : effectiveBranch === 'company' ? (
         /* 🏢 KURUMSAL FİRMAYA ÖZEL LACİVERT DOCK (Normal Akıştaki ile Birebir) */
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
           <div className="bg-white/95 backdrop-blur-2xl border-2 border-blue-200 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(10,35,66,0.22)] flex items-center justify-between px-4 text-slate-800">
             {/* 1. Kurumsal Akış */}
             <button 

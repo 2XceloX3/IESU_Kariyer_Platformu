@@ -1201,7 +1201,7 @@ export default function ResearchOSHub({ setView, currentUser, userRole, setSelec
       </main>
 
       {/* ─── 3. AKADEMİK KADRO 4'LÜ ASİL MOR DOCK (#4C1D95) ─── */}
-      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[340px]">
+      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[340px]">
         <div className="bg-white/95 backdrop-blur-2xl border-2 border-purple-200 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(76,29,149,0.2)] flex items-center justify-around px-4 text-gray-800">
           
           {/* 1. Akış & Ana Sayfa */}

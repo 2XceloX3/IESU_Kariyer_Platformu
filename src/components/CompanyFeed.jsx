@@ -1033,7 +1033,7 @@ export default function CompanyFeed({
       <FooterModals activeModal={footerModal} onClose={() => setFooterModal(null)} setView={setView} />
 
       {/* ─── CORPORATE NAVY FLOATING 4-BUTTON DOCK (#0A2342) ─── */}
-      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
         <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 border-blue-200 dark:border-blue-500/40 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(10,35,66,0.22)] flex items-center justify-between px-4 text-slate-800 dark:text-slate-100">
           <button
             onClick={() => {

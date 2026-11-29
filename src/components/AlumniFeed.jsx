@@ -1049,7 +1049,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
       </div>
       {/* FLOATING DOCK (DEDICATED ALUMNI EMERALD DOCK - 100% INDEPENDENT BRANCH) */}
-      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
+      <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[420px]">
         <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 border-emerald-100 dark:border-emerald-500/40 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(5,150,105,0.18)] flex items-center justify-between px-4 text-gray-800 dark:text-slate-100">
           
           {/* HOME - EMERALD GREEN */}

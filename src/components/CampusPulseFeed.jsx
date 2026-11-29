@@ -473,7 +473,7 @@ export default function CampusPulseFeed({ currentUser, setView, onBack }) {
       >
         {/* Anlık Bildirim (Toast) */}
         {toastMessage && (
-          <div className="fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-[#1e3a5f] text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center justify-between gap-2 animate-bounce">
+          <div className="fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-[#1e3a5f] text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center justify-between gap-2">
             <span>{toastMessage}</span>
             <button
               type="button"
