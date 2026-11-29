@@ -125,14 +125,14 @@ export default function StaffBottomDock({
               aria-label={btn.label}
               title={btn.title}
               aria-current={isActive ? 'page' : undefined}
-              className={`group relative flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 active:scale-95 ${
+              className={`group relative flex items-center justify-center ui-press cursor-pointer shrink-0 ${
                 btn.hero
                   ? `w-11 h-10 sm:w-12 sm:h-11 rounded-2xl bg-gradient-to-tr ${
                       btn.id === 'approvals'
                         ? 'from-slate-900 via-indigo-700 to-blue-700 shadow-indigo-900/30 border-indigo-300/40'
                         : 'from-indigo-800 via-indigo-600 to-sky-600 shadow-indigo-700/30 border-sky-300/40'
-                    } text-white shadow-lg border hover:scale-105 ${
-                      isActive ? 'ring-2 ring-indigo-400 dark:ring-indigo-300 ring-offset-2 dark:ring-offset-[#131c31] scale-105' : ''
+                    } text-white shadow-lg border ui-hover-scale ${
+                      isActive ? 'ring-2 ring-indigo-400 dark:ring-indigo-300 ring-offset-2 dark:ring-offset-[#131c31]' : ''
                     }`
                   : `w-10 h-10 sm:w-11 sm:h-11 rounded-full ${
                       isActive
@@ -145,14 +145,14 @@ export default function StaffBottomDock({
               {btn.badge > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center leading-none border-2 border-white dark:border-[#131c31] shadow-sm"
+                  className="tabular-figures absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center leading-none border-2 border-white dark:border-[#131c31] shadow-sm"
                 >
                   {btn.badge > 99 ? '99+' : btn.badge}
                 </span>
               )}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hidden sm:block"
+                className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap opacity-0 scale-95 origin-bottom group-hover:opacity-100 group-hover:scale-100 transition-[opacity,transform] duration-[140ms] ease-emil-out shadow-lg hidden sm:block"
               >
                 {btn.label}
               </span>
@@ -167,8 +167,8 @@ export default function StaffBottomDock({
           aria-label="Profilim"
           title="Profilimi Görüntüle"
           aria-current={isProfileActive ? 'page' : undefined}
-          className={`group relative w-10 h-10 rounded-full flex items-center justify-center bg-white dark:bg-slate-900 border-2 border-indigo-600 dark:border-indigo-400 shadow-sm hover:scale-105 active:scale-95 transition-all duration-200 shrink-0 p-0.5 overflow-visible cursor-pointer ${
-            isProfileActive ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-[#131c31] scale-105' : ''
+          className={`group relative w-10 h-10 rounded-full flex items-center justify-center bg-white dark:bg-slate-900 border-2 border-indigo-600 dark:border-indigo-400 shadow-sm ui-press ui-hover-scale shrink-0 p-0.5 overflow-visible cursor-pointer ${
+            isProfileActive ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-[#131c31]' : ''
           }`}
         >
           <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
@@ -176,7 +176,7 @@ export default function StaffBottomDock({
           </div>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hidden sm:block"
+            className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap opacity-0 scale-95 origin-bottom group-hover:opacity-100 group-hover:scale-100 transition-[opacity,transform] duration-[140ms] ease-emil-out shadow-lg hidden sm:block"
           >
             Profilim
           </span>

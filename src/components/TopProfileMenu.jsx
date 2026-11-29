@@ -194,7 +194,7 @@ export default function TopProfileMenu({ currentUser, userRole, setView, setSele
         <ThemeToggle variant="surface" isDark={isDark} />
         <button 
           onClick={() => setView?.('login')}
-          className="flex items-center gap-2 bg-[#990000] hover:bg-[#163B65] text-white px-4 py-2 rounded-xl text-xs font-black transition-all shadow-md hover:shadow-lg"
+          className="ui-press flex items-center gap-2 bg-[#990000] hover:bg-[#163B65] text-white px-4 py-2 rounded-xl text-xs font-black shadow-md hover:shadow-lg cursor-pointer"
         >
           <User size={14} /> Giriş Yap
         </button>
@@ -212,7 +212,7 @@ export default function TopProfileMenu({ currentUser, userRole, setView, setSele
           aria-label="Profil Menüsünü Aç/Kapat" 
           aria-expanded={isOpen} 
           aria-haspopup="true" 
-          className={`flex items-center gap-2.5 p-1 sm:pr-3 rounded-full transition-all duration-200 shadow-sm hover:shadow cursor-pointer ${
+          className={`ui-press flex items-center gap-2.5 p-1 sm:pr-3 rounded-full shadow-sm hover:shadow cursor-pointer ${
             isDark 
               ? 'bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-100' 
               : 'bg-slate-50/90 hover:bg-slate-100/90 border border-slate-200/80'
@@ -253,11 +253,11 @@ export default function TopProfileMenu({ currentUser, userRole, setView, setSele
             </span>
           </div>
 
-          <ChevronDown size={14} className={`transition-transform duration-200 ml-0.5 ${isDark ? 'text-slate-400' : 'text-gray-500'} ${isOpen ? 'rotate-180 text-rose-500' : ''}`} />
+          <ChevronDown size={14} className={`transition-transform duration-[180ms] ease-emil-out ml-0.5 ${isDark ? 'text-slate-400' : 'text-gray-500'} ${isOpen ? 'rotate-180 text-rose-500' : ''}`} />
         </button>
 
       {isOpen && (
-        <div role="menu" className="absolute right-0 mt-2 w-[285px] bg-white dark:bg-[#131c31] rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.35)] border border-gray-100 dark:border-slate-700/80 py-2 z-[9999] animate-fade-in origin-top-right transition-all duration-200">
+        <div role="menu" className="absolute right-0 mt-2 w-[285px] bg-white dark:bg-[#131c31] rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.28)] border border-gray-100 dark:border-slate-700/80 py-2 z-[9999] animate-popover origin-top-right">
           
           {isAdmin ? (
             <>

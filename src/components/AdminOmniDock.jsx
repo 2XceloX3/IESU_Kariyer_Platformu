@@ -46,7 +46,7 @@ export default function AdminOmniDock({ activeTab, setActiveTab, setView, setSel
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }} 
-          className={`p-2.5 rounded-full transition-all flex items-center justify-center cursor-pointer ${
+          className={`ui-press p-2.5 rounded-full flex items-center justify-center cursor-pointer ${
             activeTab === 'feed' 
               ? (isEmerald 
                   ? 'bg-emerald-700 text-white shadow-md' 
@@ -86,7 +86,7 @@ export default function AdminOmniDock({ activeTab, setActiveTab, setView, setSel
               : isStaff 
                 ? 'bg-gradient-to-tr from-indigo-800 via-indigo-600 to-slate-800 border-indigo-300/40 shadow-indigo-600/20'
                 : 'bg-gradient-to-tr from-amber-600 via-orange-500 to-amber-700 border-amber-300/40 shadow-amber-600/20'
-          } text-white shadow-md flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0 border cursor-pointer`} 
+          } text-white shadow-md flex items-center justify-center ui-press ui-hover-scale shrink-0 border cursor-pointer`} 
           title="İlan & Başvuru Havuzu"
         >
           <Briefcase size={20} strokeWidth={2.5} />
@@ -119,7 +119,7 @@ export default function AdminOmniDock({ activeTab, setActiveTab, setView, setSel
               : isStaff 
                 ? 'bg-gradient-to-tr from-indigo-700 via-indigo-600 to-slate-800 border-indigo-200 shadow-lg shadow-indigo-500/30 text-white'
                 : 'bg-gradient-to-tr from-amber-500 via-orange-500 to-amber-600 border-yellow-200 shadow-lg shadow-amber-500/30 text-white'
-          } text-white shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border cursor-pointer`} 
+          } text-white shadow-lg flex items-center justify-center ui-press ui-hover-scale mx-1 shrink-0 border cursor-pointer`} 
           title="Keşfet & Sosyal Ağ Portalı"
         >
           <Search size={22} strokeWidth={2.8} />
@@ -148,7 +148,7 @@ export default function AdminOmniDock({ activeTab, setActiveTab, setView, setSel
               : isStaff 
                 ? 'border-indigo-600 shadow-indigo-500/20'
                 : 'border-amber-500 shadow-amber-500/20'
-          } shadow-sm hover:scale-105 transition-all shrink-0 p-0.5 overflow-hidden cursor-pointer`} 
+          } shadow-sm ui-press ui-hover-scale shrink-0 p-0.5 overflow-hidden cursor-pointer`} 
           title={isEmerald ? 'Mezun Profilim' : isStaff ? 'Personel Profilim' : 'KGM Yönetici Profili'}
         >
           <Logo size="sm" className="w-full h-full justify-center" color={isEmerald ? 'emerald' : isStaff ? 'indigo' : 'amber'} />

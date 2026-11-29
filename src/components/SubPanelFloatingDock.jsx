@@ -139,7 +139,7 @@ export default function SubPanelFloatingDock({
             if (setView) setView(homeView);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }} 
-          className={`p-2.5 rounded-full transition-all flex items-center justify-center cursor-pointer ${
+          className={`ui-press p-2.5 rounded-full flex items-center justify-center cursor-pointer ${
             activeTab === 'feed' || activeTab === 'home' || activeTab === homeView
               ? `${primaryBg} text-white shadow-md` 
               : `text-slate-600 dark:text-slate-300 hover:${primaryText} ${hoverBg}`
@@ -157,7 +157,7 @@ export default function SubPanelFloatingDock({
             if (setView) setView(action1View);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }} 
-          className={`w-12 h-10 sm:w-14 sm:h-11 rounded-2xl ${gradientAction1} text-white shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border cursor-pointer ${
+          className={`ui-press ui-hover-scale w-12 h-10 sm:w-14 sm:h-11 rounded-2xl ${gradientAction1} text-white shadow-lg flex items-center justify-center mx-1 shrink-0 border cursor-pointer ${
             activeTab === action1View || activeTab === 'jobs' ? 'ring-2 ring-white/80 ring-offset-2' : ''
           }`} 
           title={action1Title}
@@ -173,7 +173,7 @@ export default function SubPanelFloatingDock({
             if (setView) setView(action2View);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }} 
-          className={`w-12 h-10 sm:w-14 sm:h-11 rounded-2xl ${gradientAction2} text-white shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border cursor-pointer ${
+          className={`ui-press ui-hover-scale w-12 h-10 sm:w-14 sm:h-11 rounded-2xl ${gradientAction2} text-white shadow-lg flex items-center justify-center mx-1 shrink-0 border cursor-pointer ${
             activeTab === action2View || activeTab === 'explore' ? 'ring-2 ring-white/80 ring-offset-2' : ''
           }`} 
           title={action2Title}
@@ -191,7 +191,7 @@ export default function SubPanelFloatingDock({
             if (setView) setView('user_profile');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }} 
-          className={`w-9 h-9 rounded-full flex items-center justify-center bg-white border-2 ${profileBorder} shadow-sm hover:scale-105 transition-all shrink-0 p-0.5 overflow-hidden cursor-pointer`} 
+          className={`ui-press ui-hover-scale w-9 h-9 rounded-full flex items-center justify-center bg-white border-2 ${profileBorder} shadow-sm shrink-0 p-0.5 overflow-hidden cursor-pointer`} 
           title="Profilim"
         >
           <SafeAvatar src={userAvatar} name={userName} size="xs" alt="Profile" />

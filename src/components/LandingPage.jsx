@@ -942,12 +942,12 @@ export default function LandingPage({ setView, currentUser, userRole }) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 md:p-8 shadow-2xl text-slate-800 dark:text-slate-100 relative animate-in fade-in zoom-in-95 duration-200"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-xl max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl p-6 md:p-8 shadow-2xl text-slate-800 dark:text-slate-100 relative animate-modal-enter"
           >
             {/* Close X Button */}
             <button 
               onClick={() => setSelectedPillModal(null)}
-              className="absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/60 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition flex items-center justify-center font-black cursor-pointer shadow-sm border border-slate-200 dark:border-slate-700"
+              className="ui-press absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/60 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 flex items-center justify-center font-black cursor-pointer shadow-sm border border-slate-200 dark:border-slate-700"
               title="Kapat"
             >
               ✕

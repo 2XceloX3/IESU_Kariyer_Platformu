@@ -1061,10 +1061,10 @@ export default function JobsAndInternships({
       {selectedJob&&(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div role="button" tabIndex={0} onKeyDown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.click();}}} className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" onClick={()=>setSelectedJob(null)}></div>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto relative z-10 flex flex-col">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar relative z-10 flex flex-col animate-modal-enter">
             <div className={`h-1.5 bg-gradient-to-r ${theme.accentLine} rounded-t-2xl`}></div>
             <div className="p-7">
-              <button onClick={()=>setSelectedJob(null)} className="absolute top-5 right-5 w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-600 transition-colors z-10"><X size={18}/></button>
+              <button onClick={()=>setSelectedJob(null)} className="ui-press absolute top-5 right-5 w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-600 z-10 cursor-pointer"><X size={18}/></button>
               <div className="flex items-start gap-4 mb-6 pr-10">
                 <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm border border-gray-200">
                   <SafeAvatar src={selectedJob.logo} name={selectedJob.company || 'Firma'} size="lg" className="w-full h-full rounded-2xl" />
@@ -1114,8 +1114,8 @@ export default function JobsAndInternships({
 
       {/* ─── KGM İŞ & STAJ BAŞVURU FORM MODALI (Z-[9999] OVERLAY) ─── */}
       {applyModalJob && (
-        <div className="fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-2xl flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] relative">
+        <div className="fixed inset-0 z-[9999] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] relative animate-modal-enter">
             
             {/* Modal Header */}
             <div className={`p-5 bg-gradient-to-r ${theme.accentLine} text-white flex items-center justify-between shrink-0`}>

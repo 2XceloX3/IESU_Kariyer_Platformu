@@ -30,31 +30,46 @@ export default {
         display: ['Outfit', 'sans-serif'],
         serif: ['"Playfair Display"', 'Times New Roman', 'serif'],
       },
+      transitionTimingFunction: {
+        'emil-out': 'cubic-bezier(0.23, 1, 0.32, 1)',
+        'emil-in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
+        'emil-drawer': 'cubic-bezier(0.32, 0.72, 0, 1)',
+      },
       animation: {
-        'fade-in': 'fadeIn 0.5s ease-out',
-        'fade-in-up': 'fadeInUp 0.5s ease-out',
-        'fade-in-down': 'fadeInDown 0.5s ease-out forwards',
-        'slide-in-right': 'slideInRight 0.5s ease-out',
+        'fade-in': 'fadeIn 200ms cubic-bezier(0.23, 1, 0.32, 1) both',
+        'fade-in-up': 'fadeInUp 220ms cubic-bezier(0.23, 1, 0.32, 1) both',
+        'fade-in-down': 'fadeInDown 200ms cubic-bezier(0.23, 1, 0.32, 1) both',
+        'slide-in-right': 'slideInRight 260ms cubic-bezier(0.32, 0.72, 0, 1) both',
+        'popover-in': 'popoverIn 180ms cubic-bezier(0.23, 1, 0.32, 1) both',
+        'modal-in': 'modalIn 240ms cubic-bezier(0.23, 1, 0.32, 1) both',
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'float': 'float 6s ease-in-out infinite',
         'spin-slow': 'spin 8s linear infinite',
       },
       keyframes: {
         fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         fadeInUp: {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         fadeInDown: {
-          '0%': { opacity: '0', transform: 'translateY(-20px)' },
+          '0%': { opacity: '0', transform: 'translateY(-8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         slideInRight: {
           '0%': { transform: 'translateX(100%)', opacity: '0' },
           '100%': { transform: 'translateX(0)', opacity: '1' },
+        },
+        popoverIn: {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        modalIn: {
+          '0%': { opacity: '0', transform: 'scale(0.96) translateY(6px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
         },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },
