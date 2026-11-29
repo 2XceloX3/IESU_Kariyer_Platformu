@@ -51,7 +51,7 @@ export default function AIMatchmaker({ alumniList = [], setView, setSelectedUser
   return (
     <div className="bg-gradient-to-br from-indigo-50 to-red-50 p-6 rounded-xl border border-indigo-100 shadow-sm mb-6">
       <h3 className="text-[15px] font-black text-indigo-900 mb-2 flex items-center gap-2">
-        <Wand2 className="text-red-600" size={18} /> Akıllı Kariyer Eşleşmesi
+        <Wand2 className="text-red-600" size={18} /> Kariyer & Bölüm Eşleşmesi
       </h3>
       <p className="text-[12px] text-indigo-700 mb-4 font-medium leading-relaxed">
         Profilini ve yeteneklerini analiz ederek sana en uygun mentörü veya şirketi önerir.

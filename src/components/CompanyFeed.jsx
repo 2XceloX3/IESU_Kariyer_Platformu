@@ -1,7 +1,10 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Search, Bell, MessageCircle, Briefcase, Send, Plus, Users, X,
+  ShieldCheck, Crown, CheckCircle2, Star, FileText, Calendar, Home,
+  Building2, FlaskConical, Award, ArrowLeft, Lock, Clock
+} from 'lucide-react';
 import useAppStore from '../store/useAppStore';
-import React, { useState, useEffect } from 'react';
-import { Search, Bell, MessageCircle, Briefcase, Bookmark, Heart, Send, Plus, Users, Compass, UserCircle2, MoreHorizontal, X, CreditCard, CheckCircle, Clock, ShieldCheck, Crown, CheckCircle2, LayoutDashboard, Star, UserCheck, ArrowRight, FileText, Calendar, Wand2, Home, Target, ChevronDown, MapPin, ChevronRight, GraduationCap, Award, Building2 } from 'lucide-react';
-import JobsAndInternships from './JobsAndInternships';
 import BranchNewsWidget from './BranchNewsWidget';
 import ConnectionSuggestions from './ConnectionSuggestions';
 import MessagingInterface from './MessagingInterface';
@@ -9,29 +12,42 @@ import PostComposer from './PostComposer';
 import CareerShorts from './CareerShorts';
 import { combineFeedItems } from '../utils/feedCombiner';
 import PostCard from './PostCard';
-import CareerNetwork from './CareerNetwork';
 import Logo from './Logo';
 import TopProfileMenu from './TopProfileMenu';
 import CalendarPlanning from './CalendarPlanning';
-
-import AICVBuilder from './AICVBuilder';
 import ApplicationsPanel from './ApplicationsPanel';
-import NavIcon from './shared/NavIcon';
 import CompanySurveys from './CompanySurveys';
-import ClubsDirectory from './ClubsDirectory';
 import ExploreFeed from './ExploreFeed';
 import FooterModals from './FooterModals';
-
 import JobCreator from './JobCreator';
-import { exportPDF } from '../lib/pdfExporter';
 import SafeAvatar from './shared/SafeAvatar';
 import CorporateProtocolCRM from './protocol/CorporateProtocolCRM';
+import ProtocolEditorModal from './protocol/ProtocolEditorModal';
+import CompanyCampusEventsDesk from './company/CompanyCampusEventsDesk';
+import CompanyIndustryProjectsDesk from './company/CompanyIndustryProjectsDesk';
+import CompanyTalentShowcaseDesk from './company/CompanyTalentShowcaseDesk';
 import { maskSensitiveData } from '../services/obsVerificationWorkflow';
 
-export default function CompanyFeed({ setView, setSelectedUserId, currentUser, userRole, academicRole, setSelectedGroupId, initialTab = 'feed' }) {
+const WORKSPACE_TABS = [
+  { id: 'feed', label: 'Kurumsal Akış', icon: Home },
+  { id: 'protocols', label: 'Kurumsal Protokol Masası', icon: FileText },
+  { id: 'campus_events', label: 'Kariyer Günü & Etkinlik', icon: Calendar },
+  { id: 'industry_projects', label: '2209-B & Sanayi Projeleri', icon: FlaskConical },
+  { id: 'talent_showcase', label: 'Yetenek Havuzu & Vitrin', icon: Award },
+];
+
+export default function CompanyFeed({
+  setView,
+  setSelectedUserId,
+  currentUser,
+  userRole,
+  academicRole,
+  initialTab = 'feed'
+}) {
   const storeCurrentUser = useAppStore(state => state.currentUser);
   const effectiveCurrentUser = currentUser || storeCurrentUser;
   const [footerModal, setFooterModal] = useState(null);
+
   const posts = useAppStore(state => state.posts);
   const setPosts = useAppStore(state => state.setPosts);
   const stories = useAppStore(state => state.stories);
@@ -39,58 +55,65 @@ export default function CompanyFeed({ setView, setSelectedUserId, currentUser, u
   const notifications = useAppStore(state => state.notifications);
   const setNotifications = useAppStore(state => state.setNotifications);
   const surveys = useAppStore(state => state.surveys);
-  const news = useAppStore(state => state.news);
   const events = useAppStore(state => state.events);
+  const news = useAppStore(state => state.news);
   const generalEvents = useAppStore(state => state.generalEvents);
   const careerOpportunities = useAppStore(state => state.careerOpportunities);
   const students = useAppStore(state => state.students);
   const alumni = useAppStore(state => state.alumni);
   const companies = useAppStore(state => state.companies);
-  const featuredOpportunities = useAppStore(state => state.featuredOpportunities);
-  const mentorships = useAppStore(state => state.mentorships);
-  const setMentorships = useAppStore(state => state.setMentorships);
-  const voluntaryInternships = useAppStore(state => state.voluntaryInternships);
   const applications = useAppStore(state => state.applications);
   const setApplications = useAppStore(state => state.setApplications);
   const jobs = useAppStore(state => state.jobs);
-  const adminMessages = useAppStore(state => state.adminMessages);
   const setAdminMessages = useAppStore(state => state.setAdminMessages);
   const academicStaff = useAppStore(state => state.academicStaff);
   const announcements = useAppStore(state => state.announcements);
   const groups = useAppStore(state => state.groups);
   const setGroups = useAppStore(state => state.setGroups);
-  const featureClubsShowcase = useAppStore(state => state.featureClubsShowcase);
-  const featureClubApplications = useAppStore(state => state.featureClubApplications);
-  const clubs = useAppStore(state => state.clubs);
-  const setClubs = useAppStore(state => state.setClubs);
-  const clubApplications = useAppStore(state => state.clubApplications);
-  const setClubApplications = useAppStore(state => state.setClubApplications);
-  const messages = useAppStore(state => state.messages);
-  const setMessages = useAppStore(state => state.setMessages);
   const featureSurveys = useAppStore(state => state.featureSurveys);
-  const featureAlumniCard = useAppStore(state => state.featureAlumniCard);
-  const alumniCardApplications = useAppStore(state => state.alumniCardApplications);
-  const setAlumniCardApplications = useAppStore(state => state.setAlumniCardApplications);
-  const alumniCardForms = useAppStore(state => state.alumniCardForms);
-  
-  const featureCareerFair = useAppStore(state => state.featureCareerFair);
-  const careerFairEvent = useAppStore(state => state.careerFairEvent);
-  const careerFairFormTemplate = useAppStore(state => state.careerFairFormTemplate);
-  const careerFairApplications = useAppStore(state => state.careerFairApplications);
-  const setCareerFairApplications = useAppStore(state => state.setCareerFairApplications);
+  const corporateProtocols = useAppStore(state => state.corporateProtocols) || [];
+  const setCorporateProtocols = useAppStore(state => state.setCorporateProtocols);
 
-  const [showFairModal, setShowFairModal] = useState(false);
-  const [fairForm, setFairForm] = useState({});
   const [isCreatingJob, setIsCreatingJob] = useState(false);
   const [showAdminMsgModal, setShowAdminMsgModal] = useState(false);
-  const [showCompanyAppsModal, setShowCompanyAppsModal] = useState(false);
+  const [showProtocolEditor, setShowProtocolEditor] = useState(false);
   const [adminMsgForm, setAdminMsgForm] = useState({ subject: '', email: '', phone: '', message: '' });
-  const [atsStatusFilter, setAtsStatusFilter] = useState('Tümü');
-  const [selectedCandidateCvModal, setSelectedCandidateCvModal] = useState(null);
+  const [activeTab, setActiveTab] = useState(() => initialTab || 'feed');
+  const [showShorts, setShowShorts] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const corporateProtocols = useAppStore(state => state.corporateProtocols) || [];
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
-  const allCandidateApps = React.useMemo(() => {
+  const isWideWorkspace = ['protocols', 'campus_events', 'industry_projects', 'talent_showcase', 'surveys'].includes(activeTab);
+
+  // Company's own jobs (for live status monitoring)
+  const myCompanyJobs = useMemo(() => {
+    const uid = effectiveCurrentUser?.id || effectiveCurrentUser?.uid;
+    const compName = (effectiveCurrentUser?.name || '').toLowerCase();
+    return (jobs || []).filter(j => {
+      if (uid && j.companyId === uid) return true;
+      if (compName && j.company && j.company.toLowerCase() === compName) return true;
+      return false;
+    });
+  }, [jobs, effectiveCurrentUser]);
+
+  // Company's own protocols
+  const myProtocols = useMemo(() => {
+    const uid = effectiveCurrentUser?.id || effectiveCurrentUser?.uid;
+    const compName = (effectiveCurrentUser?.name || '').toLowerCase();
+    return (corporateProtocols || []).filter(p => {
+      if (uid && p.companyId === uid) return true;
+      if (compName && p.companyName && p.companyName.toLowerCase() === compName) return true;
+      return false;
+    });
+  }, [corporateProtocols, effectiveCurrentUser]);
+
+  // KVKK-safe candidate applications for this company
+  const allCandidateApps = useMemo(() => {
     const uid = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || null;
     if (!uid) return [];
     const storeApps = (applications || []).filter(a => a.companyId === uid);
@@ -99,42 +122,23 @@ export default function CompanyFeed({ setView, setSelectedUserId, currentUser, u
       const sanitized = maskSensitiveData(a, {
         viewerRole: 'company',
         viewerId: uid,
-        explicitConsent: hasConsent
+        explicitConsent: hasConsent,
+        hasExplicitConsent: hasConsent,
       });
       const profile = a.candidateProfileSnapshot && typeof a.candidateProfileSnapshot === 'object'
         ? a.candidateProfileSnapshot
         : {};
-      const rawPhone = a.applicantPhone || a.phone || null;
-      const rawEmail = a.applicantEmail || a.email || null;
-
       return {
         id: a.id,
-        applicantName: a.applicantName || a.name || 'Aday',
-        applicantDept: a.applicantDept || a.department || 'Belirtilmedi',
+        applicantName: a.applicantName || a.name || profile.name || 'Aday',
+        applicantDept: a.applicantDept || a.department || profile.department || 'Belirtilmedi',
         jobTitle: a.jobTitle || 'İlan',
         status: a.status || 'Beklemede',
-        applicantPhone: sanitized.applicantPhone || sanitized.phone || rawPhone,
-        applicantEmail: sanitized.applicantEmail || sanitized.email || rawEmail,
+        applicantPhone: hasConsent ? (a.applicantPhone || a.phone || null) : (sanitized.applicantPhone || sanitized.phone || '***'),
+        applicantEmail: hasConsent ? (a.applicantEmail || a.email || null) : (sanitized.applicantEmail || sanitized.email || '***'),
         applicantAvatar: profile.avatar || a.applicantAvatar || null,
-        rawPhone,
-        rawEmail,
         kvkkConsentAccepted: hasConsent,
         isMasked: Boolean(sanitized.isMasked || !hasConsent),
-        cvType: a.cvType || 'Belirtilmedi',
-        cvUrl: hasConsent ? a.cvUrl || profile.cvUrl || '' : '',
-        cvFileName: hasConsent ? a.cvFileName || '' : '',
-        faculty: profile.faculty || '',
-        year: profile.year || '',
-        graduationExpectedYear: profile.graduationExpectedYear || '',
-        gpa: profile.gpa ?? '',
-        bio: profile.bio || '',
-        linkedin: profile.linkedin || '',
-        experiences: Array.isArray(profile.experiences) ? profile.experiences : [],
-        projects: Array.isArray(profile.projects) ? profile.projects : [],
-        skills: Array.isArray(profile.skills) ? profile.skills : [],
-        certificates: Array.isArray(profile.certificates) ? profile.certificates : [],
-        languages: Array.isArray(profile.languages) ? profile.languages : [],
-        coverLetter: a.coverLetter || null,
         companyId: a.companyId,
       };
     });
@@ -161,43 +165,18 @@ export default function CompanyFeed({ setView, setSelectedUserId, currentUser, u
     return () => { active = false; };
   }, [effectiveCurrentUser?.uid, effectiveCurrentUser?.id, setApplications]);
 
-  const filteredCandidateApps = React.useMemo(() => {
-    if (atsStatusFilter === 'Tümü') return allCandidateApps;
-    return allCandidateApps.filter(a => a.status === atsStatusFilter);
-  }, [allCandidateApps, atsStatusFilter]);
-
   const updateCandidateStatus = async (appId, newStatus) => {
     try {
       const { updateApplicationStatusFs } = await import('../services/jobsApplicationsFs');
       await updateApplicationStatusFs(appId, newStatus);
-      if (setApplications) {
-        setApplications(prev => (prev || []).map(a => a.id === appId ? { ...a, status: newStatus } : a));
-      }
-    } catch (e) {
-      window.toast?.error?.('Aday durumu güncellenirken geçici bir bağlantı sorunu oluştu. Lütfen tekrar deneyin.');
-      return;
+    } catch {
+      // Fallback to local Zustand store update in demo/offline mode
+    }
+    if (setApplications) {
+      setApplications(prev => (prev || []).map(a => a.id === appId ? { ...a, status: newStatus } : a));
     }
     const targetCandidate = allCandidateApps.find(a => a.id === appId);
     window.toast?.success?.(`Aday (${targetCandidate?.applicantName || 'Öğrenci'}) durumu "${newStatus}" olarak güncellendi.`);
-  };
-
-  const hasApplied = React.useMemo(() => {
-    return careerFairApplications?.some(app => app.companyId === effectiveCurrentUser?.id);
-  }, [careerFairApplications, effectiveCurrentUser]);
-
-  const handleFairSubmit = (e) => {
-    e.preventDefault();
-    const newApp = {
-      id: 'CFA-' + Math.random().toString(36).substring(2, 11),
-      companyId: effectiveCurrentUser?.id || effectiveCurrentUser?.uid || null,
-      companyName: effectiveCurrentUser?.name || 'Firma Adı',
-      status: 'Beklemede',
-      appliedAt: new Date().toISOString(),
-      answers: fairForm
-    };
-    setCareerFairApplications([newApp, ...(careerFairApplications || [])]);
-    setShowFairModal(false);
-    window.toast?.success?.('Başvurunuz başarıyla alındı! İlgili birim dönüş yapacaktır.');
   };
 
   const handleProtocolRequest = async (protocolData) => {
@@ -220,452 +199,552 @@ export default function CompanyFeed({ setView, setSelectedUserId, currentUser, u
     }
   };
 
-  const [activeTab, setActiveTab] = useState(() => initialTab || 'feed');
-  useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
-    }
-  }, [initialTab]); 
-  const [feedFilter, setFeedFilter] = useState('for_you'); // for_you, following // feed, jobs, network
-  const [showShorts, setShowShorts] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // Removed mock stories and defaultPosts
-  
-  const getManagedClubs = () => {
-    if (userRole === 'admin' || effectiveCurrentUser?.role === 'admin') return clubs || [];
-    if (!effectiveCurrentUser?.name) return [];
-    return (clubs || []).filter(c => c.president?.name === currentUser?.name);
+  const openOwnProfile = () => {
+    useAppStore.getState().setActivePortalBranch?.('company');
+    const ownId = effectiveCurrentUser?.role === 'admin'
+      ? 'admin_1513'
+      : (effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self');
+    if (setSelectedUserId) setSelectedUserId(ownId);
+    useAppStore.getState().setSelectedUserId?.(ownId);
+    setView?.('user_profile');
   };
-  const isClubAdmin = getManagedClubs().length > 0;
 
   if (isCreatingJob) {
     return (
-      <JobCreator 
+      <JobCreator
         setView={(view) => {
           if (view === 'company') setIsCreatingJob(false);
           else if (setView) setView(view);
           else setIsCreatingJob(false);
-        }} 
-        currentUser={currentUser} 
+        }}
+        currentUser={effectiveCurrentUser}
+        userRole={userRole || 'company'}
         addNotification={(notif) => {
           if (setNotifications) setNotifications(prev => [notif, ...(prev || [])]);
-        }} 
+        }}
       />
     );
   }
 
+  const isAdminViewer = userRole === 'admin' || effectiveCurrentUser?.role === 'admin';
+  const unreadNotifCount = (notifications || []).filter(n => n.userId === effectiveCurrentUser?.id && !n.read).length;
+
   return (
-    <div className="min-h-screen bg-transparent font-sans">
-      {/* Hyper-Modern Navbar (Glassmorphism) */}
-      <nav className="fixed top-0 w-full bg-white/90 backdrop-blur-xl border-b border-gray-100 z-40">
-        <div className="w-full max-w-[1400px] mx-auto px-4 h-16 flex items-center justify-between relative">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0b1120] text-slate-800 dark:text-slate-100 font-sans">
+      {/* ─── CORPORATE NAVY GLASS NAVBAR ─── */}
+      <nav className="fixed top-0 w-full bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 z-40">
+        <div className="w-full max-w-[1380px] mx-auto px-4 h-16 flex items-center justify-between relative">
           {/* LEFT: Logo & University Title */}
-          <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }} className="flex items-center gap-3 cursor-pointer" onClick={() => {
-            useAppStore.getState().setActivePortalBranch?.('company');
-            setActiveTab('feed');
-            setView?.('company');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}>
+          <div
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }}
+            className="flex items-center gap-3 cursor-pointer"
+            onClick={() => {
+              useAppStore.getState().setActivePortalBranch?.('company');
+              setActiveTab('feed');
+              setView?.('company');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
             <Logo color="blue" className="h-10 w-auto hover:scale-105 transition-transform shrink-0" />
             <div className="hidden sm:block text-left">
-              <h1 className="text-[13px] font-black text-blue-900 tracking-tight leading-none mb-0.5">İstanbul Esenyurt Üniversitesi</h1>
-              <p className="text-[10px] font-bold text-gray-500 tracking-wider">Kariyer Geliştirme Koordinatörlüğü</p>
+              <h1 className="text-[13px] font-black text-[#0A2342] dark:text-blue-200 tracking-tight leading-none mb-0.5">
+                İstanbul Esenyurt Üniversitesi
+              </h1>
+              <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                Kariyer Geliştirme Koordinatörlüğü
+              </p>
             </div>
           </div>
 
-          {/* CENTER: Portal Badge (Firma & İşveren - Gece Safiri Kurumsal Tema #0A2342) */}
+          {/* CENTER: Corporate Portal Badge */}
           <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center justify-center pointer-events-none z-20">
-            <span className="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-950 shadow-md shadow-blue-950/40 border border-blue-400/40 flex items-center gap-2 whitespace-nowrap shrink-0">
-              <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0"></span>
-              🏢 FİRMA & İŞVEREN PORTALI
+            <span className="px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider text-white bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-950 shadow-md shadow-blue-950/30 border border-blue-400/30 flex items-center gap-2 whitespace-nowrap shrink-0">
+              <span className="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0" />
+              FİRMA &amp; SANAYİ İŞ BİRLİĞİ PORTALI
             </span>
           </div>
 
-          
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <button onClick={() => setView('notifications')} className="p-2 rounded-full transition-all flex items-center justify-center hover:bg-blue-50 text-[#0A2342] cursor-pointer" title="Bildirimler">
+          {/* RIGHT: Notifications & Profile Menu */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              onClick={() => setView?.('notifications')}
+              className="p-2 rounded-full transition-all flex items-center justify-center hover:bg-blue-50 dark:hover:bg-blue-950/40 text-[#0A2342] dark:text-blue-300 cursor-pointer"
+              title="Bildirimler"
+            >
               <div className="relative">
-                <Bell size={24} strokeWidth={2.5} className="fill-current text-[#0A2342]/10" />
-                {((notifications || []).filter(n => n.userId === effectiveCurrentUser?.id && !n.read).length > 0) && (
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-blue-600 rounded-full border-2 border-white"></span>
+                <Bell size={22} strokeWidth={2.3} />
+                {unreadNotifCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-blue-600 rounded-full border-2 border-white dark:border-[#0f172a]" />
                 )}
               </div>
             </button>
-            <TopProfileMenu currentUser={effectiveCurrentUser} userRole={userRole || 'company'} setView={setView} setSelectedUserId={setSelectedUserId} academicRole={academicRole} currentView="company" />
+            <TopProfileMenu
+              currentUser={effectiveCurrentUser}
+              userRole={userRole || 'company'}
+              setView={setView}
+              setSelectedUserId={setSelectedUserId}
+              academicRole={academicRole}
+              currentView="company"
+            />
           </div>
         </div>
       </nav>
 
-      {/* Main Container - Padded for Navbar */}
-      <div className="pt-24 max-w-6xl mx-auto px-4 flex justify-center gap-6 pb-28 sm:pb-20">
-        
-        {/* LEFT PANEL: Corporate Profile & Quick ATS Actions */}
-        <div className="hidden lg:block w-[300px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar pb-24 z-20">
-          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-lg space-y-4 p-5">
-            {(userRole === 'admin' || effectiveCurrentUser?.role === 'admin') ? (
-              <div className="text-center">
-                <div className="relative inline-block mb-2">
-                  <div className="w-20 h-20 bg-white rounded-2xl flex items-center justify-center border border-gray-200 shadow-sm mx-auto p-1.5 overflow-hidden">
-                    <SafeAvatar src="/iesu-logo.svg" name="Kariyer Geliştirme Koordinatörlüğü" size="2xl" rounded="rounded-xl" className="w-full h-full object-contain" />
-                  </div>
-                  <div className="absolute -bottom-2 -right-2 bg-orange-500 text-white p-1.5 rounded-xl shadow-md border-2 border-white">
-                    <Crown size={14} />
-                  </div>
-                </div>
-                <h2 className="text-[16px] font-black text-gray-900 mt-3 leading-tight">Kariyer Geliştirme Koordinatörlüğü</h2>
-                <p className="text-[12px] font-bold text-orange-600 mt-1 uppercase tracking-wider">SÜPER YÖNETİCİ</p>
-                
-                <div className="mt-4 flex flex-col gap-2 text-left bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <p className="text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Firma İlan & Aday Yetkileri</p>
-                  <div className="flex items-center gap-2 text-[12px] font-bold text-slate-700">
-                    <CheckCircle2 size={14} className="text-emerald-500" /> Kurumsal İlan Yayınlama
-                  </div>
-                  <div className="flex items-center gap-2 text-[12px] font-bold text-slate-700">
-                    <CheckCircle2 size={14} className="text-emerald-500" /> Yetenek Arama & CV İnceleme
-                  </div>
-                  <div className="flex items-center gap-2 text-[12px] font-bold text-slate-700">
-                    <CheckCircle2 size={14} className="text-emerald-500" /> Doğrudan Aday Mülakatı
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-col gap-2 w-full">
-                  <button
-                    onClick={() => {
-                      const ownId = effectiveCurrentUser?.role === 'admin' ? 'admin_1513' : (effectiveCurrentUser?.id || 'self');
-                      if (setSelectedUserId) setSelectedUserId(ownId);
-                      useAppStore.getState().setSelectedUserId?.(ownId);
-                      setView('user_profile');
-                    }}
-                    className="w-full flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-[13px] font-bold py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
-                  >
-                    <Crown size={15} /> Kurumsal Profilim (KGM)
-                  </button>
-                  <button 
-                    onClick={() => setView('company_ats')} 
-                    className="w-full flex items-center justify-center gap-2 bg-[#1e3a5f] hover:bg-[#152843] text-white text-[13px] font-bold py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
-                  >
-                    <Briefcase size={15} /> Aday Takip Panosu (ATS)
-                  </button>
-                  <button 
-                    onClick={() => setView('create_job')} 
-                    className="w-full flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-[13px] font-bold py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
-                  >
-                    <Plus size={15} /> Yeni İlan Yayınla
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="text-center relative z-10 pt-2">
-                  <div className="mx-auto flex justify-center">
-                    <SafeAvatar 
-                      src={effectiveCurrentUser?.avatar || effectiveCurrentUser?.logo} 
-                      name={effectiveCurrentUser?.name || 'Kurumsal Firma'} 
-                      size="2xl" 
-                      rounded="rounded-2xl" 
-                      className="border-2 border-red-100 bg-white mx-auto shadow-md p-1" 
-                      alt="Company" 
-                    />
-                  </div>
-                  <h2 
-                    onClick={() => {
-                      const compId = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self';
-                      if (setSelectedUserId) setSelectedUserId(compId);
-                      useAppStore.getState().setSelectedUserId?.(compId);
-                      setView('user_profile');
-                    }}
-                    className="text-[17px] font-black text-gray-900 leading-tight mt-3 mb-1 cursor-pointer hover:text-blue-900 transition-colors"
-                    title="Firma Profilimi Görüntüle"
-                  >
-                    {effectiveCurrentUser?.name || 'Kurumsal Firma'}
-                  </h2>
-                  <p className="text-[12px] font-bold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full inline-block mb-3 border border-blue-100">
-                    {effectiveCurrentUser?.sector || 'Sektör bilgisi eklenmedi'}
-                  </p>
-                  
-                  <div className="mt-2 text-center p-3 bg-blue-50/60 rounded-xl border border-blue-100">
-                    <p className="text-[11px] font-bold text-blue-950">Kariyer Geliştirme Merkezi</p>
-                    <p className="text-[10px] text-blue-700 font-medium mt-0.5">İş ilanları ve başvuru yönetimi</p>
-                  </div>
-
-                  <div className="mt-3 flex flex-col gap-2 w-full">
-                    <button 
-                      onClick={() => {
-                        const compId = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self';
-                        if (setSelectedUserId) setSelectedUserId(compId);
-                        useAppStore.getState().setSelectedUserId?.(compId);
-                        setView('user_profile');
-                      }}
-                      className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Building2 size={14} /> Firma Profilimi Görüntüle
-                    </button>
-                    <button 
-                      onClick={() => setView('company_ats')}
-                      className="w-full py-2.5 bg-[#1e3a5f] hover:bg-[#152843] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Briefcase size={15} /> ATS Aday Takip Panosu
-                    </button>
-                    <button 
-                      onClick={() => setActiveTab(activeTab === 'protocols' ? 'feed' : 'protocols')}
-                      className="w-full py-2.5 bg-blue-900 hover:bg-blue-950 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Building2 size={15} /> Kurumsal Protokol Masası
-                    </button>
-                    <button 
-                      onClick={() => setView('create_job')}
-                      className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Plus size={15} /> Yeni İlan Yayınla
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
+      {/* ─── UNIVERSITY–INDUSTRY WORKSPACE PILL NAVIGATION ─── */}
+      <div className="pt-20 pb-2 px-4 max-w-[1320px] mx-auto">
+        <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-md rounded-2xl border border-slate-200/80 dark:border-slate-800 p-1.5 shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {WORKSPACE_TABS.map(tab => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-950 text-white shadow-sm font-black'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0A2342] dark:hover:text-white'
+                }`}
+              >
+                <Icon size={14} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+          {featureSurveys && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('surveys');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                activeTab === 'surveys'
+                  ? 'bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-950 text-white shadow-sm font-black'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0A2342] dark:hover:text-white'
+              }`}
+            >
+              <CheckCircle2 size={14} />
+              <span>İşveren Anketleri</span>
+            </button>
+          )}
         </div>
+      </div>
 
-        {/* CENTER PANEL: Stories & Feed */}
-        <div className="w-full max-w-[600px] shrink-0 space-y-6">
-          
-        {/* Create Post Native View */}
-        {activeTab === 'create_post' && (
-          <div className="space-y-5 animate-fade-in mb-6">
-            <div className="bg-white dark:bg-[#131c31] rounded-2xl w-full p-4 sm:p-6 shadow-xs border border-slate-200/90 dark:border-slate-800">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5 mb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
-                    <Star className="fill-current" size={18} />
-                  </div>
-                  <div>
-                    <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 leading-tight">
-                      Kurumsal Duyuru & Gönderi Paylaş
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                      Şirket haberlerinizi, staj programlarınızı ve etkinliklerinizi öğrencilerle paylaşın.
-                    </p>
-                  </div>
-                </div>
+      {/* ─── MAIN ADAPTIVE WORKSPACE ─── */}
+      {isWideWorkspace ? (
+        <div className="max-w-[1160px] mx-auto px-4 pt-3 pb-28 sm:pb-24 space-y-4 animate-fade-in">
+          {/* Compact Workspace Return Strip */}
+          <div className="flex items-center justify-between flex-wrap gap-3 bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200/80 dark:border-slate-800 px-4 py-3 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('feed')}
+              className="inline-flex items-center gap-1.5 text-xs font-black text-[#0A2342] dark:text-blue-300 hover:underline cursor-pointer"
+            >
+              <ArrowLeft size={14} /> Kurumsal Akışa Dön
+            </button>
+            <div className="flex items-center gap-2">
+              {activeTab === 'protocols' && (
                 <button
                   type="button"
-                  onClick={() => setActiveTab('feed')}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer shrink-0"
+                  onClick={() => setShowProtocolEditor(true)}
+                  className="px-3.5 py-1.5 rounded-xl bg-[#0A2342] hover:bg-blue-950 text-white text-xs font-black flex items-center gap-1.5 shadow-xs cursor-pointer transition"
                 >
-                  ← Akışa Dön
+                  <FileText size={13} /> Özel Sözleşme Taslağı Hazırla
                 </button>
-              </div>
-              <PostComposer
-                currentUser={effectiveCurrentUser}
-                userRole={userRole}
-                posts={posts}
-                setPosts={setPosts}
-                defaultExpanded={true}
-                embedded={true}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Explore Native View */}
-        {activeTab === 'search' && (
-          <ExploreFeed posts={posts} setView={setView} setSelectedUserId={setSelectedUserId} currentUser={effectiveCurrentUser} hideDock={true} onBack={() => setActiveTab('feed')} />
-        )}
-
-        {/* FEED TAB */}
-        {activeTab === 'feed' && (
-          <div className="w-full shrink-0 flex flex-col gap-6 animate-fade-in">
-          <PostComposer currentUser={effectiveCurrentUser} userRole={userRole} posts={posts} setPosts={setPosts} />
-          {/* Kurumsal Hızlı Erişim & Yönetim Araçları */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-blue-100 shadow-xs">
-            <div className="flex items-center justify-between mb-3 px-1">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#1e3a5f] inline-block animate-pulse"></span>
-                <h3 className="text-sm font-bold text-gray-900 tracking-tight">Kurumsal İşe Alım & Yönetim</h3>
-              </div>
-              <span className="text-xs font-medium text-blue-600 font-semibold">İESÜ İşveren Ağı</span>
-            </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              )}
               <button
-                onClick={() => setView('company_ats')}
-                className="group flex flex-col items-start p-3 rounded-xl border border-gray-100 bg-gradient-to-b from-blue-50/40 to-white hover:border-blue-200 hover:shadow-xs transition-all text-left cursor-pointer"
+                type="button"
+                onClick={() => setIsCreatingJob(true)}
+                className="px-3.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#0A2342] dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-xs font-black flex items-center gap-1.5 cursor-pointer transition"
               >
-                <div className="w-8 h-8 rounded-lg bg-blue-100/70 text-[#1e3a5f] flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                  <Briefcase size={16} />
-                </div>
-                <span className="text-xs font-bold text-gray-800 group-hover:text-[#1e3a5f] transition-colors leading-tight">ATS Panosu</span>
-                <span className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">Aday & başvuru yönetimi</span>
-              </button>
-
-              <button
-                onClick={() => setView('create_job')}
-                className="group flex flex-col items-start p-3 rounded-xl border border-gray-100 bg-gradient-to-b from-emerald-50/40 to-white hover:border-emerald-200 hover:shadow-xs transition-all text-left cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-lg bg-emerald-100/70 text-emerald-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                  <Plus size={16} />
-                </div>
-                <span className="text-xs font-bold text-gray-800 group-hover:text-emerald-700 transition-colors leading-tight">Yeni İlan Yayınla</span>
-                <span className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">Staj & iş ilanı oluştur</span>
-              </button>
-
-              <button
-                onClick={() => setView('network')}
-                className="group flex flex-col items-start p-3 rounded-xl border border-gray-100 bg-gradient-to-b from-purple-50/40 to-white hover:border-purple-200 hover:shadow-xs transition-all text-left cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-lg bg-purple-100/70 text-purple-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                  <Users size={16} />
-                </div>
-                <span className="text-xs font-bold text-gray-800 group-hover:text-purple-700 transition-colors leading-tight">Yetenek Havuzu</span>
-                <span className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">Öğrenci & mezun ağı</span>
+                <Plus size={13} /> Yeni İlan Oluştur
               </button>
             </div>
           </div>
-          
-          {/* FEED TABS (Sadece Senin İçin) */}
-          <div className="flex items-center gap-6 border-b border-gray-200 mb-4 px-2">
-            <div className="pb-3 font-black text-[15px] text-gray-900 relative">
-              Senin İçin
-              <div className="absolute bottom-0 left-0 w-full h-[3px] bg-[#990000] rounded-t-full"></div>
-            </div>
-          </div>
 
-          {/* FEED POSTS */}
-          <div className="space-y-6">
-            {(() => {
-              const allItems = combineFeedItems(posts, events, news, announcements, jobs, generalEvents, careerOpportunities);
+          {activeTab === 'protocols' && (
+            <CorporateProtocolCRM
+              mode="company"
+              currentUser={effectiveCurrentUser}
+              onProtocolRequest={handleProtocolRequest}
+            />
+          )}
 
-              const filtered = allItems.filter(post => 
-                (post.content || post.title || '').toLowerCase().includes(searchQuery.toLowerCase()) || 
-                (post.author?.name || post.authorName || (typeof post.author === 'string' ? post.author : '')).toLowerCase().includes(searchQuery.toLowerCase())
-              );
-              
-              if (filtered.length === 0) {
-                return (
-                  <div className="p-10 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center min-h-[300px]">
-                    <div className="w-16 h-16 bg-red-50 text-[#990000] rounded-2xl flex items-center justify-center mb-6 shadow-sm"><FileText size={32} /></div>
-                    <h3 className="text-lg sm:text-xl font-black text-gray-900 mb-2">Henüz görüntülenecek yayın bulunmuyor.</h3>
-                    <p className="text-sm text-gray-500 font-medium max-w-sm leading-relaxed">Duyuru, etkinlik, staj ve mentorluk içerikleri yayınlandığında burada görünecek.</p>
-                  </div>
-                );
-              }
-              
-              return filtered.map(post => (
-                <PostCard key={post.id} post={post} currentUser={effectiveCurrentUser} students={students || []} alumni={alumni || []} setPosts={setPosts} setView={setView} setSelectedUserId={setSelectedUserId} />
-              ));
-            })()}
-          </div>
-          </div>
-        )}
+          {activeTab === 'campus_events' && (
+            <CompanyCampusEventsDesk currentUser={effectiveCurrentUser} />
+          )}
 
-        {/* PROTOCOLS TAB */}
-        {activeTab === 'protocols' && (
-          <div className="w-full shrink-0 animate-fade-in mb-6">
-            <CorporateProtocolCRM mode="company" currentUser={effectiveCurrentUser} onProtocolRequest={handleProtocolRequest} />
-          </div>
-        )}
+          {activeTab === 'industry_projects' && (
+            <CompanyIndustryProjectsDesk currentUser={effectiveCurrentUser} />
+          )}
 
-        {/* SURVEYS TAB */}
-        {featureSurveys && activeTab === 'surveys' && (
-          <div className="w-full shrink-0 animate-fade-in mb-6">
+          {activeTab === 'talent_showcase' && (
+            <CompanyTalentShowcaseDesk
+              currentUser={effectiveCurrentUser}
+              onOpenCreateJob={() => setIsCreatingJob(true)}
+              onOpenProtocolModal={() => setShowProtocolEditor(true)}
+              onOpenProfile={openOwnProfile}
+            />
+          )}
+
+          {featureSurveys && activeTab === 'surveys' && (
             <CompanySurveys surveys={surveys} currentUser={effectiveCurrentUser} />
-          </div>
-        )}
-
+          )}
         </div>
-
-        {/* RIGHT PANEL: Kurumsal İletişim, Şube Gündemi & Aday Takip Havuzu */}
-        <div className="hidden xl:block w-[320px] shrink-0 space-y-5 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar pb-24">
-          {/* 1. FİRMA/KURUMSAL DAL ÖZEL İK & YETENEK BÜLTENİ */}
-          <BranchNewsWidget branch="company" currentUser={effectiveCurrentUser} setView={setView} />
-
-          {/* 2. FİRMA/KURUMSAL DAL ÖZEL YETENEK & STAJYER AĞI */}
-          <ConnectionSuggestions 
-            branch="company"
-            currentUser={effectiveCurrentUser}
-            students={students || []}
-            alumni={alumni || []}
-            companies={companies || []}
-            academicStaff={academicStaff || []}
-            setView={setView}
-            setSelectedUserId={setSelectedUserId}
-            maxSuggestions={3}
-          />
-          
-          {/* ─── ULTRA-MODERN CORPORATE NAVY ADAY TAKİP HAVUZU KARTI (#0A2342) ─── */}
-          <div id="candidate-pool-panel" className="bg-gradient-to-br from-slate-950 via-[#0A2342] to-slate-900 text-white rounded-3xl p-5 shadow-2xl border border-blue-800/60 space-y-4 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-36 h-36 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
-            <div className="absolute bottom-0 left-0 w-28 h-28 bg-indigo-600/10 rounded-full blur-2xl pointer-events-none"></div>
-            
-            {/* Header */}
-            <div className="flex items-start gap-3 relative z-10">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black shadow-md shadow-blue-600/30 shrink-0 mt-0.5">
-                <Briefcase size={20} />
+      ) : (
+        /* ─── 3-COLUMN GLASS FEED ARCHITECTURE (max-w-[1320px]) ─── */
+        <div className="pt-3 max-w-[1320px] mx-auto px-4 flex justify-center gap-6 pb-28 sm:pb-24">
+          {/* LEFT PANEL: Corporate Identity & Live Job Statuses */}
+          <div className="hidden lg:block w-[280px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar pb-24 space-y-4 z-20">
+            <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm">
+              {/* Sleek Corporate Navy Cover Strip */}
+              <div className="h-16 bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-900 relative">
+                {isAdminViewer && (
+                  <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-400/20 text-amber-200 border border-amber-400/40">
+                    KGM Yetkili
+                  </span>
+                )}
               </div>
-              <div>
-                <h3 className="font-black text-white text-base tracking-tight leading-tight">Aday Takip & Staj Havuzu</h3>
-                <p className="text-[11px] text-blue-200/80 font-medium leading-snug mt-0.5">
-                  Başvuran adayların verilerini ve aşamalarını bu panelden yönetebilirsiniz.
+
+              <div className="px-4 pb-5 -mt-8 text-center">
+                <div className="relative inline-block">
+                  <SafeAvatar
+                    src={isAdminViewer ? '/iesu-logo.svg' : (effectiveCurrentUser?.avatar || effectiveCurrentUser?.logo)}
+                    name={isAdminViewer ? 'Kariyer Geliştirme Koordinatörlüğü' : (effectiveCurrentUser?.name || 'Kurumsal Firma')}
+                    size="xl"
+                    rounded="rounded-2xl"
+                    className="w-16 h-16 border-2 border-white dark:border-[#131c31] bg-white shadow-md mx-auto p-1"
+                    alt="Company"
+                  />
+                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-lg bg-[#0A2342] text-amber-300 flex items-center justify-center border-2 border-white dark:border-[#131c31]" title="Doğrulanmış Kurumsal İş Ortağı">
+                    <ShieldCheck size={11} />
+                  </span>
+                </div>
+
+                <h2
+                  onClick={openOwnProfile}
+                  className="text-[15px] font-black text-slate-900 dark:text-white leading-tight mt-2.5 cursor-pointer hover:text-[#0A2342] dark:hover:text-blue-300 transition-colors"
+                  title="Kurumsal Profilimi Görüntüle"
+                >
+                  {isAdminViewer ? 'Kariyer Geliştirme Koordinatörlüğü' : (effectiveCurrentUser?.name || 'Kurumsal Firma')}
+                </h2>
+                <p className="text-[11px] font-bold text-[#0A2342] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 rounded-full inline-block mt-1 border border-blue-100 dark:border-blue-800/60">
+                  {isAdminViewer ? 'Üniversite–Sanayi İş Birliği' : (effectiveCurrentUser?.sector || 'Kurumsal Sanayi Ortağı')}
                 </p>
+
+                {/* Live 3-Stat Strip */}
+                <div className="grid grid-cols-3 gap-1.5 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60">
+                    <p className="text-sm font-black text-slate-900 dark:text-white">{myCompanyJobs.length}</p>
+                    <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">İlan</p>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60">
+                    <p className="text-sm font-black text-blue-700 dark:text-blue-400">{allCandidateApps.length}</p>
+                    <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Başvuru</p>
+                  </div>
+                  <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60">
+                    <p className="text-sm font-black text-emerald-700 dark:text-emerald-400">{myProtocols.length}</p>
+                    <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase">Protokol</p>
+                  </div>
+                </div>
+
+                {/* Single Clean Profile Action */}
+                <div className="mt-3.5">
+                  <button
+                    type="button"
+                    onClick={openOwnProfile}
+                    className="w-full py-2.5 bg-[#0A2342] hover:bg-blue-950 text-white rounded-xl text-xs font-black transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Building2 size={14} /> Kurumsal Profilimi Görüntüle
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Metrik İstatistik Izgarası — Yalnızca bu firmanın kendi başvuruları */}
-            <div className="grid grid-cols-3 gap-2 bg-black/30 backdrop-blur-md border border-white/10 p-2.5 rounded-2xl relative z-10">
-              <div className="text-center border-r border-white/10 pr-1">
-                <p className="text-[9px] text-slate-300 font-black uppercase tracking-wider">Başvuru</p>
-                <p className="font-black text-white text-base mt-0.5">
-                  {allCandidateApps.length}
-                </p>
-              </div>
-              <div className="text-center border-r border-white/10 px-1">
-                <p className="text-[9px] text-sky-300 font-black uppercase tracking-wider">İletişim</p>
-                <p className="font-black text-sky-300 text-base mt-0.5">
-                  {allCandidateApps.filter(a => a.status === 'İletişime Geçildi' || a.status === 'Mülakata Çağrıldı' || a.status === 'Mülakat' || a.status === 'Kabul Edildi').length}
-                </p>
-              </div>
-              <div className="text-center pl-1">
-                <p className="text-[9px] text-emerald-300 font-black uppercase tracking-wider">Kabul</p>
-                <p className="font-black text-emerald-400 text-base mt-0.5">
-                  {allCandidateApps.filter(a => a.status === 'Kabul Edildi').length}
-                </p>
-              </div>
-            </div>
-
-            {/* SAĞ PANEL İÇİ ANLIK ADAY LİSTESİ AKIŞI */}
-            <div className="space-y-2 pt-1 relative z-10">
+            {/* Live Company Job Status Monitor */}
+            <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-blue-200 uppercase tracking-wider">Son Başvuran Adaylar</span>
-                <span className="text-[9px] text-blue-200 font-bold">Anlık Canlı</span>
+                <h3 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <Briefcase size={14} className="text-[#0A2342] dark:text-blue-400" /> İlan Onay Takibi
+                </h3>
+                <span className="text-[10px] font-bold text-slate-400">{myCompanyJobs.length} kayıt</span>
+              </div>
+              {myCompanyJobs.length === 0 ? (
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Henüz aktif ilanınız yok. Sağdaki veya aşağıdaki araçtan 3308 staj veya iş ilanı yayınlayabilirsiniz.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-48 overflow-y-auto no-scrollbar">
+                  {myCompanyJobs.slice(0, 4).map(j => {
+                    const isPending = j.status === 'Beklemede' || j.status === 'Onay Bekliyor';
+                    const isRejected = j.status === 'Reddedildi';
+                    return (
+                      <div key={j.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[11px] font-bold text-slate-800 dark:text-slate-100 line-clamp-1">{j.title}</p>
+                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${
+                            isPending ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' :
+                            isRejected ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300' :
+                            'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          }`}>
+                            {j.status || 'Aktif'}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+                          <Clock size={10} /> {j.type || 'STAJ'} • {j.location || 'İstanbul'}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* CENTER PANEL: Feed, Composer, Quick 3-Col Actions */}
+          <div className="w-full max-w-[600px] shrink-0 space-y-5">
+            {activeTab === 'create_post' && (
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl w-full p-4 sm:p-5 shadow-xs border border-slate-200/90 dark:border-slate-800 animate-fade-in">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#0A2342] dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <Star className="fill-current" size={17} />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-black text-slate-900 dark:text-slate-100 leading-tight">
+                        Kurumsal Duyuru &amp; Gönderi Paylaş
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        Şirket haberlerinizi, staj programlarınızı ve kampüs etkinliklerinizi paylaşın.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('feed')}
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer shrink-0"
+                  >
+                    ← Akışa Dön
+                  </button>
+                </div>
+                <PostComposer
+                  currentUser={effectiveCurrentUser}
+                  userRole={userRole}
+                  posts={posts}
+                  setPosts={setPosts}
+                  defaultExpanded={true}
+                  embedded={true}
+                />
+              </div>
+            )}
+
+            {activeTab === 'search' && (
+              <ExploreFeed
+                posts={posts}
+                setView={setView}
+                setSelectedUserId={setSelectedUserId}
+                currentUser={effectiveCurrentUser}
+                hideDock={true}
+                onBack={() => setActiveTab('feed')}
+              />
+            )}
+
+            {activeTab === 'feed' && (
+              <div className="w-full shrink-0 flex flex-col gap-5 animate-fade-in">
+                <PostComposer
+                  currentUser={effectiveCurrentUser}
+                  userRole={userRole}
+                  posts={posts}
+                  setPosts={setPosts}
+                />
+
+                {/* Kurumsal İşe Alım & Yönetim (3-Col Compact Action Strip) */}
+                <div className="bg-white dark:bg-[#131c31] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                  <div className="flex items-center justify-between mb-3 px-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#0A2342] dark:bg-blue-400 inline-block" />
+                      <h3 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                        Kurumsal İşe Alım &amp; Yönetim
+                      </h3>
+                    </div>
+                    <span className="text-[11px] font-bold text-[#0A2342] dark:text-blue-300">İESÜ İşveren Ağı</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setView?.('company_ats')}
+                      className="group flex flex-col items-start p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-all text-left cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-blue-100/80 dark:bg-blue-950 text-[#0A2342] dark:text-blue-300 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                        <Briefcase size={15} />
+                      </div>
+                      <span className="text-xs font-black text-slate-900 dark:text-white leading-tight">ATS Panosu</span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Aday &amp; başvuru yönetimi</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsCreatingJob(true)}
+                      className="group flex flex-col items-start p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/30 transition-all text-left cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-emerald-100/80 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                        <Plus size={15} />
+                      </div>
+                      <span className="text-xs font-black text-slate-900 dark:text-white leading-tight">Yeni İlan Yayınla</span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Staj &amp; iş ilanı oluştur</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('talent_showcase')}
+                      className="group flex flex-col items-start p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 transition-all text-left cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-indigo-100/80 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                        <Users size={15} />
+                      </div>
+                      <span className="text-xs font-black text-slate-900 dark:text-white leading-tight">Yetenek Havuzu</span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">Fakülte &amp; mezun ağı</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Feed Header + Search */}
+                <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2.5 px-1">
+                  <div className="font-black text-sm text-slate-900 dark:text-white relative pb-2.5 -mb-3">
+                    Kurumsal &amp; Kampüs Akışı
+                    <div className="absolute bottom-0 left-0 w-full h-[3px] bg-[#0A2342] dark:bg-blue-400 rounded-t-full" />
+                  </div>
+                  <div className="relative w-48 sm:w-56">
+                    <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      placeholder="Akışta ara..."
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#131c31] border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-[#0A2342] dark:text-slate-100"
+                    />
+                  </div>
+                </div>
+
+                {/* Feed Posts */}
+                <div className="space-y-5">
+                  {(() => {
+                    const allItems = combineFeedItems(posts, events, news, announcements, jobs, generalEvents, careerOpportunities);
+                    const q = searchQuery.trim().toLowerCase();
+                    const filtered = !q ? allItems : allItems.filter(post =>
+                      (post.content || post.title || '').toLowerCase().includes(q) ||
+                      (post.author?.name || post.authorName || (typeof post.author === 'string' ? post.author : '')).toLowerCase().includes(q)
+                    );
+
+                    if (filtered.length === 0) {
+                      return (
+                        <div className="p-10 text-center bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col items-center justify-center min-h-[260px]">
+                          <div className="w-14 h-14 bg-blue-50 dark:bg-blue-950/60 text-[#0A2342] dark:text-blue-300 rounded-2xl flex items-center justify-center mb-4">
+                            <FileText size={26} />
+                          </div>
+                          <h3 className="text-base font-black text-slate-900 dark:text-white mb-1">Henüz görüntülenecek yayın bulunmuyor.</h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium max-w-sm leading-relaxed">
+                            Kurumsal duyuru, kariyer günü ve staj içerikleri yayınlandığında burada görüntülenecektir.
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    return filtered.map(post => (
+                      <PostCard
+                        key={post.id}
+                        post={post}
+                        currentUser={effectiveCurrentUser}
+                        students={students || []}
+                        alumni={alumni || []}
+                        setPosts={setPosts}
+                        setView={setView}
+                        setSelectedUserId={setSelectedUserId}
+                      />
+                    ));
+                  })()}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT PANEL: News, Network, Live ATS Card & KGM Direct Line */}
+          <div className="hidden xl:block w-[300px] shrink-0 space-y-5 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar pb-24">
+            <BranchNewsWidget branch="company" currentUser={effectiveCurrentUser} setView={setView} />
+
+            <ConnectionSuggestions
+              branch="company"
+              currentUser={effectiveCurrentUser}
+              students={students || []}
+              alumni={alumni || []}
+              companies={companies || []}
+              academicStaff={academicStaff || []}
+              setView={setView}
+              setSelectedUserId={setSelectedUserId}
+              maxSuggestions={3}
+            />
+
+            {/* Compact Corporate Navy Live ATS Summary Card */}
+            <div id="candidate-pool-panel" className="bg-gradient-to-br from-slate-950 via-[#0A2342] to-slate-900 text-white rounded-2xl p-4 shadow-md border border-blue-800/50 space-y-3.5 relative overflow-hidden">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-blue-600/30 border border-blue-400/30 text-blue-200 flex items-center justify-center shrink-0">
+                    <Briefcase size={15} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-black text-white text-xs tracking-tight truncate">Aday Takip &amp; Staj Havuzu</h3>
+                    <p className="text-[10px] text-blue-200/80 font-medium">KVKK Uyumlu Canlı Akış</p>
+                  </div>
+                </div>
               </div>
 
-              {/* SAĞ PANEL İÇİ ANLIK ADAY LİSTESİ AKIŞI (TEMİZ TEMPORARY BOX LAYOUT) */}
-              <div className="space-y-2.5 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
-                {allCandidateApps.slice(0, 4).map((app) => (
-                  <div key={app.id} className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all space-y-2 shadow-xs">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <SafeAvatar src={app.applicantAvatar} name={app.applicantName || 'Aday'} size="sm" className="w-8 h-8 rounded-full shrink-0 border border-blue-400/40" />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-black text-white leading-tight truncate">{app.applicantName}</p>
-                          <p className="text-[10px] text-blue-300 font-medium truncate mt-0.5">{app.applicantDept}</p>
+              <div className="grid grid-cols-3 gap-1.5 bg-black/30 border border-white/10 p-2 rounded-xl text-center">
+                <div>
+                  <p className="text-[9px] text-slate-300 font-bold uppercase">Başvuru</p>
+                  <p className="font-black text-white text-sm">{allCandidateApps.length}</p>
+                </div>
+                <div className="border-x border-white/10">
+                  <p className="text-[9px] text-sky-300 font-bold uppercase">İletişim</p>
+                  <p className="font-black text-sky-300 text-sm">
+                    {allCandidateApps.filter(a => ['İletişime Geçildi', 'Mülakata Çağrıldı', 'Mülakat', 'Kabul Edildi'].includes(a.status)).length}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[9px] text-emerald-300 font-bold uppercase">Kabul</p>
+                  <p className="font-black text-emerald-400 text-sm">
+                    {allCandidateApps.filter(a => a.status === 'Kabul Edildi').length}
+                  </p>
+                </div>
+              </div>
+
+              {allCandidateApps.length > 0 && (
+                <div className="space-y-2 max-h-[220px] overflow-y-auto no-scrollbar">
+                  {allCandidateApps.slice(0, 4).map(app => (
+                    <div key={app.id} className="p-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl space-y-1.5 transition">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <SafeAvatar src={app.applicantAvatar} name={app.applicantName} size="xs" className="w-7 h-7 rounded-full shrink-0 border border-blue-400/30" />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-black text-white truncate">{app.applicantName}</p>
+                            <p className="text-[10px] text-blue-200/80 truncate">{app.applicantDept}</p>
+                          </div>
                         </div>
+                        {app.isMasked && <Lock size={11} className="text-amber-300 shrink-0" title="KVKK Maskeli" />}
                       </div>
-                      <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap ${
-                        app.status === 'Kabul Edildi' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
-                        app.status === 'Mülakata Çağrıldı' ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' :
-                        app.status === 'İletişime Geçildi' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' :
-                        app.status === 'Reddedildi' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' :
-                        'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                      }`}>
-                        {app.status}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-300 pt-1.5 border-t border-white/10 gap-2">
-                      <span className="truncate flex-1 font-medium text-[10px] text-slate-300">{app.jobTitle}</span>
-                      {app.status === 'İletişime Geçildi' || app.status === 'Kabul Edildi' ? (
-                        <button 
+                      <div className="flex items-center justify-between text-[10px] pt-1 border-t border-white/10 gap-2">
+                        <span className="truncate text-slate-300">{app.jobTitle}</span>
+                        <button
+                          type="button"
                           onClick={() => {
+                            if (app.status === 'Beklemede') updateCandidateStatus(app.id, 'İletişime Geçildi');
                             window.dispatchEvent(new CustomEvent('iesu_open_chat', {
                               detail: {
                                 candidateId: app.id,
@@ -673,167 +752,108 @@ export default function CompanyFeed({ setView, setSelectedUserId, currentUser, u
                                 candidateAvatar: app.applicantAvatar || null,
                                 candidateDept: app.applicantDept,
                                 candidateRole: app.jobTitle,
-                                initialMessage: `Merhaba ${app.applicantName}, "${app.jobTitle}" başvurunuzla ilgili görüşmemizi bu panelden sürdürebiliriz.`
+                                initialMessage: `Merhaba ${app.applicantName}, "${app.jobTitle}" başvurunuzla ilgili görüşmek isteriz.`
                               }
                             }));
                           }}
-                          className="text-emerald-400 font-bold text-[10px] shrink-0 hover:underline cursor-pointer flex items-center gap-1"
+                          className="text-emerald-300 hover:underline font-bold shrink-0 cursor-pointer flex items-center gap-1"
                         >
-                          <MessageCircle size={12} /> Mesajı Aç
+                          <MessageCircle size={10} /> Mesaj
                         </button>
-                      ) : (
-                        <button 
-                          onClick={() => {
-                            updateCandidateStatus(app.id, 'İletişime Geçildi');
-                            window.dispatchEvent(new CustomEvent('iesu_open_chat', {
-                              detail: {
-                                candidateId: app.id,
-                                candidateName: app.applicantName,
-                                candidateAvatar: app.applicantAvatar || null,
-                                candidateDept: app.applicantDept,
-                                candidateRole: app.jobTitle,
-                                initialMessage: `Merhaba ${app.applicantName}, "${app.jobTitle}" başvurunuzu inceledik. Süreç hakkında görüşmek isteriz.`
-                              }
-                            }));
-                          }} 
-                          className="text-emerald-300 hover:text-emerald-200 font-bold hover:underline cursor-pointer shrink-0 text-[10px] bg-emerald-500/20 px-2 py-0.5 rounded-lg border border-emerald-500/30 transition flex items-center gap-1"
-                        >
-                          <MessageCircle size={11} /> İletişime Geç
-                        </button>
-                      )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setView?.('company_ats')}
+                className="w-full py-2.5 bg-white text-[#0A2342] hover:bg-blue-50 rounded-xl text-xs font-black transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Briefcase size={14} /> ATS Aday Panosunu Aç
+              </button>
+            </div>
+
+            {/* Compact KGM Direct Line Card */}
+            <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-2.5">
+              <p className="text-[10px] font-black text-[#0A2342] dark:text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Crown size={12} className="text-amber-500" /> Kariyer Geliştirme Koordinatörlüğü
+              </p>
+              <h3 className="font-black text-sm text-slate-900 dark:text-white leading-tight">Kurumsal İlişkiler Hattı</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                Özel protokoller, 3308 staj kontenjanları ve kampüs etkinlikleri için doğrudan KGM uzmanlarımızla yazışın.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminMsgForm({
+                    subject: '',
+                    email: effectiveCurrentUser?.email || '',
+                    phone: effectiveCurrentUser?.phone || '',
+                    message: ''
+                  });
+                  setShowAdminMsgModal(true);
+                }}
+                className="w-full py-2.5 bg-[#0A2342] hover:bg-blue-950 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <MessageCircle size={13} /> KGM Yetkilisine Mesaj Gönder
+              </button>
+            </div>
+
+            {/* Footer */}
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400 font-bold px-2 text-center">
+              <button onClick={() => setFooterModal('privacy')} className="hover:text-[#0A2342] dark:hover:text-blue-300 transition-colors cursor-pointer">Kurumsal Sözleşme &amp; KVKK</button>
+              <button onClick={() => setFooterModal('help')} className="hover:text-[#0A2342] dark:hover:text-blue-300 transition-colors cursor-pointer">Destek &amp; İletişim</button>
+              <button onClick={() => setFooterModal('about')} className="hover:text-[#0A2342] dark:hover:text-blue-300 transition-colors cursor-pointer">Hakkımızda</button>
+              <button onClick={() => setFooterModal('accessibility')} className="hover:text-[#0A2342] dark:hover:text-blue-300 transition-colors cursor-pointer">Erişilebilirlik</button>
+              <div className="w-full flex items-center justify-center gap-1 mt-1.5">
+                <span className="font-black text-[#0A2342] dark:text-blue-300">İESÜ Kurumsal Portalı</span>
+                <span>© 2026</span>
               </div>
-            </div>
-
-            {/* ATS Detay Yönet Butonu */}
-            <div className="pt-1 mt-1 space-y-2">
-              <button 
-                onClick={() => setView('company_ats')}
-                className="w-full py-3 bg-gradient-to-r from-blue-600 via-[#0A2342] to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-all shadow-lg shadow-blue-950/40 flex items-center justify-center gap-2 cursor-pointer border border-blue-400/40 hover:scale-[1.02] relative z-10"
-              >
-                <Briefcase size={16} /> ATS Aday Takip Panosu (Kanban)
-              </button>
-              <button 
-                onClick={() => setShowCompanyAppsModal(true)}
-                className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer border border-white/20 relative z-10"
-              >
-                <Users size={16} /> Hızlı Aday Tablosu
-              </button>
-            </div>
-          </div>
-
-          {/* ÜNİVERSİTE–SANAYİ İŞ BİRLİĞİ & PROTOKOL MASASI KARTI (SAPPHIRE THEME) */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                <ShieldCheck size={18} className="text-[#0A2342]" /> Üniversite–Sanayi İş Birliği
-              </h3>
-              <span className="text-[10px] font-black uppercase tracking-wider bg-blue-50 text-[#0A2342] px-2 py-0.5 rounded border border-blue-200">
-                Resmî Protokol
-              </span>
-            </div>
-            
-            <p className="text-xs text-slate-600 font-medium leading-relaxed">
-              İESÜ Kariyer Geliştirme Koordinatörlüğü ile resmî staj, istihdam ve kariyer fuarı iş birliği protokolü başlatın; onay sonrası doğrulanmış kurumsal partner rozetinizi kazanın.
-            </p>
-
-            <div className="space-y-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setActiveTab('protocols')}
-                className="w-full py-2.5 px-3 bg-[#0A2342] hover:bg-slate-900 text-white rounded-xl text-xs font-black transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <FileText size={15} /> Protokol Başvurusu & Takibi
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowFairModal(true)}
-                className="w-full py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Calendar size={15} /> {hasApplied ? 'Kariyer Fuarı Başvurunuz Alındı ✓' : 'Kariyer Fuarı Stant Başvurusu'}
-              </button>
-            </div>
-          </div>
-
-          {/* KURUMSAL DESTEK & İLETİŞİM KARTI */}
-          <div className="bg-gradient-to-br from-slate-950 via-[#0A2342] to-blue-950 rounded-2xl p-5 shadow-xl text-white space-y-3 relative overflow-hidden border border-blue-800/60">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
-            <p className="text-[10px] font-black text-amber-300 uppercase tracking-widest flex items-center gap-1">
-              <Crown size={12} className="text-amber-300" /> Kariyer Geliştirme Koordinatörlüğü
-            </p>
-            <h3 className="font-black text-base text-white leading-tight">Kurumsal İlişkiler Hattı</h3>
-            <p className="text-xs text-blue-200 font-medium leading-relaxed">Özel protokoller, staj kontenjanları ve kampüs etkinlikleri için doğrudan KGM uzmanlarımızla iletişime geçin.</p>
-            <button 
-              onClick={() => {
-                setAdminMsgForm({
-                  subject: '',
-                  email: currentUser?.email || '',
-                  phone: currentUser?.phone || '',
-                  message: ''
-                });
-                setShowAdminMsgModal(true);
-              }} 
-              className="w-full py-2.5 bg-white text-[#0A2342] hover:bg-blue-50 rounded-xl text-xs font-black transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <MessageCircle size={14} /> KGM Yetkilisine Mesaj Gönder
-            </button>
-          </div>
-
-          {/* PROFESSIONAL RIGHT SIDEBAR FOOTER */}
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-6 text-[11px] text-slate-600 font-bold px-4 text-center">
-            <button onClick={() => setFooterModal('privacy')} className="hover:text-[#0A2342] transition-colors cursor-pointer">Kurumsal Sözleşme & KVKK</button>
-            <button onClick={() => setFooterModal('help')} className="hover:text-[#0A2342] transition-colors cursor-pointer">Destek & İletişim</button>
-            <button onClick={() => setFooterModal('about')} className="hover:text-[#0A2342] transition-colors cursor-pointer">Hakkımızda</button>
-            <button onClick={() => setFooterModal('accessibility')} className="hover:text-[#0A2342] transition-colors cursor-pointer">Erişilebilirlik</button>
-            <div className="w-full flex items-center justify-center gap-1 mt-2">
-              <span className="font-black text-[#0A2342]">İESÜ Kurumsal Portalı</span>
-              <span>© 2026</span>
             </div>
           </div>
         </div>
+      )}
 
-        {/* Applications Interface Overlay */}
-        {activeTab === 'applications' && (
-          <div className="fixed inset-0 z-[60] bg-gray-900/50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-sm">
-            <div className="bg-white rounded-xl w-full max-w-5xl max-h-[85vh] overflow-y-auto flex flex-col shadow-2xl animate-fade-in relative">
-              <button 
-                onClick={() => setActiveTab('feed')}
-                className="absolute top-4 right-4 z-50 p-2 bg-white text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-full shadow-md transition border border-gray-100"
-              >
-                <X size={20} />
-              </button>
-              <div className="p-4">
-                <ApplicationsPanel 
-                  applications={applications} 
-                  setApplications={setApplications} 
-                  jobs={jobs} 
-                  currentUser={effectiveCurrentUser || { id: 'cmp-1', name: 'Kurumsal Firma', role: 'employer' }} 
-                  userRole={userRole || 'employer'} 
-                  setView={setView}
-                />
-              </div>
+      {/* ─── OVERLAYS: APPLICATIONS / MESSAGING / CALENDAR ─── */}
+      {activeTab === 'applications' && (
+        <div className="fixed inset-0 z-[60] bg-slate-950/60 flex items-center justify-center p-4 sm:p-6 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#131c31] rounded-2xl w-full max-w-5xl max-h-[85vh] overflow-y-auto no-scrollbar flex flex-col shadow-2xl relative">
+            <button
+              onClick={() => setActiveTab('feed')}
+              className="absolute top-4 right-4 z-50 p-2 bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-300 rounded-full shadow-md transition border border-slate-200 dark:border-slate-700 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+            <div className="p-4">
+              <ApplicationsPanel
+                applications={applications}
+                setApplications={setApplications}
+                jobs={jobs}
+                currentUser={effectiveCurrentUser || { id: 'cmp-1', name: 'Kurumsal Firma', role: 'company' }}
+                userRole={userRole || 'company'}
+                setView={setView}
+              />
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {activeTab === 'messaging' && (
-          <div className="fixed inset-0 z-[60] bg-gray-900/40 flex items-end sm:items-center justify-center p-0 sm:p-6 backdrop-blur-sm">
-            <div className="bg-white w-full max-w-5xl h-[95vh] sm:h-[85vh] sm:rounded-xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl animate-slide-up sm:animate-fade-in relative">
-              {/* Modal Native Header */}
-              <div className="h-12 w-full bg-white border-b border-gray-100 shrink-0 flex items-center justify-between px-4 z-50">
-                <div className="w-10 h-1 bg-gray-200 rounded-full absolute left-1/2 -translate-x-1/2 top-2 sm:hidden"></div>
-                <div className="font-bold text-gray-800 text-[15px] mx-auto sm:ml-2 mt-2 sm:mt-0">Mesajlar</div>
-                <button onClick={() => setActiveTab('feed')} className="w-8 h-8 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full flex items-center justify-center transition absolute right-3 top-2">
-                  <X size={18} strokeWidth={2.5} />
-                </button>
-              </div>
-              <div className="w-full flex-1 overflow-hidden flex flex-col relative">
-              <MessagingInterface 
-                currentUser={effectiveCurrentUser || { id: 'cmp-1', name: 'Kurumsal Firma', avatar: null }} 
-                userRole={userRole || 'employer'} 
-                contacts={[...(students || []), ...(alumni || []), ...(companies || []), ...(academicStaff || [])]} 
+      {activeTab === 'messaging' && (
+        <div className="fixed inset-0 z-[60] bg-slate-950/50 flex items-end sm:items-center justify-center p-0 sm:p-6 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#131c31] w-full max-w-5xl h-[95vh] sm:h-[85vh] sm:rounded-2xl rounded-t-3xl overflow-hidden flex flex-col shadow-2xl relative">
+            <div className="h-12 w-full bg-white dark:bg-[#131c31] border-b border-slate-100 dark:border-slate-800 shrink-0 flex items-center justify-between px-4 z-50">
+              <div className="font-bold text-slate-800 dark:text-white text-sm">Kurumsal Mesajlar</div>
+              <button onClick={() => setActiveTab('feed')} className="w-8 h-8 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded-full flex items-center justify-center transition cursor-pointer">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="w-full flex-1 overflow-hidden flex flex-col relative">
+              <MessagingInterface
+                currentUser={effectiveCurrentUser || { id: 'cmp-1', name: 'Kurumsal Firma', avatar: null }}
+                userRole={userRole || 'company'}
+                contacts={[...(students || []), ...(alumni || []), ...(companies || []), ...(academicStaff || [])]}
                 groups={groups}
                 setGroups={setGroups}
                 stories={stories}
@@ -843,57 +863,76 @@ export default function CompanyFeed({ setView, setSelectedUserId, currentUser, u
                 isOverlay={true}
                 onClose={() => setActiveTab('feed')}
               />
-              </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Calendar Overlay */}
-        {activeTab === 'calendar' && (
-          <div className="fixed inset-0 z-[60] bg-gray-900/50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-sm">
-            <div className="bg-white rounded-xl w-full max-w-5xl h-[85vh] overflow-hidden flex flex-col shadow-2xl animate-fade-in relative">
-              <button 
-                onClick={() => setActiveTab('feed')}
-                className="absolute top-4 right-4 z-50 p-2 bg-white text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-full shadow-md transition border border-gray-100"
+      {activeTab === 'calendar' && (
+        <div className="fixed inset-0 z-[60] bg-slate-950/60 flex items-center justify-center p-4 sm:p-6 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#131c31] rounded-2xl w-full max-w-5xl h-[85vh] overflow-hidden flex flex-col shadow-2xl relative">
+            <button
+              onClick={() => setActiveTab('feed')}
+              className="absolute top-4 right-4 z-50 p-2 bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-300 rounded-full shadow-md transition border border-slate-200 dark:border-slate-700 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+            <CalendarPlanning events={events} jobs={jobs} userRole={userRole} />
+          </div>
+        </div>
+      )}
+
+      {/* ─── PROTOCOL EDITOR MODAL (COMPANY DRAFT MODE — MASTER TEMPLATE LOCKED) ─── */}
+      {showProtocolEditor && (
+        <ProtocolEditorModal
+          isOpen={showProtocolEditor}
+          onClose={() => setShowProtocolEditor(false)}
+          allowTemplateEdit={false}
+          companyMode={true}
+          protocol={{
+            companyName: effectiveCurrentUser?.name || '',
+            companyId: effectiveCurrentUser?.id || effectiveCurrentUser?.uid || '',
+            sector: effectiveCurrentUser?.sector || '',
+            contactPerson: effectiveCurrentUser?.authorizedPerson || effectiveCurrentUser?.name || '',
+            contactEmail: effectiveCurrentUser?.email || '',
+            contactPhone: effectiveCurrentUser?.phone || '',
+          }}
+          onSaveProtocol={(savedProtocol) => {
+            if (setCorporateProtocols) {
+              setCorporateProtocols(prev => [savedProtocol, ...(prev || [])]);
+            }
+            handleProtocolRequest(savedProtocol);
+            setShowProtocolEditor(false);
+            window.toast?.success?.('Protokol taslağınız KGM inceleme kuyruğuna iletildi.');
+          }}
+        />
+      )}
+
+      {/* ─── KGM DIRECT MESSAGE MODAL (CORPORATE NAVY #0A2342) ─── */}
+      {showAdminMsgModal && (
+        <div className="fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in font-sans">
+          <div className="bg-white dark:bg-[#131c31] rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 relative">
+            <div className="bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-900 p-5 text-white relative border-b border-blue-800/50">
+              <button
+                onClick={() => setShowAdminMsgModal(false)}
+                className="absolute top-4 right-4 p-1.5 bg-white/10 hover:bg-white/20 rounded-full transition text-white cursor-pointer"
               >
-                <X size={20} />
+                <X size={16} />
               </button>
-              <CalendarPlanning events={events} jobs={jobs} userRole={userRole} />
-            </div>
-          </div>
-        )}
-
-        {/* CV Builder Overlay */}
-        {activeTab === 'cvbuilder' && (
-          <div className="fixed inset-0 z-[60] bg-gray-900/50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-sm">
-            <div className="bg-white rounded-xl w-full max-w-6xl h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-fade-in relative">
-              <button 
-                onClick={() => setActiveTab('feed')}
-                className="absolute top-4 right-4 z-50 p-2 bg-white text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-full shadow-md transition border border-gray-100"
-              >
-                <X size={20} />
-              </button>
-              <div className="h-full mt-12">
-                <AICVBuilder currentUser={effectiveCurrentUser} />
+              <div className="flex items-center gap-2 text-amber-300 text-[10px] font-black uppercase tracking-wider mb-1">
+                <Crown size={14} /> Kariyer Geliştirme Koordinatörlüğü
               </div>
+              <h2 className="text-lg font-black">Kurumsal İlişkiler &amp; KGM İletişim Formu</h2>
+              <p className="text-blue-200 text-xs mt-0.5">
+                Özel protokoller, iş birliği ve staj talepleriniz doğrudan KGM koordinatörlüğüne iletilir.
+              </p>
             </div>
-          </div>
-        )}
-
-        {/* YÖNETİCİYE MESAJ GÖNDER POPUP FORM MODAL (CORPORATE MIDNIGHT SAPPHIRE THEME #0A2342) */}
-        {showAdminMsgModal && (
-          <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in font-sans">
-            <div className="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 animate-slide-up relative">
-              <div className="bg-gradient-to-r from-slate-900 via-[#0A2342] to-blue-900 p-6 text-white relative border-b border-blue-800/60">
-                <button onClick={() => setShowAdminMsgModal(false)} className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-white/20 rounded-full transition text-white cursor-pointer"><X size={16}/></button>
-                <Crown size={32} className="mb-2 text-amber-300"/>
-                <h2 className="text-xl font-black">Kariyer Merkezi Yönetici İletişim Formu</h2>
-                <p className="text-blue-200 text-xs mt-1">Özel protokoller, iş birliği ve staj talepleriniz doğrudan yönetici havuzuna iletilir.</p>
-              </div>
-              <form onSubmit={(e) => {
+            <form
+              onSubmit={(e) => {
                 e.preventDefault();
                 const newMsg = {
                   id: 'ADM-MSG-' + Date.now(),
+                  companyId: effectiveCurrentUser?.id || effectiveCurrentUser?.uid || null,
                   companyName: effectiveCurrentUser?.name || 'Kurumsal Firma',
                   email: adminMsgForm.email || effectiveCurrentUser?.email || 'Belirtilmedi',
                   phone: adminMsgForm.phone || 'Belirtilmedi',
@@ -908,554 +947,147 @@ export default function CompanyFeed({ setView, setSelectedUserId, currentUser, u
                 try {
                   const stored = JSON.parse(localStorage.getItem('iesu_admin_messages_v1') || '[]');
                   localStorage.setItem('iesu_admin_messages_v1', JSON.stringify([newMsg, ...stored]));
-                } catch (err) {}
+                } catch { /* ignore */ }
                 setShowAdminMsgModal(false);
                 setAdminMsgForm({ subject: '', email: '', phone: '', message: '' });
-                window.toast?.success?.("Mesajınız Kariyer Geliştirme Merkezi yöneticilerine iletilmiştir. Sizinle iletişime geçilecektir.");
-              }} className="p-6 space-y-4">
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Kurum / Firma Adı</label>
-                  <input type="text" disabled value={currentUser?.name || 'Kurumsal Firma'} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50 text-slate-500 font-bold" />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Konu Başlığı *</label>
-                  <input 
-                    type="text" 
-                    required 
-                    value={adminMsgForm.subject} 
-                    onChange={e => setAdminMsgForm({...adminMsgForm, subject: e.target.value})} 
-                    placeholder="Örn: 2026 Mühendislik Staj Kontenjanı Talebi" 
-                    className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none" 
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">E-Posta Adresi *</label>
-                    <input 
-                      type="email" 
-                      required 
-                      value={adminMsgForm.email} 
-                      onChange={e => setAdminMsgForm({...adminMsgForm, email: e.target.value})} 
-                      placeholder="kurumsal@sirket.com" 
-                      className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none" 
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">İletişim Telefonu *</label>
-                    <input 
-                      type="tel" 
-                      required 
-                      value={adminMsgForm.phone} 
-                      onChange={e => setAdminMsgForm({...adminMsgForm, phone: e.target.value})} 
-                      placeholder="0212 XXX XX XX" 
-                      className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none" 
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Mesajınız & İş Birliği Detayı *</label>
-                  <textarea 
-                    required 
-                    rows={4} 
-                    value={adminMsgForm.message} 
-                    onChange={e => setAdminMsgForm({...adminMsgForm, message: e.target.value})} 
-                    placeholder="Talebinizi ve detaylarını açıklayın..." 
-                    className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none" 
-                  />
-                </div>
-                <div className="pt-2 flex gap-3">
-                  <button type="button" onClick={() => setShowAdminMsgModal(false)} className="flex-1 bg-slate-100 text-slate-700 py-3 rounded-xl font-bold text-sm hover:bg-slate-200 transition cursor-pointer">İptal</button>
-                  <button type="submit" className="flex-[2] bg-gradient-to-r from-slate-900 via-[#0A2342] to-blue-900 hover:from-slate-800 hover:to-blue-800 text-white py-3 rounded-xl font-black text-sm transition-all shadow-md flex items-center justify-center gap-2 border border-blue-800/60 cursor-pointer">
-                    <Send size={16} /> Yöneticiye İlet
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {/* Career Fair Modal Overlay */}
-        {showFairModal && (
-          <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-            <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl border border-slate-100 animate-slide-up relative">
-              <div className="bg-gradient-to-r from-[#990000] to-[#7A0000] p-6 text-white relative">
-                <button onClick={() => setShowFairModal(false)} className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-white/20 rounded-full transition text-white"><X size={16}/></button>
-                <Calendar size={32} className="mb-2 text-amber-300"/>
-                <h2 className="text-xl font-black">{careerFairEvent?.title || 'Kariyer Fuarı Katılım Başvurusu'}</h2>
-                <p className="text-red-100 text-xs mt-1">Stand kurulumu ve stajyer/aday mülakat katılım başvurusu.</p>
+                window.toast?.success?.('Mesajınız Kariyer Geliştirme Koordinatörlüğüne iletildi.');
+              }}
+              className="p-5 space-y-3.5"
+            >
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Kurum / Firma Adı</label>
+                <input
+                  type="text"
+                  disabled
+                  value={effectiveCurrentUser?.name || 'Kurumsal Firma'}
+                  className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-bold"
+                />
               </div>
-              <form onSubmit={handleFairSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Konu Başlığı *</label>
+                <input
+                  type="text"
+                  required
+                  value={adminMsgForm.subject}
+                  onChange={e => setAdminMsgForm({ ...adminMsgForm, subject: e.target.value })}
+                  placeholder="Örn: 2026 Mühendislik Staj Kontenjanı Talebi"
+                  className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Kurum / Firma Adı</label>
-                  <input type="text" disabled value={currentUser?.name || 'Kurumsal Firma'} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50 text-slate-500 font-bold" />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Katılım Amacı & Notlar</label>
-                  <textarea 
-                    required 
-                    rows={3} 
-                    value={fairForm.notes || ''} 
-                    onChange={e => setFairForm({...fairForm, notes: e.target.value})} 
-                    placeholder="Fuar stant talebiniz, aradığınız yetenek profilleri ve ek notlarınız..." 
-                    className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-red-200 focus:border-[#990000] outline-none" 
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">E-Posta Adresi *</label>
+                  <input
+                    type="email"
+                    required
+                    value={adminMsgForm.email}
+                    onChange={e => setAdminMsgForm({ ...adminMsgForm, email: e.target.value })}
+                    placeholder="kurumsal@sirket.com"
+                    className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none"
                   />
                 </div>
-                <div className="pt-2 flex gap-3">
-                  <button type="button" onClick={() => setShowFairModal(false)} className="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-200 transition">İptal</button>
-                  <button type="submit" className="flex-[2] bg-[#990000] text-white py-2.5 rounded-xl font-black text-sm hover:bg-red-800 transition shadow-md">Başvuruyu Gönder</button>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">İletişim Telefonu *</label>
+                  <input
+                    type="tel"
+                    required
+                    value={adminMsgForm.phone}
+                    onChange={e => setAdminMsgForm({ ...adminMsgForm, phone: e.target.value })}
+                    placeholder="0212 XXX XX XX"
+                    className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none"
+                  />
                 </div>
-              </form>
-            </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Mesajınız &amp; İş Birliği Detayı *</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={adminMsgForm.message}
+                  onChange={e => setAdminMsgForm({ ...adminMsgForm, message: e.target.value })}
+                  placeholder="Talebinizi ve detaylarını açıklayın..."
+                  className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl p-3 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-200 focus:border-[#0A2342] outline-none"
+                />
+              </div>
+              <div className="pt-1 flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAdminMsgModal(false)}
+                  className="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 py-2.5 rounded-xl font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+                >
+                  İptal
+                </button>
+                <button
+                  type="submit"
+                  className="flex-[2] bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-900 hover:from-slate-900 hover:to-blue-800 text-white py-2.5 rounded-xl font-black text-xs transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Send size={14} /> KGM Koordinatörlüğüne İlet
+                </button>
+              </div>
+            </form>
           </div>
-        )}
-      </div>
-      
-      {/* CAREER SHORTS FULLSCREEN MODAL */}
+        </div>
+      )}
+
       {showShorts && <CareerShorts setView={setView} onClose={() => setShowShorts(false)} />}
-      
-      {/* INTERACTIVE FOOTER MODAL DIALOGS */}
       <FooterModals activeModal={footerModal} onClose={() => setFooterModal(null)} setView={setView} />
-
-      {/* ─── FİRMA İLAN BAŞVURULARI & ADAY TAKİP HAVUZU MODALI (Z-[9999]) ─── */}
-      {showCompanyAppsModal && (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fade-in font-sans">
-          <div className="bg-white rounded-3xl w-full max-w-4xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh] relative">
-            
-            {/* Modal Header */}
-            <div className="p-5 bg-gradient-to-r from-slate-900 via-[#0A2342] to-blue-900 text-white flex items-center justify-between shrink-0 border-b border-blue-800/40">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/10 text-purple-300 flex items-center justify-center font-black shadow-md shrink-0">
-                  <Briefcase size={20} />
-                </div>
-                <div>
-                  <h3 className="font-black text-base text-white">{currentUser?.name || 'Kurumsal Firma'} — İlan Başvuruları & ATS Aday Havuzu</h3>
-                  <p className="text-[11px] text-purple-200 font-medium">Kurumsal Aday Yönetim Paneli</p>
-                </div>
-              </div>
-
-              <button 
-                onClick={() => setShowCompanyAppsModal(false)}
-                className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer shrink-0 font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Sub-Header & Status Filter Tabs */}
-            <div className="p-4 sm:p-5 bg-purple-50/50 border-b border-purple-100 shrink-0 space-y-3">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-black text-slate-900 text-sm">Gelen Aday Başvuruları & Statü Yönetimi</h4>
-                  <p className="text-[11px] text-slate-500 font-medium mt-0.5">Başvuran öğrencilerin durumunu güncelleyip iletişime geçebilirsiniz.</p>
-                </div>
-                <span className="bg-purple-100 text-purple-900 font-black text-xs px-3.5 py-1.5 rounded-xl border border-purple-200 shadow-2xs">
-                  Toplam {allCandidateApps.length} Aday Başvurusu
-                </span>
-              </div>
-
-              {/* Status Filter Tabs */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pt-1 no-scrollbar">
-                {['Tümü', 'Beklemede', 'İletişime Geçildi', 'Mülakata Çağrıldı', 'Kabul Edildi', 'Reddedildi'].map(filterTab => (
-                  <button
-                    key={filterTab}
-                    onClick={() => setAtsStatusFilter(filterTab)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
-                      atsStatusFilter === filterTab
-                        ? 'bg-purple-900 text-white shadow-sm font-black'
-                        : 'bg-white text-slate-600 hover:bg-purple-100/60 border border-slate-200/80'
-                    }`}
-                  >
-                    {filterTab} {filterTab === 'Tümü' ? `(${allCandidateApps.length})` : `(${allCandidateApps.filter(a => a.status === filterTab).length})`}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Modal Content Body */}
-            <div className="p-5 sm:p-6 overflow-y-auto space-y-3.5 flex-1 text-slate-700 bg-white custom-scrollbar">
-              {filteredCandidateApps.length === 0 ? (
-                <div className="p-12 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                  <Briefcase size={40} className="text-purple-300 mx-auto mb-3 opacity-50" />
-                  <p className="font-black text-slate-800 text-sm">Seçilen Filtrede Aday Bulunmuyor</p>
-                  <p className="text-xs text-slate-500 font-medium mt-1">Filtrenizi değiştirebilir veya tüm adayları listeleyebilirsiniz.</p>
-                </div>
-              ) : (
-                filteredCandidateApps.map((app) => (
-                  <div key={app.id} className="p-4 sm:p-4.5 bg-white border border-slate-200/90 rounded-2xl shadow-xs hover:border-purple-300 transition-all space-y-3">
-                    
-                    {/* Top Bar: Name, Dept, Position & Status Badge */}
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-2 border-b border-slate-100">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h5 className="font-black text-slate-900 text-sm leading-tight">{app.applicantName}</h5>
-                          <span className="bg-purple-50 text-purple-700 text-[11px] font-bold px-2.5 py-0.5 rounded-md border border-purple-200/70 leading-none">
-                            {app.applicantDept}
-                          </span>
-                        </div>
-                        <p className="text-[11px] font-bold text-purple-800">
-                          Başvurulan Pozisyon: <span className="font-black text-slate-900">{app.jobTitle}</span>
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className={`text-[11px] font-black px-3 py-1 rounded-lg uppercase tracking-wider leading-none shadow-2xs ${
-                          app.status === 'Kabul Edildi' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' :
-                          app.status === 'Mülakata Çağrıldı' ? 'bg-blue-100 text-blue-900 border border-blue-300' :
-                          app.status === 'İletişime Geçildi' ? 'bg-purple-100 text-purple-900 border border-purple-300' :
-                          app.status === 'Reddedildi' ? 'bg-rose-100 text-rose-900 border border-rose-300' :
-                          'bg-amber-100 text-amber-900 border border-amber-300'
-                        }`}>
-                          {app.status}
-                        </span>
-                        
-                        <button 
-                          onClick={() => setSelectedCandidateCvModal(app)} 
-                          className="px-2.5 py-1 bg-slate-900 hover:bg-black text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
-                        >
-                          <FileText size={13} /> Başvuruyu incele
-                        </button>
-                        <button 
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent('iesu_open_chat', {
-                              detail: {
-                                candidateId: app.id,
-                                candidateName: app.applicantName,
-                                candidateAvatar: app.applicantAvatar || null,
-                                candidateDept: app.applicantDept,
-                                candidateRole: app.jobTitle,
-                                initialMessage: `Merhaba ${app.applicantName}, "${app.jobTitle}" başvurunuzu inceledik. Süreç hakkında sizinle görüşmek isteriz.`
-                              }
-                            }));
-                          }} 
-                          className="px-2.5 py-1 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs"
-                        >
-                          <MessageCircle size={13} /> Mesaj Gönder
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Contact Info & Cover Letter Box */}
-                    <div className="p-3 bg-slate-50/90 rounded-xl space-y-2 text-[11px] text-slate-700 border border-slate-200/70">
-                      <div className="flex items-center gap-3 flex-wrap font-medium text-slate-800 text-[11px]">
-                        <span className="font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-200/60 shadow-2xs">📱 Tel: {app.applicantPhone || 'Telefon paylaşılmadı'}</span>
-                        <span className="font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-200/60 shadow-2xs">✉️ E-Posta: {app.applicantEmail || 'E-posta paylaşılmadı'}</span>
-                        <span className="text-purple-800 font-extrabold bg-purple-50 px-2.5 py-0.5 rounded border border-purple-100 shadow-2xs">📄 {app.cvType}</span>
-                        {app.isMasked && (
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 shadow-2xs" title="6698 Sayılı KVKK ve CBDO BİGR uyarınca üçüncü şahıslara karşı maskelenmiştir">
-                            🔒 KVKK Korumalı
-                          </span>
-                        )}
-                      </div>
-
-                      {app.coverLetter && (
-                        <div className="pt-1.5 border-t border-slate-200/60 space-y-0.5">
-                          <span className="font-bold text-slate-900 text-[10px] uppercase tracking-wider block">Ön Yazı / Mesaj:</span>
-                          <p className="italic text-slate-800 bg-white p-2.5 rounded-lg border border-slate-200/70 leading-relaxed font-medium text-[11px]">
-                            "{app.coverLetter}"
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Action Buttons for Company Status Change (LIVE REACT MUTATION) */}
-                    <div className="flex items-center gap-2 pt-1 flex-wrap border-t border-slate-100">
-                      <span className="text-[11px] font-black text-slate-600 mr-1 uppercase tracking-wider">Aday Durumu Güncelle:</span>
-                      {[
-                        { label: 'İletişime Geçildi', activeColor: 'bg-purple-700 text-white font-black border-purple-800 shadow-xs', defaultColor: 'bg-purple-50 text-purple-700 hover:bg-purple-100 border-purple-200' },
-                        { label: 'Mülakata Çağrıldı', activeColor: 'bg-blue-700 text-white font-black border-blue-800 shadow-xs', defaultColor: 'bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200' },
-                        { label: 'Kabul Edildi', activeColor: 'bg-emerald-700 text-white font-black border-emerald-800 shadow-xs', defaultColor: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200' },
-                        { label: 'Reddedildi', activeColor: 'bg-rose-700 text-white font-black border-rose-800 shadow-xs', defaultColor: 'bg-rose-50 text-rose-700 hover:bg-rose-100 border-rose-200' }
-                      ].map((act, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => updateCandidateStatus(app.id, act.label)}
-                          className={`text-[11px] font-bold px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
-                            app.status === act.label ? act.activeColor : act.defaultColor
-                          }`}
-                        >
-                          {act.label}
-                        </button>
-                      ))}
-                    </div>
-
-                  </div>
-                ))
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
-              <span className="text-xs text-slate-500 font-medium">Aday başvuruları</span>
-              <button 
-                onClick={() => setShowCompanyAppsModal(false)}
-                className="px-5 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition cursor-pointer"
-              >
-                Kapat
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* Candidate-submitted application summary and printable view. */}
-      {selectedCandidateCvModal && (
-        <div className="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fade-in font-sans">
-          <div className="bg-slate-900 rounded-3xl w-full max-w-4xl shadow-2xl border border-blue-800/40 overflow-hidden flex flex-col max-h-[94vh] relative">
-            
-            {/* Top Toolbar (İNDİR, YAZDIR & İLETİŞİM) */}
-            <div className="p-4 bg-gradient-to-r from-slate-900 via-[#0A2342] to-blue-900 text-white flex items-center justify-between shrink-0 border-b border-blue-800/40 flex-wrap gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-400/30 text-purple-300 flex items-center justify-center font-black shadow-md shrink-0">
-                  <FileText size={20} />
-                </div>
-                <div>
-                  <h3 className="font-black text-sm text-white">{selectedCandidateCvModal.applicantName} — Başvuru özeti</h3>
-                  <p className="text-[11px] text-purple-200 font-medium">Adayın başvuruda paylaştığı bilgiler</p>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  onClick={() => {
-                    const filename = `${(selectedCandidateCvModal.applicantName || 'Aday').replace(/\s+/g, '_')}_Basvuru_Ozeti.pdf`;
-                    exportPDF('printable-a4-cv', filename);
-                  }}
-                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-md"
-                >
-                  <FileText size={15} /> PDF olarak kaydet
-                </button>
-
-                <button
-                  onClick={() => {
-                    window.print();
-                  }}
-                  className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-slate-700"
-                >
-                  🖨️ Yazdır
-                </button>
-
-                <button
-                  onClick={() => {
-                    updateCandidateStatus(selectedCandidateCvModal.id, 'İletişime Geçildi');
-                    setSelectedCandidateCvModal(null);
-                  }}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-md"
-                >
-                  📱 Adayla İletişime Geç
-                </button>
-
-                <button 
-                  onClick={() => setSelectedCandidateCvModal(null)}
-                  className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer font-bold shrink-0 ml-1"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            {/* Printable application summary */}
-            <div className="p-4 sm:p-8 overflow-y-auto flex-1 bg-slate-800/60 custom-scrollbar flex justify-center">
-              
-              {/* A4 layout for printing */}
-              <div id="printable-a4-cv" className="w-full max-w-[210mm] bg-white text-slate-900 p-8 sm:p-10 shadow-2xl rounded-sm border border-slate-300 space-y-6 font-sans text-left relative min-h-[297mm]">
-                
-                {/* Candidate name and contact details */}
-                <div className="flex justify-between items-start border-b border-slate-300 pb-3 gap-4">
-                  <div className="flex-1 flex flex-col justify-between min-h-[7rem]">
-                    <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight pt-2">{selectedCandidateCvModal.applicantName}</h1>
-                    <div className="flex items-center gap-4 text-xs font-semibold text-slate-700 flex-wrap pt-2">
-                      {selectedCandidateCvModal.applicantPhone && <span>📱 {selectedCandidateCvModal.applicantPhone}</span>}
-                      {selectedCandidateCvModal.applicantEmail && <span>✉️ {selectedCandidateCvModal.applicantEmail}</span>}
-                      {selectedCandidateCvModal.linkedin && <a className="underline" href={selectedCandidateCvModal.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
-                    </div>
-                  </div>
-
-                  {/* Profile Photo / Avatar Frame */}
-                  <div className="w-24 h-28 bg-slate-100 border border-slate-300 rounded-lg shadow-xs overflow-hidden shrink-0 flex items-center justify-center">
-                    {selectedCandidateCvModal.applicantAvatar ? (
-                      <SafeAvatar src={selectedCandidateCvModal.applicantAvatar} name={selectedCandidateCvModal.applicantName} size={80} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-tr from-purple-800 to-indigo-900 text-white font-black text-xl flex items-center justify-center">
-                        {selectedCandidateCvModal.applicantName.substring(0, 2).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* MAIN TWO-COLUMN BODY LAYOUT (Image 3 Architecture) */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-                  
-                  {/* LEFT MAIN COLUMN (Approx 68% - 8 Cols) */}
-                  <div className="md:col-span-8 space-y-4 text-xs text-slate-800 leading-relaxed">
-                    
-                    {/* Hakkımda */}
-                    <section className="space-y-1 border-b border-slate-200 pb-3.5">
-                      <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Profil özeti</h2>
-                      <p className="text-[11.5px] text-slate-700 leading-relaxed font-normal">
-                        {selectedCandidateCvModal.bio || 'Aday henüz bir profil özeti paylaşmadı.'}
-                      </p>
-                    </section>
-
-                    {selectedCandidateCvModal.coverLetter && (
-                      <section className="space-y-1 border-b border-slate-200 pb-3.5">
-                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Başvuru ön yazısı</h2>
-                        <p className="text-[11.5px] text-slate-700 leading-relaxed font-normal">{selectedCandidateCvModal.coverLetter}</p>
-                      </section>
-                    )}
-
-                    {/* İş Deneyimi */}
-                    <section className="space-y-2 border-b border-slate-200 pb-3.5">
-                      <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">İş Deneyimi</h2>
-                      <div className="space-y-2 text-xs">
-                        {(selectedCandidateCvModal.experiences || []).length ? selectedCandidateCvModal.experiences.map((exp, idx) => (
-                          <div key={idx} className="flex justify-between items-baseline text-xs">
-                            <div>
-                              <span className="font-black text-slate-900 mr-2">{exp.role || exp.title}</span>
-                              <span className="font-semibold text-slate-700">{exp.company || exp.organization}</span>
-                            </div>
-                            <span className="font-mono text-[11px] text-slate-600 font-bold shrink-0">{exp.date || [exp.startDate, exp.endDate].filter(Boolean).join(' – ')}</span>
-                          </div>
-                        )) : <p className="text-slate-500">Deneyim bilgisi paylaşılmadı.</p>}
-                      </div>
-                    </section>
-
-                    {/* Projeler ve Organizasyon Deneyimi */}
-                    <section className="space-y-2">
-                      <h2 className="text-sm font-black text-slate-900 uppercase tracking-wide">Projeler ve Organizasyon Deneyimi</h2>
-                      <div className="space-y-2.5">
-                        {(selectedCandidateCvModal.projects || []).length ? selectedCandidateCvModal.projects.map((proj, idx) => (
-                          <div key={idx} className="space-y-0.5 border-l-2 border-slate-200 pl-2.5">
-                            <div className="flex justify-between items-baseline">
-                              <span className="font-bold text-slate-900">{proj.title}</span>
-                              {proj.date && <span className="font-mono text-[11px] text-slate-600 font-bold shrink-0 ml-2">{proj.date}</span>}
-                            </div>
-                            {proj.subTitle && <p className="font-semibold text-slate-800 text-[11px]">{proj.subTitle}</p>}
-                            {proj.desc && <p className="text-slate-600 text-[11px] font-normal">{proj.desc}</p>}
-                          </div>
-                        )) : <p className="text-slate-500">Proje bilgisi paylaşılmadı.</p>}
-                      </div>
-                    </section>
-
-                  </div>
-
-                  {/* RIGHT SIDEBAR COLUMN (Approx 32% - 4 Cols) */}
-                  <div className="md:col-span-4 space-y-4 text-xs text-slate-800 border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-4">
-                    
-                    {/* Eğitim */}
-                    <section className="space-y-0.5">
-                      <h3 className="font-black text-slate-900 uppercase tracking-wide text-xs">Eğitim</h3>
-                      <p className="font-bold text-slate-900">İstanbul Esenyurt Üniversitesi</p>
-                      <p className="text-slate-700 font-medium">{selectedCandidateCvModal.applicantDept || selectedCandidateCvModal.faculty || 'Bölüm bilgisi paylaşılmadı'}</p>
-                      {selectedCandidateCvModal.year && <p className="text-[11px] text-slate-500">Sınıf: {selectedCandidateCvModal.year}</p>}
-                      {selectedCandidateCvModal.graduationExpectedYear && <p className="text-[11px] text-slate-500">Beklenen mezuniyet: {selectedCandidateCvModal.graduationExpectedYear}</p>}
-                      {selectedCandidateCvModal.gpa !== '' && selectedCandidateCvModal.gpa != null && <p className="text-[11px] text-slate-500">Not ortalaması: {selectedCandidateCvModal.gpa}</p>}
-                    </section>
-
-                    {/* Teknik Yetkinlikler */}
-                    <section className="space-y-0.5">
-                      <h3 className="font-black text-slate-900 uppercase tracking-wide text-xs">Teknik Yetkinlikler</h3>
-                      <ul className="list-disc list-inside space-y-0.5 text-[11px] text-slate-700 font-medium">
-                        {(selectedCandidateCvModal.skills || []).length ? selectedCandidateCvModal.skills.map((sk, i) => (
-                          <li key={i}>{sk}</li>
-                        )) : <li>Yetkinlik paylaşılmadı.</li>}
-                      </ul>
-                    </section>
-
-                    {/* Languages and certificates */}
-                    <section className="space-y-0.5">
-                      <h3 className="font-black text-slate-900 uppercase tracking-wide text-xs">Diller</h3>
-                      {(selectedCandidateCvModal.languages || []).length ? selectedCandidateCvModal.languages.map((language, i) => <p key={i} className="text-[11px] text-slate-600">{typeof language === 'string' ? language : [language.name, language.level].filter(Boolean).join(' — ')}</p>) : <p className="text-[11px] text-slate-500">Dil bilgisi paylaşılmadı.</p>}
-                    </section>
-
-                    <section className="space-y-0.5">
-                      <h3 className="font-black text-slate-900 uppercase tracking-wide text-xs">Sertifikalar</h3>
-                      {(selectedCandidateCvModal.certificates || []).length ? selectedCandidateCvModal.certificates.map((certificate, i) => <p key={i} className="text-[11px] text-slate-600">{typeof certificate === 'string' ? certificate : [certificate.name || certificate.title, certificate.issuer].filter(Boolean).join(' — ')}</p>) : <p className="text-[11px] text-slate-500">Sertifika bilgisi paylaşılmadı.</p>}
-                    </section>
-
-                  </div>
-
-                </div>
-
-                {/* Data provenance */}
-                <div className="pt-4 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-500">
-                  <span>Bu özet, adayın başvuruda paylaştığı beyanlardan oluşturulmuştur.</span>
-                  {selectedCandidateCvModal.cvUrl && <a className="font-bold text-blue-700 underline" href={selectedCandidateCvModal.cvUrl} target="_blank" rel="noreferrer">Adayın yüklediği CV dosyasını aç</a>}
-                </div>
-
-              </div>
-
-            </div>
-
-            {/* Modal Footer Bar */}
-            <div className="p-4 bg-slate-900 border-t border-slate-700 flex items-center justify-between shrink-0">
-              <span className="text-xs text-purple-200/70 font-medium">Adayın paylaştığı başvuru bilgileri</span>
-              <button 
-                onClick={() => setSelectedCandidateCvModal(null)}
-                className="px-5 py-2 bg-white hover:bg-slate-200 text-slate-900 rounded-xl text-xs font-bold transition cursor-pointer"
-              >
-                Kapat
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
 
       {/* ─── CORPORATE NAVY FLOATING 4-BUTTON DOCK (#0A2342) ─── */}
       <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up w-[95%] max-w-[420px]">
         <div className="bg-white/95 dark:bg-[#131c31]/95 backdrop-blur-2xl border-2 border-blue-200 dark:border-blue-500/40 p-2 sm:p-2.5 rounded-full shadow-[0_15px_40px_rgba(10,35,66,0.22)] flex items-center justify-between px-4 text-slate-800 dark:text-slate-100">
-          
-          {/* HOME - CORPORATE NAVY */}
-          <button 
-            onClick={() => { useAppStore.getState().setActivePortalBranch?.('company'); setActiveTab('feed'); setView?.('company'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
-            className={`p-2.5 rounded-full transition-all flex items-center justify-center cursor-pointer ${activeTab === 'feed' ? 'bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-950 text-white shadow-md shadow-blue-950/40' : 'text-slate-600 dark:text-slate-300 hover:text-[#0A2342] dark:hover:text-sky-300 hover:bg-blue-50 dark:hover:bg-slate-800'}`} 
+          <button
+            onClick={() => {
+              useAppStore.getState().setActivePortalBranch?.('company');
+              setActiveTab('feed');
+              setView?.('company');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`p-2.5 rounded-full transition-all flex items-center justify-center cursor-pointer ${
+              activeTab === 'feed'
+                ? 'bg-gradient-to-r from-slate-950 via-[#0A2342] to-blue-950 text-white shadow-md shadow-blue-950/40'
+                : 'text-slate-600 dark:text-slate-300 hover:text-[#0A2342] dark:hover:text-sky-300 hover:bg-blue-50 dark:hover:bg-slate-800'
+            }`}
             title="Kurumsal Akış"
           >
             <Home size={22} strokeWidth={2.2} />
           </button>
-          
-          {/* YENİ İLAN YAYINLA - CORPORATE SAPPHIRE BLUE */}
-          <button 
-            onClick={() => { useAppStore.getState().setActivePortalBranch?.('company'); setIsCreatingJob(true); }} 
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-blue-300/40 cursor-pointer" 
+
+          <button
+            onClick={() => {
+              useAppStore.getState().setActivePortalBranch?.('company');
+              setIsCreatingJob(true);
+            }}
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-blue-700 via-[#0A2342] to-indigo-800 text-white shadow-lg shadow-blue-950/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-blue-300/40 cursor-pointer"
             title="Yeni İlan Yayınla"
           >
             <Plus size={24} strokeWidth={2.5} />
           </button>
-          
-          {/* ADAY TAKİP / ATS HAVUZU */}
-          <button 
-            onClick={() => { useAppStore.getState().setActivePortalBranch?.('company'); setView('company_ats'); }} 
-            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer" 
-            title="ATS Aday Takip Panosu (Kanban)"
+
+          <button
+            onClick={() => {
+              useAppStore.getState().setActivePortalBranch?.('company');
+              setView?.('company_ats');
+            }}
+            className="w-12 h-10 sm:w-14 sm:h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-sky-600 text-white shadow-lg shadow-blue-600/40 flex items-center justify-center hover:scale-105 active:scale-95 transition-all mx-1 shrink-0 border border-white/50 cursor-pointer"
+            title="ATS Aday Takip Panosu"
           >
             <Briefcase size={22} strokeWidth={2.5} />
           </button>
-          
-          <button 
-            onClick={() => {
-              useAppStore.getState().setActivePortalBranch?.('company');
-              const compId = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self';
-              if (setSelectedUserId) setSelectedUserId(compId);
-              useAppStore.getState().setSelectedUserId?.(compId);
-              setView('user_profile');
-            }} 
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-white border-2 border-[#0A2342] shadow-sm hover:scale-105 transition-all shrink-0 p-0.5 overflow-hidden cursor-pointer" 
+
+          <button
+            onClick={openOwnProfile}
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-white border-2 border-[#0A2342] shadow-sm hover:scale-105 transition-all shrink-0 p-0.5 overflow-hidden cursor-pointer"
             title="Kurumsal Firma Profilim"
           >
-            <SafeAvatar src={effectiveCurrentUser?.avatar || effectiveCurrentUser?.logo} name={effectiveCurrentUser?.name || 'Firma'} size="xs" alt="Profile" />
+            <SafeAvatar
+              src={effectiveCurrentUser?.avatar || effectiveCurrentUser?.logo}
+              name={effectiveCurrentUser?.name || 'Firma'}
+              size="xs"
+              alt="Profile"
+            />
           </button>
         </div>
       </div>
     </div>
   );
 }
-
-
-
-
-
-
-

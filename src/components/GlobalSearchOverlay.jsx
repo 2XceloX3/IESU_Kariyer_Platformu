@@ -4,7 +4,7 @@ import { Search, X, Briefcase, ExternalLink, Calendar, FileText, MessageSquare }
 const INDEX_DATA = [
   { title: "Kariyer & İlan Fırsatları", type: "Internal", view: "jobs", icon: <Briefcase size={16} /> },
   { title: "Staj & Ulusal Staj Programı (USP) Masası", type: "Internal", view: "staj", icon: <Briefcase size={16} /> },
-  { title: "Akıllı CV Stüdyosu", type: "Internal", view: "cvbuilder", icon: <FileText size={16} /> },
+  { title: "Özgeçmiş (CV) Stüdyosu", type: "Internal", view: "cvbuilder", icon: <FileText size={16} /> },
   { title: "Kariyer Etkinlikleri & Buluşmalar", type: "Internal", view: "etkinlikler", icon: <Calendar size={16} /> },
   { title: "Mesajlar & İletişim", type: "Internal", view: "messaging", icon: <MessageSquare size={16} /> },
   { title: "OBS Öğrenci Bilgi Sistemi", type: "External", url: "https://obs.esenyurt.edu.tr", tooltip: "Bu işlem sizi resmi OBS sistemine yönlendirecektir.", icon: <ExternalLink size={16} /> },

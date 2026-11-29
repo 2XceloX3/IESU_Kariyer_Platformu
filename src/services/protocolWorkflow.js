@@ -950,7 +950,7 @@ export const SAMPLE_SECTOR_MENTORS = [
     protocolCode: 'IESU-PRT-2026-002',
     sector: 'Havacılık & Lojistik',
     assignedDepartment: 'Yazılım Mühendisliği',
-    expertise: ['İHA Uçuş Kontrol', 'ROS', 'Python', 'Yapay Zeka'],
+    expertise: ['İHA Uçuş Kontrol', 'ROS', 'Python', 'Gömülü Yazılım'],
     email: 'z.kaya@baykartech.com',
     menteeCapacity: 6,
     activeMentees: 6,

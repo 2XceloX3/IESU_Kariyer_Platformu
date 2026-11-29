@@ -1912,7 +1912,7 @@ export default function StudentClubPortal({
                       required 
                       value={venueForm.title} 
                       onChange={(e) => setVenueForm({ ...venueForm, title: e.target.value })} 
-                      placeholder="Örn: Yapay Zeka Zirvesi & Panel" 
+                      placeholder="Örn: Teknoloji ve İnovasyon Zirvesi & Panel" 
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#990000] focus:bg-white" 
                     />
                   </div>
@@ -3460,7 +3460,7 @@ export default function StudentClubPortal({
                     required 
                     value={createForm.name} 
                     onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                    placeholder="Örn: Yapay Zeka ve Siber Güvenlik Kulübü" 
+                    placeholder="Örn: Yazılım ve Siber Güvenlik Kulübü" 
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-semibold text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#990000] focus:bg-white"
                   />
                 </div>

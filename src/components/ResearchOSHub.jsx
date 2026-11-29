@@ -12,7 +12,7 @@ import useAppStore from '../store/useAppStore';
 const PAPERS_DATA = [
   {
     id: 'PUB-2026-01',
-    title: 'Akıllı Şehirlerde Trafik ve Enerji Optimizasyonu',
+    title: 'Şehir İçi Trafik ve Enerji Optimizasyonu',
     authors: 'Prof. Dr. Bahri Şahin, Dr. Öğr. Üyesi Ahmet Yılmaz',
     department: 'Bilgisayar Mühendisliği',
     year: '2026',
@@ -48,7 +48,7 @@ const PAPERS_DATA = [
 const LABS_DATA = [
   {
     id: 'LAB-01',
-    name: 'Veri Bilimi & Akıllı Sistemler Ar-Ge Lab',
+    name: 'Veri Bilimi & Bilişim Sistemleri Ar-Ge Lab',
     location: 'J Blok 4. Kat / Lab 402',
     equipment: '8x NVIDIA H100 Tensor Core GPU Sunucu',
     capacity: '25 Araştırmacı',

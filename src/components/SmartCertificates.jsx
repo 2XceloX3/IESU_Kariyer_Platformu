@@ -150,31 +150,29 @@ export default function SmartCertificates({ setView, currentUser, userRole, setS
       {/* Main Dedicated Page Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto p-4 lg:p-8 flex flex-col gap-8">
         
-        {/* Banner Hero Section */}
-        <div className="bg-gradient-to-r from-red-800 via-[#990000] to-rose-900 rounded-3xl p-8 md:p-12 shadow-xl relative overflow-hidden text-white border border-red-700/50">
-          <div className="absolute right-0 top-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="max-w-xl text-center md:text-left">
-              <span className="text-[10px] font-black uppercase tracking-widest bg-white/15 text-white border border-white/20 px-3 py-1 rounded-full inline-block mb-3">
+        {/* Compact Header Section */}
+        <div className="bg-gradient-to-r from-slate-900 via-[#7a0000] to-rose-950 rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden text-white border border-red-800/40">
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <span className="text-[10px] font-black uppercase tracking-widest bg-white/15 text-white border border-white/20 px-2.5 py-0.5 rounded-full inline-block mb-2">
                 RESMÎ e-DEVLET OTOMASYONU
               </span>
-              <h2 className="text-3xl md:text-4xl font-black mb-4 tracking-tight leading-tight">
+              <h2 className="text-xl sm:text-2xl font-black mb-1.5 tracking-tight leading-tight">
                 Sertifika & Belge Yönetim Merkezi
               </h2>
-              <p className="text-red-100 text-sm md:text-base leading-relaxed font-medium">
-                Katıldığınız tüm kariyer atölyelerinin sertifikalarına buradan ulaşabilir, e-Devlet barkodlu doğrulamaları yapabilir veya sertifika sorgulayabilirsiniz.
+              <p className="text-red-100/90 text-xs leading-relaxed font-medium">
+                Katıldığınız kariyer atölyelerinin sertifikalarına ulaşın, e-Devlet barkodlu doğrulamaları yapın veya sertifika sorgulayın.
               </p>
             </div>
 
-            <div className="flex gap-4">
-              <div className="bg-white/10 p-5 rounded-2xl border border-white/20 backdrop-blur-md text-center shrink-0 min-w-[130px]">
-                <p className="text-red-200 font-bold text-[11px] uppercase tracking-wider mb-1">Sertifikalarım</p>
-                <p className="text-3xl font-black text-amber-300">{mockUserCertificates.length}</p>
+            <div className="flex gap-3">
+              <div className="bg-white/10 px-4 py-3 rounded-2xl border border-white/20 backdrop-blur-md text-center shrink-0 min-w-[110px]">
+                <p className="text-red-200 font-bold text-[10px] uppercase tracking-wider mb-0.5">Sertifikalarım</p>
+                <p className="text-2xl font-black text-amber-300">{mockUserCertificates.length}</p>
               </div>
-              <div className="bg-white/10 p-5 rounded-2xl border border-white/20 backdrop-blur-md text-center shrink-0 min-w-[130px]">
-                <p className="text-red-200 font-bold text-[11px] uppercase tracking-wider mb-1">Devam Eden</p>
-                <p className="text-3xl font-black text-emerald-400">{mockOngoingPrograms.length}</p>
+              <div className="bg-white/10 px-4 py-3 rounded-2xl border border-white/20 backdrop-blur-md text-center shrink-0 min-w-[110px]">
+                <p className="text-red-200 font-bold text-[10px] uppercase tracking-wider mb-0.5">Devam Eden</p>
+                <p className="text-2xl font-black text-emerald-400">{mockOngoingPrograms.length}</p>
               </div>
             </div>
           </div>

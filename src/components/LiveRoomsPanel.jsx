@@ -198,16 +198,16 @@ export default function LiveRoomsPanel({ setView, currentUser, userRole, setSele
             >
               <div className="bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden relative">
                 {/* Gradient Header */}
-                <div className="bg-gradient-to-br from-red-950 via-[#990000] to-rose-900 p-8 lg:p-12 text-white relative">
-                  <button onClick={leaveRoom} className="absolute top-6 left-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition cursor-pointer">
-                    <ChevronLeft size={24} />
+                <div className="bg-gradient-to-br from-slate-950 via-[#800000] to-rose-950 p-5 sm:p-6 text-white relative">
+                  <button onClick={leaveRoom} className="absolute top-4 left-4 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition cursor-pointer">
+                    <ChevronLeft size={20} />
                   </button>
-                  <div className="text-center mt-6">
-                    <span className="inline-flex items-center gap-2 bg-red-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-4 animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]">
+                  <div className="text-center pt-2">
+                    <span className="inline-flex items-center gap-2 bg-red-500 text-white text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full mb-2.5 animate-pulse">
                       <span className="w-1.5 h-1.5 rounded-full bg-white" /> CANLI
                     </span>
-                    <h2 className="text-3xl lg:text-2xl font-black mb-4">{activeRoom.title}</h2>
-                    <p className="text-red-100">{activeRoom.host}</p>
+                    <h2 className="text-xl sm:text-2xl font-black mb-1">{activeRoom.title}</h2>
+                    <p className="text-red-100 text-xs">{activeRoom.host}</p>
                   </div>
                 </div>
 

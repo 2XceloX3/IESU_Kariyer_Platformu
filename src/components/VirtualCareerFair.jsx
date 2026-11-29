@@ -203,7 +203,7 @@ export default function VirtualCareerFair({ setView, currentUser, userRole, setS
                     else if (dept.toLowerCase().includes('işletme') || dept.toLowerCase().includes('iktisat')) targetSector = 'Lojistik';
                     else if (dept.toLowerCase().includes('mühendis')) targetSector = 'Savunma';
                     
-                    window.toast && window.toast.info("Akıllı Sistem: Profil yetkinlikleriniz taranıyor...");
+                    window.toast && window.toast.info("Profil yetkinlikleriniz ilan kriterleriyle karşılaştırılıyor...");
                     setTimeout(() => {
                       setSearchQuery(targetSector);
                       window.toast && window.toast.success(`✅ ${dept || 'Bölüm'} profilinize (${skills}) en uygun fuar stantları listelendi.`);

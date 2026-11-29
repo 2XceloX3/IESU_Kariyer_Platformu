@@ -110,16 +110,16 @@ export default function EventsPage({ setView, currentUser, userRole, setSelected
       <MainHeader setView={setView} currentUser={currentUser} userRole={userRole} />
 
       <main className="flex-1 w-full max-w-[1250px] mx-auto p-4 lg:p-8 flex flex-col gap-8">
-        {/* Banner */}
-        <div className="bg-gradient-to-r from-slate-950 via-[#800000] to-slate-900 text-white rounded-3xl p-8 md:p-12 shadow-2xl border border-red-900 relative overflow-hidden">
+        {/* Compact Header */}
+        <div className="bg-gradient-to-r from-slate-950 via-[#800000] to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-red-900/50 relative overflow-hidden">
           <div className="max-w-3xl relative z-10">
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/70 px-4 py-1.5 rounded-full border border-amber-500/40 inline-block mb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/70 px-3 py-0.5 rounded-full border border-amber-500/40 inline-block mb-2">
               İSTANBUL ESENYURT ÜNİVERSİTESİ
             </span>
-            <h2 className="text-3xl md:text-4xl font-black mb-3 tracking-tight leading-tight">
+            <h2 className="text-xl sm:text-2xl font-black mb-1.5 tracking-tight leading-tight">
               Etkinliklerimiz & Zirve Portalı
             </h2>
-            <p className="text-slate-200 text-sm leading-relaxed font-medium">
+            <p className="text-slate-200 text-xs leading-relaxed font-medium">
               Üniversitemizde düzenlenen tüm resmî paneller, bilimsel sempozyumlar, TEKNOFEST buluşmaları ve kültür-sanat etkinliklerini detaylarıyla takip edebilirsiniz.
             </p>
           </div>

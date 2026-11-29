@@ -251,42 +251,50 @@ export default function KnowledgePortal({ setView, currentUser, userRole, setSel
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] font-sans">
       <MainHeader setView={setView} currentUser={currentUser} userRole={userRole} />
 
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-[#990000] via-[#800000] to-[#660000] text-white py-10 px-4 sm:px-8 lg:px-12">
-        <div className="max-w-[1250px] mx-auto">
-          <div className="flex items-center gap-2 text-red-200 text-xs font-bold mb-2">
-            <Globe size={12} /> Resmi Kaynak: esenyurt.edu.tr
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black mb-3">İESÜ Bilgi Merkezi</h1>
-          <p className="text-red-200 text-sm font-medium mb-6">
-            Resmi üniversite web sitesinden çekilen ve doğrulanmış tüm içeriklere buradan erişebilirsiniz.
-          </p>
+      {/* Compact Header Section */}
+      <div className="max-w-[1250px] w-full mx-auto px-4 pt-5">
+        <div className="bg-gradient-to-r from-slate-950 via-[#800000] to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-red-900/40">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <div className="flex items-center gap-1.5 text-amber-300 text-[10px] font-black uppercase tracking-widest mb-1.5">
+                <Globe size={11} /> Resmi Kaynak: esenyurt.edu.tr
+              </div>
+              <h1 className="text-xl sm:text-2xl font-black mb-1">İESÜ Bilgi Merkezi</h1>
+              <p className="text-red-100/90 text-xs font-medium">
+                Üniversitemizin doğrulanmış resmî haber, duyuru, staj ve kurs içeriklerini tek merkezden arayın.
+              </p>
+            </div>
 
-          {/* Search Bar */}
-          <div className="relative max-w-2xl">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Haber, duyuru, staj, fakülte, kurs ara..."
-              className="w-full pl-11 pr-4 py-4 bg-white/15 backdrop-blur border border-white/30 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:bg-white/25 focus:border-white/60 transition text-sm font-medium"
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition cursor-pointer">
-                <X size={16} />
-              </button>
-            )}
+            {/* Search Bar */}
+            <div className="relative w-full lg:w-96 shrink-0">
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/60" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Haber, duyuru, staj, fakülte, kurs ara..."
+                className="w-full pl-10 pr-9 py-2.5 bg-white/15 backdrop-blur border border-white/25 rounded-xl text-white placeholder-white/60 focus:outline-none focus:bg-white/25 focus:border-white/60 transition text-xs font-medium"
+              />
+              {searchQuery && (
+                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition cursor-pointer">
+                  <X size={15} />
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="flex flex-wrap gap-4 mt-5 text-xs font-bold text-red-200">
-            <span>📰 {stats.byType?.haber || 0} Haber</span>
-            <span>📢 {stats.byType?.duyuru || 0} Duyuru</span>
-            <span>💼 {stats.byType?.staj || 0} Staj</span>
-            <span>🏛️ {stats.byType?.fakulte || 0} Fakülte</span>
-            <span>📚 {stats.byType?.sem || 0} SEM Kursu</span>
-            <span className="text-white font-black">Toplam: {stats.total} içerik</span>
+          <div className="flex flex-wrap gap-3 mt-4 pt-3 border-t border-white/10 text-[11px] font-bold text-red-100">
+            <span>{stats.byType?.haber || 0} Haber</span>
+            <span>•</span>
+            <span>{stats.byType?.duyuru || 0} Duyuru</span>
+            <span>•</span>
+            <span>{stats.byType?.staj || 0} Staj</span>
+            <span>•</span>
+            <span>{stats.byType?.fakulte || 0} Fakülte</span>
+            <span>•</span>
+            <span>{stats.byType?.sem || 0} SEM Kursu</span>
+            <span className="ml-auto text-white font-black">Toplam: {stats.total} içerik</span>
           </div>
         </div>
       </div>

@@ -1335,7 +1335,7 @@ export default function AlumniInformationSystem({ setView, currentUser, userRole
                   {cardAppStatus === 'minted' && (
                     <div className="flex flex-col items-center gap-6">
                       <p className="text-xs font-bold text-slate-500 text-center max-w-sm leading-relaxed">
-                        Kartın üzerine tıklayarak çevirebilir, arka yüzündeki akıllı QR kodunu kampüs girişlerinde okutabilirsin.
+                        Kartın üzerine tıklayarak çevirebilir, arka yüzündeki doğrulama QR kodunu kampüs girişlerinde okutabilirsin.
                       </p>
 
                       {/* Flippable card container */}
@@ -1396,7 +1396,7 @@ export default function AlumniInformationSystem({ setView, currentUser, userRole
                             </div>
 
                             <div className="text-center text-[10px] text-slate-400 font-bold border-t border-emerald-800/60 pt-4 leading-relaxed">
-                              Bu kart İESÜ Mezuniyet Ağı akıllı kimlik doğrulama protokolüyle şifrelenmiştir.
+                              Bu kart İESÜ Mezunlar Portalı kurumsal kimlik doğrulama protokolüyle güvence altına alınmıştır.
                             </div>
                           </div>
                         </motion.div>

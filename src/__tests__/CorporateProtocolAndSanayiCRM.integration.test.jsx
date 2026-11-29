@@ -304,16 +304,17 @@ describe('ADIM 3: Kurumsal Protokol & Sanayi CRM Entegrasyon Testleri', () => {
   });
 
   describe('6. CompanyFeed Entegrasyonu', () => {
-    it('CompanyFeed içinde Kurumsal Protokol Masası sekmesini açar ve CRM motorunu gösterir', () => {
+    it('CompanyFeed içinde Kurumsal Protokol Masası sekmesini açar ve firma modunda CRM motorunu gösterir', () => {
       render(<CompanyFeed currentUser={{ id: 'CMP-001', name: 'Baykar Teknoloji', role: 'company' }} />);
 
-      // Soldaki "Kurumsal Protokol Masası" butonuna tıkla
+      // Üst çubuktaki "Kurumsal Protokol Masası" sekmesine tıkla
       const protocolNavBtn = screen.getByRole('button', { name: /Kurumsal Protokol Masası/i });
       fireEvent.click(protocolNavBtn);
 
-      // CorporateProtocolCRM akışı görünür
-      expect(screen.getByText('Kurumsal Protokol & Sanayi CRM')).toBeInTheDocument();
-      expect(screen.getByText('Protokoller & Kontenjan CRM (10)')).toBeInTheDocument();
+      // CorporateProtocolCRM firma modunda görünür (Senato/Admin sekmeleri gizlenir)
+      expect(screen.getByText('Üniversite – İşletme İş Birliği Protokolü')).toBeInTheDocument();
+      expect(screen.getByText(/Kurumumuzun Protokolleri/i)).toBeInTheDocument();
+      expect(screen.queryByText('Senato & Rektörlük Rapor Masası')).not.toBeInTheDocument();
     });
   });
 

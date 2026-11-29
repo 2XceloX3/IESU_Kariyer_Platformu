@@ -215,8 +215,8 @@ export default function UserProfile({
         { id: 3, code: 'YL505', name: 'İleri Derin Öğrenme Yöntemleri', type: 'Yüksek Lisans' }
       ],
       publications: [
-        { id: 1, title: 'Derin Öğrenme Tabanlı Nesne Tespiti ve Otonom Sistemlerde Kullanımı', journal: 'IEEE Transactions on AI • 2025', badge: 'SCI-E Makale' },
-        { id: 2, title: 'Üniversite-Sanayi İş Birliği Modeliyle Akıllı Stajyer Eşleştirme Algoritması', journal: 'TÜBİTAK 1001 Projesi • Yürütücü', badge: 'TÜBİTAK Projesi' }
+        { id: 1, title: 'Dağıtık Sistemler ve Gömülü Sensör Ağlarında Veri Optimizasyonu', journal: 'IEEE Transactions on Systems • 2025', badge: 'SCI-E Makale' },
+        { id: 2, title: 'Üniversite-Sanayi İş Birliği Modeliyle Stajyer Eşleştirme Sistemi', journal: 'TÜBİTAK 1001 Projesi • Yürütücü', badge: 'TÜBİTAK Projesi' }
       ],
       officeHours: {
         email: 'akademisyen@esenyurt.edu.tr',
@@ -1838,13 +1838,21 @@ export default function UserProfile({
       return 'İnceleniyor';
     };
 
+    // Firmanın canlı İESÜ ilan sayısı
+    const companyLiveJobsCount = (jobs || []).filter(j => {
+      const sameCompany =
+        (activeCompanyUser?.id && j.companyId === activeCompanyUser.id) ||
+        (activeCompanyUser?.name && j.company && j.company.toLowerCase() === activeCompanyUser.name.toLowerCase());
+      return sameCompany && j.status !== 'Reddedildi' && j.status !== 'Pasif';
+    }).length;
+
     const coverSrc = user?.coverImage || user?.cover;
 
     return (
       <div className="space-y-5">
 
         {/* ─── HERO CARD (CORPORATE MIDNIGHT SAPPHIRE THEME #0A2342) ─── */}
-        <div className="relative bg-white rounded-2xl border border-slate-200/80 shadow-md overflow-hidden">
+        <div className="relative bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-md overflow-hidden">
           {/* Cover */}
           <div className="h-36 sm:h-52 bg-gradient-to-r from-slate-950 via-[#0A2342] to-[#1E3A8A] relative overflow-hidden group">
             {coverSrc && (
@@ -2028,9 +2036,8 @@ export default function UserProfile({
                 </p>
               </div>
 
-              <div className="p-4 bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 text-white rounded-2xl text-center shadow-lg border border-indigo-700/60 relative overflow-hidden group">
-                <div className="absolute -top-4 -right-4 w-16 h-16 bg-indigo-400/10 rounded-full blur-md"></div>
-                <p className="text-xl font-black text-indigo-300">3 Aktif İlan</p>
+              <div className="p-4 bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 text-white rounded-2xl text-center shadow-sm border border-indigo-700/60 relative overflow-hidden group">
+                <p className="text-xl font-black text-indigo-300">{companyLiveJobsCount} Aktif İlan</p>
                 <p className="text-[10px] font-black text-indigo-100 uppercase tracking-wider mt-1 flex items-center justify-center gap-1">
                   <Briefcase size={12} className="text-indigo-400" /> Canlı İESÜ İlanı
                 </p>
@@ -2071,10 +2078,9 @@ export default function UserProfile({
               </div>
 
               {/* VİZYON */}
-              <div className="p-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 text-white rounded-2xl space-y-2 shadow-lg border border-indigo-900/60 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-400/10 rounded-full blur-xl pointer-events-none"></div>
+              <div className="p-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 text-white rounded-2xl space-y-2 shadow-sm border border-indigo-900/60 relative overflow-hidden">
                 <div className="flex items-center gap-2 text-indigo-300 font-black text-xs uppercase tracking-wider">
-                  <Sparkles size={16} className="text-indigo-400" /> Gelecek Vizyonumuz
+                  <Award size={16} className="text-indigo-400" /> Gelecek Vizyonumuz
                 </div>
                 <p className="text-xs text-indigo-100 font-medium leading-relaxed">
                   {user?.vision || 'Türkiye’den doğup globale açılan, yetenek gelişimi ve stajyer akreditasyonunda öncü teknoloji markası olmaktır.'}
@@ -2606,11 +2612,23 @@ export default function UserProfile({
           
           {/* RIGHT: Notifications & Profile Menu */}
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <button onClick={() => setView('notifications')} className={`p-2 rounded-full transition-all flex items-center justify-center hover:bg-red-50 text-[#990000]`} title="Bildirimler">
+            <button onClick={() => setView('notifications')} className={`p-2 rounded-full transition-all flex items-center justify-center ${
+              currentBranch === 'company' ? 'hover:bg-blue-50 dark:hover:bg-blue-950/40 text-[#0A2342] dark:text-blue-300' :
+              currentBranch === 'alumni' ? 'hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' :
+              currentBranch === 'staff' ? 'hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300' :
+              currentBranch === 'admin' ? 'hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-700 dark:text-amber-300' :
+              'hover:bg-red-50 dark:hover:bg-red-950/40 text-[#990000] dark:text-red-300'
+            }`} title="Bildirimler">
               <div className="relative">
-                <Bell size={24} strokeWidth={2.5} className="fill-current text-[#990000]/10" />
+                <Bell size={22} strokeWidth={2.3} />
                 {((notifications || []).filter(n => n.userId === currentUser?.id && !n.read).length > 0) && (
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white"></span>
+                  <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white ${
+                    currentBranch === 'company' ? 'bg-blue-600' :
+                    currentBranch === 'alumni' ? 'bg-emerald-500' :
+                    currentBranch === 'staff' ? 'bg-indigo-600' :
+                    currentBranch === 'admin' ? 'bg-amber-500' :
+                    'bg-red-500'
+                  }`}></span>
                 )}
               </div>
             </button>

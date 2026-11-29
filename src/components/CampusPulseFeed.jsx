@@ -64,13 +64,13 @@ const INITIAL_STORIES = [
   },
   {
     id: "st-3",
-    author: "Yazılım & AI Kulübü",
+    author: "İESÜ Kariyer Merkezi",
     role: "Kampüs Etkinliği",
     badge: "+25 XP Rozet",
     avatarBg: "bg-emerald-700",
-    initials: "AI",
+    initials: "KM",
     seen: false,
-    title: "Bugün 17:00'de B-Blok Amfi'de Prompt & AI Atölyesi!",
+    title: "Bugün 17:00'de B-Blok Amfi'de Kariyer & Özgeçmiş Atölyesi!",
     subtitle: "Katılıp etkinlik sonunda QR okutan herkesin CV'sine resmi rozet işleniyor.",
     ctaText: "QR Rozetini Hemen Al (+25 XP)",
     ctaTargetTab: "qr",
@@ -239,10 +239,10 @@ export default function CampusPulseFeed({ currentUser, setView, onBack }) {
     setActiveStory(null);
     if (story.ctaTargetTab === "qr") {
       setStudentXp((xp) => xp + 25);
-      if (!badges.includes("AI & Prompt Atölyesi Sertifikası")) {
-        setBadges((prev) => [...prev, "AI & Prompt Atölyesi Sertifikası"]);
+      if (!badges.includes("Kariyer & CV Atölyesi Sertifikası")) {
+        setBadges((prev) => [...prev, "Kariyer & CV Atölyesi Sertifikası"]);
       }
-      showToast("🎉 +25 XP Kazanıldı! 'AI Atölyesi Rozeti' CV'ne otomatik işlendi.");
+      showToast("🎉 +25 XP Kazanıldı! 'Kariyer Atölyesi Rozeti' profiline işlendi.");
       setActiveBottomTab("wallet");
     } else if (story.ctaTargetTab === "internship") {
       setActiveBottomTab("internship");

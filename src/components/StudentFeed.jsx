@@ -1141,7 +1141,7 @@ groups={groups}
               </div>
               
               {/* Content */}
-              <div className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar bg-slate-50/50">
+              <div className="flex-1 overflow-y-auto p-6 sm:p-8 no-scrollbar bg-slate-50/50">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {[
                     { id: 'h1', title: '2026 Ulusal Kariyer Fuarı Başlıyor', time: '12 saat önce', readers: '4.2B okuyucu', category: 'Fuar', summary: 'İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Merkezi tarafından düzenlenen 2026 Ulusal Kariyer Fuarı için kayıtlar başladı. 50+ lider savunma, bilişim ve sanayi firması kampüsümüzde stajyer ve mezun adaylarla buluşuyor.', location: 'Ana Kampüs Konferans Salonu', date: '15 Nisan 2026' },

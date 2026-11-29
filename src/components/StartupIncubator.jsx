@@ -17,7 +17,7 @@ import useAppStore from '../store/useAppStore';
 
 const PRESET_IDEAS = [
   {
-    title: 'Akıllı Kampüs & Enerji Yönetimi',
+    title: 'Dijital Kampüs & Enerji Yönetimi',
     pitch: 'Üniversite kampüslerinde ve kamu binalarında IoT sensörleri ile elektrik, su ve ısı tüketimini anlık optimize eden ve karbon ayak izini %30 azaltan yeşil teknoloji platformu.'
   },
   {
@@ -25,7 +25,7 @@ const PRESET_IDEAS = [
     pitch: 'Yerel üretici ve KOBİ’lerin gümrükleme, kargo ve pazar yeri entegrasyonlarını tek panelden yöneten B2B sınır ötesi e-ticaret altyapısı.'
   },
   {
-    title: 'Sağlıkta Teletıp & Hasta Takip Asistanı',
+    title: 'Sağlıkta Teletıp & Hasta Takip Platformu',
     pitch: 'Kronik hastaların hayati verilerini uzaktan takip eden, doktor randevu ve reçete süreçlerini organize eden regülasyon uyumlu dijital sağlık çözümü.'
   }
 ];
@@ -806,7 +806,7 @@ export default function StartupIncubator({ setView, currentUser, userRole, setSe
                 <input 
                   type="text"
                   required
-                  placeholder="Örn: Akıllı Kampüs IoT & Enerji Ağı"
+                  placeholder="Örn: Kampüs IoT & Enerji İzleme Ağı"
                   value={grantForm.projectTitle}
                   onChange={e => setGrantForm({ ...grantForm, projectTitle: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"

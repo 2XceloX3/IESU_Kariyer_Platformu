@@ -57,16 +57,16 @@ export default function AboutUsPage({ setView, currentUser, userRole, setSelecte
 
       <main className="flex-1 w-full max-w-[1250px] mx-auto p-4 lg:p-8 flex flex-col gap-8">
         
-        {/* Ultra-Premium Official Hero Section */}
-        <div className="bg-gradient-to-r from-slate-950 via-[#800000] to-indigo-950 text-white rounded-3xl p-8 md:p-12 shadow-2xl border border-red-900 relative overflow-hidden">
+        {/* Compact Official Header */}
+        <div className="bg-gradient-to-r from-slate-950 via-[#800000] to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-red-900/50 relative overflow-hidden">
           <div className="max-w-4xl relative z-10">
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/70 px-4 py-1.5 rounded-full border border-amber-500/40">
+            <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/70 px-3 py-0.5 rounded-full border border-amber-500/40 inline-block mb-2">
               İESÜ Kariyer Geliştirme Merkezi
             </span>
-            <h2 className="text-3xl md:text-5xl font-black mt-4 mb-4 tracking-tight leading-tight">
+            <h2 className="text-xl sm:text-2xl font-black mb-1.5 tracking-tight leading-tight">
               {corporateData.university}
             </h2>
-            <p className="text-slate-200 text-sm md:text-base leading-relaxed font-medium">
+            <p className="text-slate-200 text-xs leading-relaxed font-medium">
               T.C. Anayasası ve 2547 sayılı Yükseköğretim Kanunu doğrultusunda Yeşilköy 2001 Eğitim, Kültür ve Sağlık Vakfı tarafından 18.06.2013 tarihinde (6492 Sayılı Kanun) kurulan üniversitemiz; öğrencilerimize ve mezunlarımıza yaşam boyu kariyer rehberliği sunar.
             </p>
           </div>

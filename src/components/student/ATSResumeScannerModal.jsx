@@ -43,7 +43,7 @@ Yetkinlikler & Beceriler:
 React, JavaScript, TypeScript, Node.js, Git, REST API, Docker, Takım Çalışması, Analitik Düşünme, Problem Çözme.
 
 Projeler & Sertifikalar:
-- Akıllı Kampüs Portalı: React ve Node.js mimarisiyle 500+ aktif öğrencinin kullandığı açık kaynak platform.
+- Kampüs Kariyer Portalı: React ve Node.js mimarisiyle 500+ aktif öğrencinin kullandığı açık kaynak platform.
 - YÖK & EuroPass KGB Sertifikası.`;
   }, [currentUser, initialResumeText]);
 

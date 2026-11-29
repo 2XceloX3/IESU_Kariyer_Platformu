@@ -192,13 +192,13 @@ export const getInitialAdminState = () => ({
 
   // Research Labs & Calls
   researchLabs: [
-    { id: 'LAB-01', name: 'Yapay Zeka & Derin Öğrenme Ar-Ge Lab', location: 'J Blok 4. Kat / Lab 402', equipment: '8x NVIDIA H100 Tensor Core GPU Sunucu', capacity: '25 Araştırmacı', status: 'Aktif / Rezervasyona Açık' },
+    { id: 'LAB-01', name: 'Veri Bilimi & Yüksek Başarımlı Hesaplama Ar-Ge Lab', location: 'J Blok 4. Kat / Lab 402', equipment: 'Yüksek Başarımlı GPU Sunucu Kümesi', capacity: '25 Araştırmacı', status: 'Aktif / Rezervasyona Açık' },
     { id: 'LAB-02', name: 'Otonom Sistemler & İHA Geliştirme Lab', location: 'Kuluçka Merkezi A Blok', equipment: 'Rüzgar Tüneli & 3D Metal Yazıcılar', capacity: '15 Araştırmacı', status: 'Aktif / Rezervasyona Açık' },
     { id: 'LAB-03', name: 'Biyomedikal Cihaz & Doku Mühendisliği Lab', location: 'C Blok Zemin Kat / Lab 104', equipment: 'Hücre Kültür İnkübatörleri & Mikroskoplar', capacity: '20 Araştırmacı', status: 'Bakımda (Yarın Açık)' }
   ],
   researchCalls: [
     { id: 'CALL-101', title: 'TÜBİTAK 2209-A: Otonom İHA Kontrol Algoritmaları Bursiyer Çağrısı', lead: 'Dr. Öğr. Üyesi Mehmet Can', positions: '2 Lisans / 1 Yüksek Lisans Öğrencisi', deadline: '15 Mart 2026', budget: '75.000 ₺ Destekli', status: 'Aktif' },
-    { id: 'CALL-102', title: 'BAP Projesi: Sağlıkta LLM Destekli Tanı Asistanı Araştırmacı Alımı', lead: 'Prof. Dr. Bahri Şahin', positions: '3 Yazılım Araştırmacısı', deadline: '01 Nisan 2026', budget: '120.000 ₺ Destekli', status: 'Aktif' }
+    { id: 'CALL-102', title: 'BAP Projesi: Sağlıkta Klinik Veri Analizi ve Görüntüleme Araştırmacı Alımı', lead: 'Prof. Dr. Bahri Şahin', positions: '3 Yazılım Araştırmacısı', deadline: '01 Nisan 2026', budget: '120.000 ₺ Destekli', status: 'Aktif' }
   ],
   researchConfig: {
     timeSlots: [

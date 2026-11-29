@@ -12,7 +12,7 @@ import SafeAvatar from './shared/SafeAvatar';
 import useAppStore from '../store/useAppStore';
 
 const MOCK_PROJECTS = [
-  { id: 1, title: 'Akıllı Kampüs Randevu Platformu', category: 'Yazılım Geliştirme', tech: ['React', 'Node.js', 'PostgreSQL'], views: 1240, stars: 45, image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800', isCertified: true },
+  { id: 1, title: 'Kampüs Randevu & Ders Takip Platformu', category: 'Yazılım Geliştirme', tech: ['React', 'Node.js', 'PostgreSQL'], views: 1240, stars: 45, image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800', isCertified: true },
   { id: 2, title: 'Sürdürülebilir Kampüs IoT', category: 'Nesnelerin İnterneti', tech: ['Arduino', 'C++', 'Firebase'], views: 856, stars: 22, image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800', isCertified: false },
   { id: 3, title: 'Kripto Cüzdan Arayüzü', category: 'Web3', tech: ['Next.js', 'Solidity', 'Tailwind'], views: 2100, stars: 128, image: 'https://images.unsplash.com/photo-1639762681485-074b7f4ec651?auto=format&fit=crop&q=80&w=800', isCertified: true },
 ];
@@ -232,7 +232,7 @@ export default function DigitalPortfolio({ setView, currentUser, userRole, setSe
                 <div>
                   <h3 className="text-xl font-black mb-2 flex items-center gap-2"><Sparkles className="text-amber-400"/> Blockchain Doğrulaması</h3>
                   <p className="text-slate-300 text-xs font-semibold leading-relaxed max-w-xl">
-                    Tüm sertifikalar İstanbul Esenyurt Üniversitesi (İESÜ) Akıllı Doğrulama Ağı üzerinde kriptografik olarak imzalanmış ve doğrulanmıştır. İşverenler QR kod ile anında teyit edebilir.
+                    Tüm sertifikalar İstanbul Esenyurt Üniversitesi (İESÜ) Dijital Doğrulama Ağı üzerinde kriptografik olarak imzalanmış ve doğrulanmıştır. İşverenler QR kod ile anında teyit edebilir.
                   </p>
                 </div>
                 <button onClick={() => downloadReportPdf('sertifika-agi-raporu', 'İESÜ Blockchain Sertifika Ağı Raporu', ['İstanbul Esenyurt Üniversitesi - Dijital Sertifika Ağı', '', 'Doğrulama: Kriptografik olarak imzalanmış', 'İşverenler QR kod ile anında teyit edebilir.', 'Durum: Aktif ve doğrulanabilir', '', 'Portföydeki Projeler:', ...(projectsList || []).map((p) => '- ' + (p.name || p.title || 'Proje'))])} className="bg-white text-red-950 px-6 py-3 rounded-xl font-black shrink-0 hover:bg-slate-100 transition shadow-lg text-xs uppercase tracking-widest cursor-pointer">
@@ -270,7 +270,7 @@ export default function DigitalPortfolio({ setView, currentUser, userRole, setSe
                     type="text" 
                     value={newProject.title} 
                     onChange={e => setNewProject({...newProject, title: e.target.value})}
-                    placeholder="Örn: Akıllı Sohbet Asistanı"
+                    placeholder="Örn: Kampüs Etkinlik & Randevu Uygulaması"
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-indigo-400"
                   />
                 </div>

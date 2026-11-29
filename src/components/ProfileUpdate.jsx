@@ -319,7 +319,7 @@ export default function ProfileUpdate({
 
   const tabs = useMemo(() => {
     if (effectiveBranch === 'company') return [
-      { id: 'personal', label: 'Kurumsal Firma & Resmi Bilgiler', icon: Building2 },
+      { id: 'personal', label: 'Kurumsal Firma Bilgileri', icon: Building2 },
       { id: 'company_preferences', label: 'Stajyer & İstihdam Tercihleri', icon: Target }
     ];
     if (effectiveBranch === 'staff') return [
@@ -423,8 +423,8 @@ export default function ProfileUpdate({
       updatedAt: new Date().toISOString()
     };
 
-    // If alumni checkup answers exist, map to standard profile fields
-    if (finalData.checkupAnswers) {
+    // Only apply Alumni checkup answers to standard profile fields in the alumni branch
+    if (effectiveBranch === 'alumni' && finalData.checkupAnswers) {
       const ca = finalData.checkupAnswers;
       if (ca[1]) finalData.employed = ca[1] === 'Evet';
       if (ca[3]) finalData.sector = ca[3];
@@ -434,6 +434,10 @@ export default function ProfileUpdate({
       finalData.city = resolvedCity;
       finalData.country = resolvedCountry;
       if (ca[8]) finalData.workMode = ca[8];
+    }
+
+    if (effectiveBranch === 'company') {
+      finalData.logo = finalData.avatar || finalData.logo || currentUser?.logo || '';
     }
 
     if (setCurrentUser) setCurrentUser(finalData);
@@ -457,7 +461,13 @@ export default function ProfileUpdate({
     } else if (effectiveBranch === 'academic' && setAcademicStaff) {
       setAcademicStaff(prev => (prev || []).map(ac => ac.id === finalData.id ? { ...ac, ...finalData } : ac));
     } else if (effectiveBranch === 'company' && setCompanies) {
-      setCompanies(prev => (prev || []).map(c => c.id === finalData.id ? { ...c, ...finalData } : c));
+      const targetId = finalData.id || finalData.uid;
+      setCompanies(prev => (prev || []).map(c =>
+        (targetId && (c.id === targetId || c.uid === targetId)) ||
+        (finalData.email && c.email && c.email.toLowerCase() === finalData.email.toLowerCase())
+          ? { ...c, ...finalData, logo: finalData.logo || finalData.avatar || c.logo }
+          : c
+      ));
     } else if (effectiveBranch === 'staff') {
       try {
         const rawStaff = localStorage.getItem('iesu_staff_accounts_v1');

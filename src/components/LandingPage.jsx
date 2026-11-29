@@ -337,7 +337,7 @@ export default function LandingPage({ setView, currentUser, userRole }) {
                 features: [
                   'Ulusal Staj Programı (USP) Başvuru Rehberi & Takibi',
                   'Zorunlu & İsteğe Bağlı Staj Evrak Havuzu (Form-1 / SGK)',
-                  'Kariyer Gelişim Belgesi (KGB) ve Akıllı CV Stüdyosu'
+                  'Kariyer Gelişim Belgesi (KGB) ve Özgeçmiş (CV) Stüdyosu'
                 ],
                 targetView: 'staj'
               })} 
@@ -404,7 +404,7 @@ export default function LandingPage({ setView, currentUser, userRole }) {
               className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md hover:shadow-xl rounded-full px-6 py-3 flex items-center gap-3 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
               <div className="bg-indigo-100 dark:bg-indigo-950/60 p-1.5 rounded-full text-indigo-700 dark:text-indigo-400 group-hover:bg-indigo-700 group-hover:text-white transition-colors"><FileText size={18} /></div>
-              <span className="font-bold text-slate-900 dark:text-slate-100 text-[13px]">Akıllı CV Stüdyosu</span>
+              <span className="font-bold text-slate-900 dark:text-slate-100 text-[13px]">Özgeçmiş (CV) Stüdyosu</span>
             </button>
           </div>
         </section>
@@ -472,7 +472,7 @@ export default function LandingPage({ setView, currentUser, userRole }) {
                   'Ulusal Staj Programı (USP) Başvuru Rehberi',
                   'Zorunlu & İsteğe Bağlı Staj Form-1 ve SGK Takibi',
                   'Öğrenci Kariyer Gelişim Belgesi (KGB)',
-                  'Akıllı CV ve Staj Fırsatları'
+                  'Özgeçmiş (CV) ve Staj Fırsatları'
                 ],
                 targetView: 'staj'
               })}

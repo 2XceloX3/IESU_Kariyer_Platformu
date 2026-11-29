@@ -15,7 +15,7 @@ const PORTAL_LINKS = [
   { id: 'portal_alumni_card', title: 'Dijital Mezun Kartım', category: 'Mezun Portalı', icon: <ShieldCheck size={18} className="text-teal-600" />, view: 'alumni_card', roles: ['alumni', 'admin', 'staff'] },
   { id: 'portal_global_map', title: 'Küresel Mezun Haritası', category: 'Mezun Portalı', icon: <Globe size={18} className="text-cyan-600" />, view: 'global_map', roles: ['alumni', 'company', 'employer', 'admin', 'staff'] },
   { id: 'portal_birlik_agi', title: 'İESÜ Mezunlar Portalı & Komiteler', category: 'Mezun Portalı', icon: <Users size={18} className="text-emerald-700" />, view: 'birlik_agi', roles: ['alumni', 'admin', 'staff'] },
-  { id: 'portal_cv', title: 'Akıllı CV Stüdyosu', category: 'Kariyer Araçları', icon: <FileText size={18} className="text-[#990000]" />, view: 'cvbuilder', roles: ['student', 'alumni', 'admin', 'staff'] },
+  { id: 'portal_cv', title: 'Özgeçmiş (CV) Stüdyosu', category: 'Kariyer Araçları', icon: <FileText size={18} className="text-[#990000]" />, view: 'cvbuilder', roles: ['student', 'alumni', 'admin', 'staff'] },
   { id: 'portal_edevlet', title: 'e-Devlet Kapısı / Resmi Belgeler', category: 'Resmi Sistemler', icon: <ExternalLink size={18} className="text-red-700" />, externalUrl: 'https://www.turkiye.gov.tr', isExternal: true, roles: ['student', 'alumni', 'company', 'employer', 'admin', 'staff'] }
 ];
 
@@ -232,7 +232,7 @@ export default function CommandPalette({ isOpen, setIsOpen, setView, currentUser
         </div>
 
         {/* Results List */}
-        <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
+        <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-1 no-scrollbar">
           {results.length > 0 ? (
             results.map((item, index) => {
               const isSelected = index === selectedIndex;

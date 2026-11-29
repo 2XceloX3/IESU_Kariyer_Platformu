@@ -296,48 +296,24 @@ export default function BirlikAgiPortal({ currentUser, setView, previousView, se
 
       <main className="flex-1 w-full max-w-[1300px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         
-        {/* HERO BANNER WITH CLEAR VALUE PROPOSITION & DIRECT ACTIONS */}
-        <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-teal-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-emerald-800/40 relative overflow-hidden">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative z-10">
-            <div className="max-w-3xl space-y-3.5">
+        {/* COMPACT HERO HEADER */}
+        <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-teal-950 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-emerald-800/40 relative overflow-hidden">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 relative z-10">
+            <div className="max-w-2xl space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/80 px-3.5 py-1 rounded-full border border-amber-500/40 flex items-center gap-1.5">
-                  <Crown size={12} className="text-amber-400" /> İESÜ MEZUNLAR PORTALI
+                <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 bg-amber-950/80 px-3 py-0.5 rounded-full border border-amber-500/40 flex items-center gap-1.5">
+                  <Crown size={11} className="text-amber-400" /> İESÜ MEZUNLAR PORTALI
                 </span>
-                <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/70 px-3 py-1 rounded-full border border-emerald-500/30">
+                <span className="text-[10px] font-bold text-emerald-300 bg-emerald-950/70 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
                   Kariyer Geliştirme Koordinatörlüğü
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
                 Mezunlarımızla Yaşam Boyu Kariyer, Dayanışma ve İş Birliği Ağı
               </h1>
-              <p className="text-slate-200 text-xs sm:text-sm font-medium leading-relaxed max-w-2xl">
-                İstanbul Esenyurt Üniversitesi (İESÜ) Mezunlar Portalı; mezunlarımızın sektörel komitelerde buluşmasını, öğrencilerimize mentorluk yapmasını, iş ve kariyer fırsatlarını paylaşmasını ve üniversitemizle bağını güçlendirmesini sağlar.
+              <p className="text-slate-200 text-xs font-medium leading-relaxed max-w-2xl">
+                İstanbul Esenyurt Üniversitesi (İESÜ) Mezunlar Portalı; sektörel komiteler, öğrenci mentorluğu ve kariyer iş birliklerini tek çatı altında buluşturur.
               </p>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('network')}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm"
-                >
-                  <Globe size={15} /> Sektörel Komitelere Katıl ({joinedCommittees.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('events')}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs transition cursor-pointer flex items-center gap-1.5"
-                >
-                  <Calendar size={15} /> Mezun Buluşmaları ({ALUMNI_EVENTS.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('apply')}
-                  className="px-4 py-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 font-bold text-xs transition cursor-pointer flex items-center gap-1.5"
-                >
-                  <Award size={15} /> Komite & Üyelik Başvurusu
-                </button>
-              </div>
             </div>
 
             {/* Personal Alumni Experience Summary Card */}

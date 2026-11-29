@@ -72,7 +72,7 @@ export default function IesuWallet({ setView, currentUser, userRole, setSelected
       <main className="flex-1 w-full max-w-[1200px] mx-auto p-4 lg:p-8 flex flex-col gap-8">
         
         {/* Wallet Balance Hero */}
-        <div className="bg-gradient-to-r from-red-800 via-[#990000] to-rose-900 rounded-3xl p-8 md:p-12 shadow-xl relative overflow-hidden text-white flex flex-col md:flex-row items-center justify-between gap-8 border border-red-700/50">
+        <div className="bg-gradient-to-r from-slate-950 via-[#800000] to-rose-950 rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-red-800/40">
           <div className="absolute right-0 top-0 w-1/2 h-full bg-white/5 skew-x-12 transform origin-bottom pointer-events-none"></div>
           
           <div className="relative z-10 text-center md:text-left max-w-xl">
@@ -203,7 +203,7 @@ export default function IesuWallet({ setView, currentUser, userRole, setSelected
 
               <div className="p-6 space-y-4">
                 <p className="text-xs text-slate-500 font-bold leading-relaxed">
-                  Yetkinlik cüzdanınızdaki doğrulanmış sertifikaları, katıldığınız etkinlikleri ve projeleri akıllı CV oluşturucunuza aktarabilirsiniz.
+                  Yetkinlik cüzdanınızdaki doğrulanmış sertifikaları, katıldığınız etkinlikleri ve projeleri özgeçmiş (CV) stüdyonuza aktarabilirsiniz.
                 </p>
                 <button 
                   onClick={() => {

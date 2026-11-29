@@ -797,7 +797,7 @@ export default function StudentProfileUpdate({
                   className="w-full py-2.5 bg-gradient-to-r from-red-50 to-amber-50 hover:from-red-100 hover:to-amber-100 text-[#990000] border border-red-200 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
                 >
                   <Sparkles size={15} className="text-amber-500" />
-                  <span>Akıllı CV Sihirbazı</span>
+                  <span>Özgeçmiş (CV) Oluşturucu</span>
                 </button>
               </div>
             </div>
@@ -1486,7 +1486,7 @@ export default function StudentProfileUpdate({
                             type="text"
                             value={tempProject.title}
                             onChange={(e) => setTempProject({ ...tempProject, title: e.target.value })}
-                            placeholder="Örn: Akıllı Tarım İHA Sistemi"
+                            placeholder="Örn: Otonom Tarım İHA Sistemi"
                             className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-gray-800 outline-none"
                           />
                         </div>
@@ -2254,7 +2254,7 @@ export default function StudentProfileUpdate({
                         className="px-5 py-2.5 bg-white border border-red-200 hover:bg-red-50 text-[#990000] font-bold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer"
                       >
                         <Sparkles size={14} className="text-amber-500" />
-                        Akıllı CV Oluştur
+                        Özgeçmiş (CV) Oluştur
                       </button>
                     </div>
 
@@ -2420,7 +2420,7 @@ export default function StudentProfileUpdate({
         </div>
       </div>
 
-      {/* AI CV BUILDER MODAL */}
+      {/* ÖZGEÇMİŞ (CV) OLUŞTURUCU MODAL */}
       {showAICVModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative">

@@ -15,7 +15,7 @@ const DEFAULT_TRENDS = [
   { tag: 'yazılım', count: 10, category: '💻 Teknoloji' },
   { tag: 'mülakat', count: 9, category: '🎯 Kariyer' },
   { tag: 'girişim', count: 7, category: '🚀 Girişim' },
-  { tag: 'yapayzeka', count: 6, category: '🤖 Teknoloji' },
+  { tag: 'kariyer', count: 6, category: '🎯 Kariyer' },
   { tag: 'burs', count: 5, category: '📚 Eğitim' },
   { tag: 'network', count: 4, category: '🤝 Sosyal' },
 ];
@@ -41,7 +41,7 @@ export default function TrendingHashtags({ posts = [], onTagClick, limit = 8, ac
 
     // Also extract keywords from job titles, categories
     const keywords = ['staj', 'mezun', 'cv', 'kariyer', 'yazılım', 'mülakat', 
-                      'girişim', 'burs', 'network', 'yapayzeka', 'pazarlama', 
+                      'girişim', 'burs', 'network', 'yazılım', 'pazarlama', 
                       'muhasebe', 'insan kaynakları', 'yönetim', 'tasarım',
                       'veri', 'ücretsiz', 'sertifika', 'seminer'];
     keywords.forEach(kw => {
@@ -142,7 +142,7 @@ export default function TrendingHashtags({ posts = [], onTagClick, limit = 8, ac
 }
 
 function getCategory(tag) {
-  const tech = ['yazılım', 'veri', 'yapayzeka', 'mobil', 'web', 'siber', 'bulut'];
+  const tech = ['yazılım', 'veri', 'bilişim', 'mobil', 'web', 'siber', 'bulut'];
   const career = ['staj', 'cv', 'kariyer', 'mülakat', 'iş', 'iş ilanı', 'başvuru'];
   const edu = ['burs', 'sertifika', 'seminer', 'eğitim', 'yüksek lisans', 'doktora'];
   const social = ['network', 'mezun', 'girişim', 'topluluk'];

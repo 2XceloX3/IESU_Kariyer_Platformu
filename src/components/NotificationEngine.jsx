@@ -7,7 +7,7 @@ const MOCK_NOTIFICATIONS = [
   "Yeni bir yetenek önerisi var. Hemen incele!",
   "İESÜ Mezunlar Portalı'ndan Ahmet Yılmaz sana bir mesaj gönderdi.",
   "Kariyer fuarı için son 2 gün! Stant randevularını kontrol et.",
-  "Katıldığın Python Eğitimi için Akıllı Sertifikan cüzdanına eklendi.",
+  "Katıldığın Python Eğitimi için Dijital Sertifikan cüzdanına eklendi.",
   "Mentorun ile yarın saat 14:00'te görüşmen var.",
   "Paylaştığın gönderi 50 beğeniye ulaştı! 🎉"
 ];

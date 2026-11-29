@@ -1209,7 +1209,7 @@ export default function ClubAdminPanel({
                       value={postTitle} 
                       onChange={(e) => setPostTitle(e.target.value)} 
                       className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-[#990000] outline-none" 
-                      placeholder={publishMode === 'event' ? 'Örn: Yapay Zeka & Prompt Mühendisliği Atölyesi' : 'Örn: Yeni Dönem Tanışma Toplantısı!'} 
+                      placeholder={publishMode === 'event' ? 'Örn: Yazılım Mühendisliği & Kariyer Atölyesi' : 'Örn: Yeni Dönem Tanışma Toplantısı!'} 
                     />
                   </div>
                   

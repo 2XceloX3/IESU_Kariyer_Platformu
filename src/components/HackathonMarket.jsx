@@ -11,7 +11,7 @@ import SubPanelFloatingDock from './SubPanelFloatingDock';
 import useAppStore from '../store/useAppStore';
 
 const HACKATHONS = [
-  { id: 1, title: 'Akıllı Kampüs İnovasyon Maratonu', company: 'Esenyurt Teknopark', prize: '₺50.000 Hibe Desteği', deadline: '2 Gün Kaldı', type: 'Sürdürülebilirlik', participants: 142, status: 'active', color: 'blue' },
+  { id: 1, title: 'Kampüs İnovasyon ve Sürdürülebilirlik Maratonu', company: 'Esenyurt Teknopark', prize: '₺50.000 Hibe Desteği', deadline: '2 Gün Kaldı', type: 'Sürdürülebilirlik', participants: 142, status: 'active', color: 'blue' },
   { id: 2, title: 'Finansal Teknolojiler (Fintech) Hackathonu', company: 'Garanti BBVA Teknoloji', prize: 'Staj + Mac M3', deadline: '5 Gün Kaldı', type: 'Finans & Web3', participants: 85, status: 'active', color: 'emerald' },
   { id: 3, title: 'Otonom Araç Sistemleri AR-GE Kampı', company: 'Ford Otosan', prize: 'Tam Zamanlı İş Teklifi', deadline: 'Kayıtlar Açık', type: 'Gömülü Sistemler & IoT', participants: 56, status: 'upcoming', color: 'purple' },
 ];
@@ -130,50 +130,37 @@ export default function HackathonMarket({ setView, currentUser, userRole, setSel
 
       <main className="flex-1 max-w-[1200px] mx-auto w-full p-4 lg:p-8 flex flex-col">
         
-        {/* Hero Section */}
-        <div className="bg-gradient-to-br from-red-950 via-[#990000] to-rose-950 rounded-3xl p-8 md:p-12 shadow-xl mb-8 relative overflow-hidden flex flex-col md:flex-row items-center gap-8 text-white">
-          <div className="absolute right-0 top-0 w-1/2 h-full bg-white/5 skew-x-12 transform origin-bottom pointer-events-none"></div>
-          
-          <div className="flex-1 relative z-10 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 text-red-100 rounded-full text-[10px] font-black uppercase tracking-wider mb-6 border border-white/20">
-              <Target size={14} /> Fikrini Projeye Dönüştür
+        {/* Compact Header Section */}
+        <div className="bg-gradient-to-br from-slate-950 via-[#800000] to-rose-950 rounded-3xl p-5 sm:p-6 shadow-md mb-6 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-white border border-red-900/40">
+          <div className="flex-1 relative z-10">
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 bg-white/10 text-red-100 rounded-full text-[10px] font-black uppercase tracking-wider mb-2 border border-white/20">
+              <Target size={12} /> Fikrini Projeye Dönüştür
             </div>
-            <h2 className="text-3xl md:text-4xl font-black mb-4 tracking-tight leading-tight">
-              Sektör Liderleriyle <br/><span className="text-amber-300">Geleceği Kodla.</span>
+            <h2 className="text-xl sm:text-2xl font-black mb-1.5 tracking-tight leading-tight">
+              Sektör Liderleriyle <span className="text-amber-300">Geleceği Kodla.</span>
             </h2>
-            <p className="text-red-100 text-sm md:text-base mb-8 max-w-xl leading-relaxed">
-              Öncü şirketlerin düzenlediği kurumsal hackathonlara katılın, gerçek dünya problemlerini çözün ve doğrudan iş/staj teklifleri kazanın.
+            <p className="text-red-100/90 text-xs max-w-xl leading-relaxed">
+              Kurumsal hackathonlara katılın, gerçek dünya problemlerini çözün ve doğrudan iş/staj fırsatları kazanın.
             </p>
-            <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-              <button 
-                onClick={(e) => {
-                  e.preventDefault();
-                  const targetHack = hackathonsList[0];
-                  setSelectedHackathon(targetHack);
-                  setTeamForm({
-                    teamName: 'İESÜ ' + (targetHack?.type || 'İnovasyon') + ' Ekibi',
-                    projectName: getContextualIdea(targetHack),
-                    members: [MOCK_TEAMMATES[0], MOCK_TEAMMATES[1]]
-                  });
-                  setShowTeamModal(true);
-                  window.toast && window.toast.success("✅ Yetkinliklerinize en uygun takım arkadaşları projeye dahil edildi!");
-                }}
-                className="bg-red-600 hover:bg-red-700 text-white px-6 py-3.5 rounded-2xl text-xs font-black uppercase tracking-widest flex items-center gap-2 transition shadow-lg cursor-pointer"
-              >
-                <Zap size={16} /> Takım Arkadaşı Bul & Başla
-              </button>
-            </div>
           </div>
-
-          <div className="hidden lg:flex w-64 h-64 bg-white/5 border border-white/10 backdrop-blur rounded-3xl relative z-10 p-6 flex-col justify-center items-center">
-             <div className="absolute -top-4 -right-4 w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-lg border border-indigo-400">
-               <Trophy size={28} className="text-white" />
-             </div>
-             <Code2 size={56} className="text-indigo-400 mb-6" />
-             <div className="text-center w-full bg-red-950/50 p-4 rounded-2xl border border-white/10">
-               <div className="text-white font-black text-xs mb-1">Kurumsal İnovasyon</div>
-               <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">3 Aktif Yarışma</div>
-             </div>
+          <div className="relative z-10 shrink-0">
+            <button 
+              onClick={(e) => {
+                e.preventDefault();
+                const targetHack = hackathonsList[0];
+                setSelectedHackathon(targetHack);
+                setTeamForm({
+                  teamName: 'İESÜ ' + (targetHack?.type || 'İnovasyon') + ' Ekibi',
+                  projectName: getContextualIdea(targetHack),
+                  members: [MOCK_TEAMMATES[0], MOCK_TEAMMATES[1]]
+                });
+                setShowTeamModal(true);
+                window.toast && window.toast.success("✅ Yetkinliklerinize en uygun takım arkadaşları projeye dahil edildi!");
+              }}
+              className="bg-white hover:bg-red-50 text-[#990000] px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition shadow-sm cursor-pointer"
+            >
+              <Zap size={14} /> Takım Arkadaşı Bul & Başla
+            </button>
           </div>
         </div>
 

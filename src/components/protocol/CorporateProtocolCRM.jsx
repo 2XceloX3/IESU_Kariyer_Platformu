@@ -40,7 +40,6 @@ import {
   Briefcase,
   MapPin,
   GraduationCap,
-  Sparkles,
   Send,
   Eye,
   Check,
@@ -48,8 +47,8 @@ import {
 
 export default function CorporateProtocolCRM({ currentUser = null, _currentUser = null, onProtocolRequest = null, mode = null }) {
   const effectiveUser = currentUser || _currentUser;
-  const isAdminOrStaff = mode === 'admin' || (mode !== 'company' && (effectiveUser?.role === 'admin' || effectiveUser?.role === 'staff'));
-  const isCompanyMode = !isAdminOrStaff;
+  const isCompanyMode = mode === 'company' || (mode !== 'admin' && (effectiveUser?.role === 'company' || effectiveUser?.role === 'employer'));
+  const isAdminOrStaff = !isCompanyMode;
 
   const storeProtocols = useAppStore((state) => state.corporateProtocols);
   const setCorporateProtocols = useAppStore((state) => state.setCorporateProtocols);
@@ -411,32 +410,29 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
 
   return (
     <div className="space-y-6 animate-fade-in font-sans">
-      {/* HEADER BANNER */}
-      <div className="bg-gradient-to-r from-slate-950 via-[#0A2342] to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-600/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-red-500/20 text-red-300 border border-red-500/30 rounded-full text-xs font-black tracking-wider uppercase">
+      {/* COMPACT HEADER BANNER */}
+      <div className="bg-gradient-to-r from-slate-950 via-[#0A2342] to-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-md border border-blue-900/40 relative overflow-hidden">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-2.5 py-0.5 bg-blue-500/20 text-blue-200 border border-blue-400/30 rounded-full text-[10px] font-black tracking-wider uppercase">
                 {PROTOCOL_STANDARDS.INSTITUTION_NAME}
               </span>
-              <span className="px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-full text-xs font-bold">
+              <span className="px-2.5 py-0.5 bg-white/10 text-slate-200 border border-white/15 rounded-full text-[10px] font-bold">
                 {PROTOCOL_STANDARDS.COORDINATOR_UNIT}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">
               {isCompanyMode ? 'Üniversite – İşletme İş Birliği Protokolü' : 'Kurumsal Protokol & Sanayi CRM'}
             </h1>
-            <p className="text-sm text-slate-300 max-w-2xl font-medium leading-relaxed">
+            <p className="text-xs text-slate-300 max-w-2xl font-medium leading-relaxed">
               {isCompanyMode
-                ? 'İstanbul Esenyurt Üniversitesi ile resmî staj, istihdam ve kurumsal iş birliği protokolü başvurularınızı oluşturun, taslak sözleşmenizi PDF olarak indirin ve onay sürecini canlı takip edin.'
+                ? 'İstanbul Esenyurt Üniversitesi ile resmî 3308 staj, istihdam ve Ar-Ge iş birliği protokolü başvurularınızı oluşturun, taslağı PDF indirin ve KGM onay sürecini canlı takip edin.'
                 : 'Üniversite - sanayi resmî iş birliği protokolleri, taahhüt edilen stajyer & istihdam kontenjanları, İŞKUR İş Kulübü, ESBİM yerel istihdam köprüsü ve Senato raporlama masası.'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             {!isCompanyMode && (
               <>
                 <button
@@ -450,11 +446,11 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                       period: '2025-2026 Akademik Yılı',
                     });
                   }}
-                  className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl transition-all border border-white/20 flex items-center gap-2 shadow-sm cursor-pointer"
+                  className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl transition-all border border-white/20 flex items-center gap-1.5 shadow-sm cursor-pointer"
                   title="Resmî Senato PDF Raporunu Yazdır / İndir"
                 >
-                  <Printer size={15} />
-                  <span>Senato PDF Raporu</span>
+                  <Printer size={14} />
+                  <span>Senato PDF</span>
                 </button>
                 <button
                   type="button"
@@ -465,10 +461,10 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                       period: '2025-2026 Akademik Yılı',
                     });
                   }}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
                   title="Excel / CSV Kütüğü İndir"
                 >
-                  <Download size={15} />
+                  <Download size={14} />
                   <span>Excel / CSV</span>
                 </button>
               </>
@@ -476,9 +472,13 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="px-4 py-2.5 bg-[#990000] hover:bg-[#b30000] text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+              className={`px-4 py-2 text-white font-black text-xs rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer ${
+                isCompanyMode
+                  ? 'bg-blue-600 hover:bg-blue-500 border border-blue-400/40'
+                  : 'bg-[#990000] hover:bg-[#b30000]'
+              }`}
             >
-              <Plus size={16} />
+              <Plus size={15} />
               <span>{isCompanyMode ? 'Yeni Protokol Başvurusu' : 'Yeni Protokol Ekle'}</span>
             </button>
           </div>
@@ -626,8 +626,11 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
               >
                 <option value="ALL">Tüm Durumlar</option>
                 <option value="ACTIVE">Aktif Protokoller</option>
+                <option value="PENDING_APPROVAL">KGM Onay Bekleyenler</option>
+                <option value="REVISION_REQUESTED">Revizyon İstenenler</option>
                 <option value="EXPIRING_SOON">Süresi Yaklaşan (30 Gün)</option>
                 <option value="RENEWAL_REQUESTED">Yenileme Talep Edildi</option>
+                <option value="REJECTED">Reddedilenler</option>
                 <option value="EXPIRED">Süresi Dolanlar</option>
                 <option value="TERMINATED">Feshedilenler</option>
               </select>
@@ -688,13 +691,17 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                       const st = calculateProtocolStatus(p);
                       const daysLeft = getDaysUntilExpiration(p.validUntil);
 
-                      let badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                      if (st === PROTOCOL_STATUS.EXPIRING_SOON) {
-                        badgeColor = 'bg-amber-50 text-amber-800 border-amber-300 animate-pulse';
-                      } else if (st === PROTOCOL_STATUS.EXPIRED || st === PROTOCOL_STATUS.TERMINATED) {
-                        badgeColor = 'bg-rose-50 text-rose-700 border-rose-200';
+                      let badgeColor = 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+                      if (st === PROTOCOL_STATUS.PENDING_APPROVAL) {
+                        badgeColor = 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+                      } else if (st === PROTOCOL_STATUS.REVISION_REQUESTED) {
+                        badgeColor = 'bg-orange-50 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-800';
+                      } else if (st === PROTOCOL_STATUS.EXPIRING_SOON) {
+                        badgeColor = 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 animate-pulse';
+                      } else if (st === PROTOCOL_STATUS.EXPIRED || st === PROTOCOL_STATUS.TERMINATED || st === PROTOCOL_STATUS.REJECTED) {
+                        badgeColor = 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
                       } else if (st === PROTOCOL_STATUS.RENEWAL_REQUESTED) {
-                        badgeColor = 'bg-blue-50 text-blue-700 border-blue-200';
+                        badgeColor = 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800';
                       }
 
                       return (
@@ -1083,7 +1090,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                  <Sparkles size={16} className="text-emerald-600" />
+                  <Award size={16} className="text-emerald-600" />
                   ESBİM Yerel Sanayi & Öğrenci/Mezun Eşleştirme Masası
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1159,7 +1166,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                       <h4 className="font-bold text-xs text-slate-900">{vac.title}</h4>
                       {isRecommended && (
                         <span className="text-[9.5px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.2 rounded-full flex items-center gap-1">
-                          <Sparkles size={10} /> Önerilen Eşleşme
+                          <Check size={10} /> Önerilen Eşleşme
                         </span>
                       )}
                     </div>
@@ -1582,7 +1589,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                     required
                     value={newProtocol.contactPerson}
                     onChange={(e) => setNewProtocol({ ...newProtocol, contactPerson: e.target.value })}
-                    placeholder="Örn: Mehmet Yılmaz"
+                    placeholder="Örn: Dr. Mehmet Yılmaz"
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl"
                   />
                 </div>
@@ -1604,7 +1611,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                   <label className="font-bold text-slate-700 block mb-1">Yetkili E-posta *</label>
                   <input
                     type="email"
-                    required
+                    required={isCompanyMode}
                     value={newProtocol.contactEmail}
                     onChange={(e) => setNewProtocol({ ...newProtocol, contactEmail: e.target.value })}
                     placeholder="ornek@firma.com"
@@ -1817,6 +1824,14 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                 <span className="text-slate-500 block mb-0.5">Kapsam:</span>
                 <p className="font-medium text-slate-800 leading-relaxed">{selectedProtocol.scope}</p>
               </div>
+              {selectedProtocol.reviewNote && (
+                <div className="py-2">
+                  <span className="text-amber-700 font-black block mb-1">KGM İnceleme / Revizyon Notu:</span>
+                  <p className="font-semibold text-amber-900 bg-amber-50 p-3 rounded-xl border border-amber-200 leading-relaxed">
+                    {selectedProtocol.reviewNote}
+                  </p>
+                </div>
+              )}
               {selectedProtocol.notes && (
                 <div className="py-2">
                   <span className="text-slate-500 block mb-0.5">Notlar & Senato Kaydı:</span>

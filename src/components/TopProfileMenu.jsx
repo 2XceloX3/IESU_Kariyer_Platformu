@@ -4,7 +4,7 @@ import {
   CreditCard, Zap, LogOut, ChevronDown, User, Shield, Calendar, Wand2, FileText, 
   MessageSquare, ShieldCheck, Crown, LayoutDashboard, GraduationCap, Users as UsersIcon, 
   Building2, BookOpen, MessageCircle, Ghost, EyeOff, Download, Trash2, Globe, Trophy, 
-  Mic, Briefcase, Wallet, Bot, CalendarCheck, Target, BarChart2, Award, Atom, Compass, Camera
+  Mic, Briefcase, Wallet, CalendarCheck, Target, BarChart2, Award, Atom, Compass, Camera
 } from 'lucide-react';
 import Logo from './Logo';
 import useAppStore, { coreStore } from '../store/useAppStore';

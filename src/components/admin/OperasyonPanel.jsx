@@ -48,7 +48,7 @@ export default function OperasyonPanel() {
 
       <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
         <Card className="p-5 border-l-4 border-amber-400">
-          <p className="text-3xl font-black text-gray-900">{(jobs || []).filter(j=>j?.status==='Beklemede').length}</p>
+          <p className="text-3xl font-black text-gray-900">{(jobs || []).filter(j => ['Beklemede', 'Onay Bekliyor'].includes(j?.status)).length}</p>
           <p className="text-xs font-bold text-gray-500 uppercase mt-1">Onay Bekleyen İlan</p>
         </Card>
         <Card className="p-5 border-l-4 border-red-400">
@@ -109,11 +109,11 @@ export default function OperasyonPanel() {
 
       <Card className="p-6">
         <h3 className="font-black text-gray-900 mb-4">Onay Bekleyen İlanlar</h3>
-        {(jobs || []).filter(j=>j?.status==='Beklemede').length===0
+        {(jobs || []).filter(j => ['Beklemede', 'Onay Bekliyor'].includes(j?.status)).length===0
           ? <p className="text-gray-500 text-sm text-center py-6">✓ Onay bekleyen ilan yok</p>
           : <Tbl
               headers={['İlan','Firma','Tür','Tarih','İşlem']}
-              rows={(jobs || []).filter(j=>j?.status==='Beklemede').map(j=>[
+              rows={(jobs || []).filter(j => ['Beklemede', 'Onay Bekliyor'].includes(j?.status)).map(j=>[
                 <span className="font-bold text-gray-900">{j?.title}</span>,
                 j?.company, <Badge status={j?.type}/>, j?.date,
                 <div className="flex gap-2">

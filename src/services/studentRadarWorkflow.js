@@ -474,7 +474,7 @@ export function generateMockRadarApplications(currentUser = {}, protocols = SAMP
     {
       id: 'RAD-APP-103',
       jobId: 'JOB-BAYKAR-03',
-      jobTitle: 'Otonom Sistemler & Yapay Zekâ Araştırmacısı',
+      jobTitle: 'Otonom Sistemler & Gömülü Yazılım Mühendisi',
       company: 'Baykar',
       companyLogo: 'https://ui-avatars.com/api/?name=Baykar&background=DC2626&color=fff',
       applicantId: sId,
@@ -565,17 +565,18 @@ export function calculateCareerReadinessScore({
     });
   }
 
-  // 2. İESÜ Akıllı Dijital CV & ATS Profili (25 Puan)
+  // 2. İESÜ Özgeçmiş (CV) & ATS Profili (25 Puan)
   const hasCV = Boolean(student.cvData || student.skills?.length > 0 || (Array.isArray(semCertificates) && semCertificates.length > 0));
   if (hasCV) {
     score += 25;
-    breakdown.push({ label: 'Akıllı Dijital CV & Yetkinlikler', points: 25, max: 25, completed: true });
+    breakdown.push({ label: 'Özgeçmiş (CV) & Yetkinlikler', points: 25, max: 25, completed: true });
   } else {
-    breakdown.push({ label: 'Akıllı Dijital CV & ATS', points: 5, max: 25, completed: false });
+    breakdown.push({ label: 'Özgeçmiş (CV) & ATS', points: 5, max: 25, completed: false });
     score += 5;
     missingItems.push({
       id: 'missing_cv',
-      title: 'Akıllı CV Oluştur ve ATS Uyumunu Ölç (+20 Puan)',
+      priority: 2,
+      title: 'Özgeçmişini (CV) Oluştur ve ATS Uyumunu Ölç (+20 Puan)',
       description: 'İK taramalarından geçen profesyonel özgeçmişini 2 dakikada hazırlayıp indir.',
       ctaText: 'CV Stüdyosunu Aç',
       targetView: 'cvbuilder',

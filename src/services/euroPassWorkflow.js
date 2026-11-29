@@ -116,7 +116,7 @@ export const generateEuroPassCVJsonLD = (studentProfile = {}, options = {}) => {
   const workExperience = (p.internships || [
     {
       company: 'Baykar Teknoloji',
-      position: 'Yapay Zekâ & Gömülü Yazılım Stajyeri',
+      position: 'Gömülü Yazılım & Aviyonik Stajyeri',
       duration: '20 İş Günü',
       date: '07/2025 - 08/2025',
       summary: 'İHA telemetri ve nesne tespit optimizasyonları.',
@@ -418,7 +418,7 @@ export const generateErasmusLearningAgreement = (studentProfile = {}, traineeshi
       website: t.website || 'https://www.siemens.com',
       contactPerson: t.mentorName || 'Dr. Hans Weber',
       contactEmail: t.mentorEmail || 'hans.weber@siemens.com',
-      traineeshipTitle: t.position || 'Software Engineering Trainee (Cloud & AI)'
+      traineeshipTitle: t.position || 'Software Engineering Trainee (Cloud & Systems)'
     },
     // Table A: Traineeship Programme at the Receiving Organisation
     tableA: {

@@ -557,17 +557,27 @@ export default function JobsAndInternships({
                 </>
               )}
             </div>
-            <div className={`rounded-2xl p-5 shadow-xl text-white border relative overflow-hidden bg-gradient-to-br ${theme.accentLine}`}>
-              <div className="absolute top-0 right-0 w-28 h-28 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-              <p className="text-[10px] font-black text-amber-300 uppercase tracking-widest mb-1.5 flex items-center gap-1.5"><Sparkles size={12} className="text-amber-300" /> Kariyer Merkezi</p>
+            <div className={`rounded-2xl p-5 shadow-md text-white border relative overflow-hidden bg-gradient-to-br ${theme.accentLine}`}>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+              <p className="text-[10px] font-black text-amber-300 uppercase tracking-widest mb-1.5 flex items-center gap-1.5"><Briefcase size={12} className="text-amber-300" /> Kariyer Merkezi</p>
               <h3 className="font-black text-base leading-tight mb-2 text-white">
-                {effectiveRole === 'admin' || effectiveRole === 'staff' ? 'İlan & Staj Koordinasyonu' : (effectiveRole === 'company' || effectiveRole === 'employer') ? 'İlan Oluşturun' : "CV'nizi Güncelleyin"}
+                {effectiveRole === 'admin' || effectiveRole === 'staff' ? 'İlan & Staj Koordinasyonu' : (effectiveRole === 'company' || effectiveRole === 'employer') ? 'Aday Değerlendirme (ATS)' : "CV'nizi Güncelleyin"}
               </h3>
               <p className="text-[11px] text-white/80 font-medium mb-4 leading-relaxed">
-                {effectiveRole === 'admin' || effectiveRole === 'staff' ? 'Kurumsal ilanları denetleyin veya üniversite adına yeni ilan yayınlayın.' : (effectiveRole === 'company' || effectiveRole === 'employer') ? 'Üniversitenin yetenekli öğrenci ve mezunlarına ulaşın.' : 'Profesyonel özgeçmiş ve güncel profil ile kariyer hedefinize ulaşın.'}
+                {effectiveRole === 'admin' || effectiveRole === 'staff' ? 'Kurumsal ilan onaylarını ve staj protokol kuyruğunu yönetin.' : (effectiveRole === 'company' || effectiveRole === 'employer') ? 'İlanlarınıza gelen öğrenci ve mezun başvurularını ATS masasında inceleyin.' : 'Profesyonel özgeçmiş ve güncel profil ile kariyer hedefinize ulaşın.'}
               </p>
-              <button onClick={()=> (effectiveRole === 'admin' || effectiveRole === 'staff' || effectiveRole === 'company' || effectiveRole === 'employer') ? setIsCreatingJob(true) : setView(effectiveRole === 'alumni' ? 'mbs' : 'profile_update')} className="w-full py-3 bg-white text-slate-900 hover:bg-slate-100 rounded-xl text-[12px] font-black uppercase tracking-wider transition-all shadow-xl hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
-                {(effectiveRole === 'admin' || effectiveRole === 'staff' || effectiveRole === 'company' || effectiveRole === 'employer') ? 'Yeni İlan Oluştur' : 'Profili Düzenle'} <ArrowRight size={14} />
+              <button onClick={() => {
+                if (effectiveRole === 'company' || effectiveRole === 'employer') {
+                  setView?.('company_ats');
+                } else if (effectiveRole === 'staff') {
+                  setView?.('staff_portal');
+                } else if (effectiveRole === 'admin') {
+                  setView?.('admin_dashboard');
+                } else {
+                  setView?.(effectiveRole === 'alumni' ? 'mbs' : 'profile_update');
+                }
+              }} className="w-full py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-xl text-[12px] font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                {effectiveRole === 'company' || effectiveRole === 'employer' ? 'ATS Aday Havuzu' : (effectiveRole === 'admin' || effectiveRole === 'staff') ? 'Onay & Staj Masası' : 'Profili Düzenle'} <ArrowRight size={14} />
               </button>
             </div>
           </div>
@@ -1084,7 +1094,7 @@ export default function JobsAndInternships({
             </div>
 
             {/* Modal Form Body */}
-            <form onSubmit={handleCompleteApplication} className="p-6 overflow-y-auto space-y-4 flex-1 text-slate-700 bg-white custom-scrollbar">
+            <form onSubmit={handleCompleteApplication} className="p-6 overflow-y-auto space-y-4 flex-1 text-slate-700 bg-white no-scrollbar">
               
               {/* Selected Job Banner */}
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between gap-3">

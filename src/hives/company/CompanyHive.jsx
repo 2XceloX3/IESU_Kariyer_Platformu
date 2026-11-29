@@ -81,9 +81,12 @@ export default function CompanyHive({ currentUser, setView }) {
       }
       const target = (clean === 'company' || clean === '' || clean === 'feed') ? 'feed' : clean;
       if (target === 'user_profile') {
-        const selfId = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self';
-        setSelectedUserId(selfId);
-        useAppStore.getState().setSelectedUserId?.(selfId);
+        const currentSelected = useAppStore.getState().selectedUserId;
+        if (!currentSelected) {
+          const selfId = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self';
+          setSelectedUserId(selfId);
+          useAppStore.getState().setSelectedUserId?.(selfId);
+        }
       }
       setActiveView(target);
       if (target === 'feed') {
@@ -120,8 +123,25 @@ export default function CompanyHive({ currentUser, setView }) {
             academicRole={effectiveCurrentUser?.role === 'admin' ? 'super_admin' : effectiveCurrentUser?.role === 'staff' ? 'staff' : 'company'}
           />
         );
+      case 'protocols':
+      case 'campus_events':
+      case 'industry_projects':
+      case 'talent_showcase':
+      case 'surveys':
+        return (
+          <CompanyFeed
+            initialTab={currentView}
+            setView={handleSetView}
+            setSelectedUserId={setSelectedUserId}
+            currentUser={effectiveCurrentUser}
+            userRole={effectiveCurrentUser?.role === 'admin' ? 'admin' : effectiveCurrentUser?.role === 'staff' ? 'staff' : 'company'}
+            academicRole={effectiveCurrentUser?.role === 'admin' ? 'super_admin' : effectiveCurrentUser?.role === 'staff' ? 'staff' : 'company'}
+            setSelectedGroupId={setSelectedGroupId}
+          />
+        );
       case 'ats':
       case 'company_ats':
+      case 'cvbuilder':
         return <CompanyATSBoard setView={handleSetView} currentUser={effectiveCurrentUser} userRole="company" previousView="company" />;
       case 'post-job':
       case 'post_job':
@@ -135,6 +155,10 @@ export default function CompanyHive({ currentUser, setView }) {
         const ownId = effectiveCurrentUser?.role === 'admin'
           ? 'admin_1513'
           : (effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self');
+        const targetId = selectedUserId || ownId;
+        if (targetId && targetId !== ownId && targetId !== 'self') {
+          return <PublicUserProfile userId={targetId} viewerHive="company" setView={handleSetView} previousView={previousView || 'company'} currentUser={effectiveCurrentUser} setSelectedUserId={setSelectedUserId} />;
+        }
         return <UserProfile userId={ownId} viewerHive="company" setView={handleSetView} previousView={previousView || 'company'} currentUser={effectiveCurrentUser} setSelectedUserId={setSelectedUserId} />;
       }
       case 'public_profile':
@@ -217,7 +241,7 @@ export default function CompanyHive({ currentUser, setView }) {
 
   return (
     <HiveProvider>
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="w-10 h-10 border-4 border-[#1e3a5f] border-t-transparent rounded-full animate-spin" /></div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0b1120]"><div className="w-10 h-10 border-4 border-[#0A2342] dark:border-blue-400 border-t-transparent rounded-full animate-spin" /></div>}>
         {renderActiveView()}
       </Suspense>
     </HiveProvider>

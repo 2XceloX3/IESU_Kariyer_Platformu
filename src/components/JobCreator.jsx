@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   ArrowLeft, Upload, CheckCircle2, Briefcase, MapPin, Calendar, Layout, 
-  AlertCircle, Sparkles, Building2, ShieldCheck, ExternalLink, X, Plus, 
+  AlertCircle, Building2, ShieldCheck, ExternalLink, X, Plus, 
   Home, Layers, Clock, Tag, Globe, Check, FileText
 } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
@@ -19,7 +19,7 @@ export default function JobCreator({ setView, currentUser: propsCurrentUser, add
   const setSelectedUserId = useAppStore(state => state.setSelectedUserId);
   const currentUser = propsCurrentUser || storeCurrentUser;
   const userRole = propsUserRole || currentUser?.role || storeUserRole;
-  const isCompany = activePortalBranch === 'company' || propsUserRole === 'company' || currentUser?.role === 'company';
+  const isCompany = activePortalBranch === 'company' || propsUserRole === 'company' || propsUserRole === 'employer' || currentUser?.role === 'company' || currentUser?.role === 'employer' || userRole === 'employer';
   const isAdmin = !isCompany && (activePortalBranch === 'admin' || propsUserRole === 'admin' || userRole === 'admin');
   const storeAddNotification = useAppStore(state => state.addNotification);
   const addNotification = propsAddNotification || storeAddNotification;
@@ -51,7 +51,7 @@ export default function JobCreator({ setView, currentUser: propsCurrentUser, add
   const [previewImage, setPreviewImage] = useState(null);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
-  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+  const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -84,14 +84,14 @@ export default function JobCreator({ setView, currentUser: propsCurrentUser, add
   };
 
   // Kurumsal İlan Taslak Şablonu Oluşturucu
-  const handleGenerateAIDescription = (e) => {
+  const handleApplyJobTemplate = (e) => {
     e.preventDefault();
     if (!formData.title.trim()) {
       setError("Lütfen önce bir İlan Başlığı girin (örn: Frontend Developer Stajyeri).");
       return;
     }
 
-    setIsGeneratingAI(true);
+    setIsApplyingTemplate(true);
     const position = formData.title.trim();
     const isIntern = formData.type === 'STAJ' || formData.type === 'CO-OP';
     const companyName = currentUser?.name || 'Kurumsal Şirketimiz';
@@ -117,7 +117,7 @@ Sunduğumuz Olanaklar:
 • Şirket içi eğitim programları ve sektörel networking fırsatları`;
 
     setFormData(prev => ({ ...prev, description: fallbackText }));
-    setIsGeneratingAI(false);
+    setIsApplyingTemplate(false);
     (window.toast?.success || console.log)("İlan Taslak Metni başarıyla oluşturuldu!");
   };
 
@@ -251,11 +251,11 @@ Sunduğumuz Olanaklar:
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 pb-28 font-sans animate-fade-in">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0b1120] text-slate-800 dark:text-slate-100 pb-28 font-sans animate-fade-in">
       
       {/* ─── 1. KURUMSAL ÜST NAVBAR (INSTITUTIONAL HEADER) ─── */}
-      <header className="bg-white/95 backdrop-blur-xl border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-xs">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           
           {/* Sol: Üniversite Logo & Başlık */}
           <div 
@@ -265,10 +265,10 @@ Sunduğumuz Olanaklar:
           >
             <Logo color={isAdmin ? "amber" : "blue"} className="h-9 w-auto shrink-0 group-hover:scale-105 transition-transform" />
             <div className="text-left min-w-0">
-              <h1 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight leading-tight truncate">
+              <h1 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white tracking-tight leading-tight truncate">
                 İstanbul Esenyurt Üniversitesi
               </h1>
-              <p className={`text-[10px] font-extrabold uppercase tracking-wider truncate ${isAdmin ? 'text-amber-700' : 'text-blue-900'}`}>
+              <p className={`text-[10px] font-extrabold uppercase tracking-wider truncate ${isAdmin ? 'text-amber-700 dark:text-amber-400' : 'text-blue-900 dark:text-blue-300'}`}>
                 {isAdmin ? 'Kariyer Geliştirme Merkezi (KGM)' : 'Kurumsal İnsan Kaynakları & Yetenek Portalı'}
               </p>
             </div>
@@ -277,87 +277,71 @@ Sunduğumuz Olanaklar:
           {/* Orta: Dal Rozeti */}
           <div className="hidden md:flex items-center gap-2">
             <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border shadow-2xs flex items-center gap-1.5 ${
-              isAdmin ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-blue-50 text-blue-900 border-blue-200'
+              isAdmin ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800' : 'bg-blue-50 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800'
             }`}>
               <span className={`w-2 h-2 rounded-full animate-pulse ${isAdmin ? 'bg-amber-600' : 'bg-blue-600'}`} />
-              {isAdmin ? '👑 KGM Resmî İlan & Kovan Dağıtım Masası' : '🏢 Yeni İlan & Yetenek Arama Masası'}
+              {isAdmin ? 'KGM Resmî İlan & Dağıtım Masası' : 'Yeni İlan & Yetenek Arama Masası'}
             </span>
           </div>
 
-          {/* Sağ: Aksiyon Butonları */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Sağ: Geri Dönüş (Tek Submit aksiyonu formun altında yer alır) */}
+          <div className="flex items-center gap-2 shrink-0">
             <button 
               onClick={handleExit} 
-              className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
               title="İptal Et ve Geri Dön"
             >
-              <ArrowLeft size={16} /> 
-              <span className="hidden sm:inline">Vazgeç</span>
-            </button>
-
-            <button 
-              onClick={handleSubmit} 
-              className={`px-4 sm:px-5 py-1.5 sm:py-2 text-white text-xs sm:text-sm font-black rounded-xl shadow-md flex items-center gap-2 cursor-pointer transition-all hover:scale-105 active:scale-95 ${
-                isAdmin 
-                  ? 'bg-gradient-to-r from-amber-600 via-orange-500 to-amber-700 hover:from-amber-700 hover:to-orange-600 shadow-amber-900/20' 
-                  : 'bg-gradient-to-r from-blue-900 via-[#0A2342] to-indigo-900 hover:from-blue-950 hover:to-indigo-950'
-              }`}
-              title={isAdmin ? "İlanı Tüm Kovanlarda Yayına Al" : "İlanı Onaya Gönder"}
-            >
-              <CheckCircle2 size={16} />
-              <span>{isAdmin ? "Tüm Kovanlarda Yayına Al" : "Onaya Gönder"}</span>
+              <ArrowLeft size={15} /> 
+              <span className="hidden sm:inline">Geri Dön</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* ─── 2. KURUMSAL HERO BANNER ─── */}
-      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 pt-6">
-        <div className={`text-white rounded-3xl p-6 sm:p-7 shadow-xl border relative overflow-hidden ${
+      {/* ─── 2. KOMPAKT KURUMSAL BAŞLIK KARTI ─── */}
+      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 pt-5">
+        <div className={`text-white rounded-3xl p-4 sm:p-5 shadow-md border relative overflow-hidden ${
           isAdmin 
             ? 'bg-gradient-to-r from-slate-950 via-[#1a1714] to-amber-950 border-amber-500/40' 
             : 'bg-gradient-to-r from-slate-950 via-[#0A2342] to-slate-900 border-blue-900/40'
         }`}>
-          <div className={`absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none ${isAdmin ? 'bg-amber-500/10' : 'bg-blue-600/10'}`} />
-          <div className={`absolute bottom-0 left-1/3 w-60 h-60 rounded-full blur-2xl pointer-events-none ${isAdmin ? 'bg-orange-500/10' : 'bg-indigo-600/10'}`} />
-
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-2xl">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={`px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border flex items-center gap-1 ${
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border flex items-center gap-1 ${
                   isAdmin ? 'bg-amber-500/20 border-amber-400/40 text-amber-200' : 'bg-blue-500/20 border-blue-400/40 text-blue-200'
                 }`}>
-                  <Sparkles size={11} /> {isAdmin ? 'KGM Resmî Üniversite Masası' : 'Resmî İlan & Staj Portalı'}
+                  <ShieldCheck size={11} /> {isAdmin ? 'KGM Resmî Üniversite Masası' : 'Resmî İlan & Staj Portalı'}
                 </span>
-                <span className={`text-xs font-medium ${isAdmin ? 'text-amber-200/80' : 'text-blue-200/80'}`}>
-                  {isAdmin ? '• 5 Kovana Eş Zamanlı Dağıtım Entegrasyonu' : '• Üniversite Onaylı İşveren Paneli'}
+                <span className={`text-[11px] font-medium ${isAdmin ? 'text-amber-200/80' : 'text-blue-200/80'}`}>
+                  {isAdmin ? '• Tüm Portallara Eş Zamanlı Dağıtım' : '• Üniversite Onaylı İşveren Paneli'}
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight leading-tight">
-                {isAdmin ? 'Tüm Kovanlara Resmî İlan & Fırsat Yayınlayın' : 'Yeni Kariyer & Staj İlanı Yayınlayın'}
+              <h2 className="text-lg sm:text-xl font-black text-white tracking-tight leading-tight">
+                {isAdmin ? 'Tüm Portallara Resmî İlan & Fırsat Yayınlayın' : 'Yeni Kariyer & Staj İlanı Yayınlayın'}
               </h2>
-              <p className={`text-xs sm:text-sm font-medium leading-relaxed ${isAdmin ? 'text-amber-100/90' : 'text-blue-100/80'}`}>
+              <p className={`text-xs font-medium leading-relaxed ${isAdmin ? 'text-amber-100/90' : 'text-blue-100/80'}`}>
                 {isAdmin 
-                  ? 'Kariyer Geliştirme Merkezi koordinatörlüğünde oluşturulan ilanlar tek tıklamayla Öğrenci, Mezun ve Firma ATS panolarına doğrudan bağlanır ve canlı dağıtılır.' 
-                  : 'İstanbul Esenyurt Üniversitesi öğrencileri ve mezunları için kariyer ve staj fırsatınızı oluşturun. İlanınız onaylandıktan sonra üniversitemizin tüm dijital portallarında eşzamanlı yayınlanacaktır.'}
+                  ? 'Kariyer Geliştirme Merkezi koordinatörlüğünde oluşturulan ilanlar Öğrenci, Mezun ve Firma ATS panolarına doğrudan bağlanır.' 
+                  : 'İstanbul Esenyurt Üniversitesi öğrencileri ve mezunları için kariyer veya 3308 staj ilanınızı oluşturun; KGM onayı sonrası yayına alınır.'}
               </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0 bg-white/5 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-black border ${
+            <div className="flex items-center gap-3 shrink-0 bg-white/5 backdrop-blur-md px-3.5 py-2.5 rounded-2xl border border-white/10">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black border ${
                 isAdmin ? 'bg-amber-500/30 text-amber-200 border-amber-400/30' : 'bg-blue-600/30 text-blue-200 border-blue-400/30'
               }`}>
-                <Building2 size={22} />
+                <Building2 size={20} />
               </div>
               <div className="text-left">
                 <p className={`text-[10px] font-bold uppercase tracking-wider ${isAdmin ? 'text-amber-200' : 'text-blue-200'}`}>
                   {isAdmin ? 'Yönetici Birimi' : 'İşveren / Kurum'}
                 </p>
-                <p className="text-sm font-black text-white leading-tight mt-0.5 max-w-[180px] truncate">
+                <p className="text-xs font-black text-white leading-tight mt-0.5 max-w-[180px] truncate">
                   {isAdmin ? 'KGM Koordinatörlüğü' : (currentUser?.name || 'Kurumsal Partner')}
                 </p>
                 <p className="text-[10px] text-emerald-400 font-bold flex items-center gap-1 mt-0.5">
-                  <ShieldCheck size={11} /> {isAdmin ? 'Süper Yönetici Yetkisi' : 'Doğrulanmış Partner'}
+                  <ShieldCheck size={10} /> {isAdmin ? 'Süper Yönetici Yetkisi' : 'Doğrulanmış Partner'}
                 </p>
               </div>
             </div>
@@ -571,21 +555,21 @@ Sunduğumuz Olanaklar:
                 </select>
               </div>
 
-              {/* Açıklama & AI Generator */}
+              {/* Açıklama & Kurumsal Şablon */}
               <div className="pt-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
-                  <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                  <label className="block text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                     İlan Açıklaması & Nitelikler <span className="text-rose-600">*</span>
                   </label>
                   <button 
                     type="button"
-                    onClick={handleGenerateAIDescription}
-                    disabled={isGeneratingAI}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-xs font-black shadow-2xs hover:shadow transition-all cursor-pointer disabled:opacity-60"
-                    title="İlan Başlığına Göre Otomatik Profesyonel Metin Oluştur"
+                    onClick={handleApplyJobTemplate}
+                    disabled={isApplyingTemplate}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0A2342] hover:bg-blue-950 text-white rounded-lg text-xs font-bold shadow-2xs transition-all cursor-pointer disabled:opacity-60"
+                    title="İlan başlığına göre standart kurumsal ilan taslağını doldur"
                   >
-                    <Sparkles size={13} className={isGeneratingAI ? 'animate-spin' : ''} />
-                    <span>{isGeneratingAI ? 'Hazırlanıyor...' : 'Otomatik İlan Metni Oluştur'}</span>
+                    <FileText size={13} />
+                    <span>{isApplyingTemplate ? 'Hazırlanıyor...' : 'Kurumsal Taslak Şablonu Doldur'}</span>
                   </button>
                 </div>
                 <textarea 
@@ -593,9 +577,9 @@ Sunduğumuz Olanaklar:
                   value={formData.description} 
                   maxLength={5000} 
                   onChange={handleInputChange} 
-                  placeholder="Pozisyonun görev tanımını, adayda aranan teknik veya sosyal yetkinlikleri ve kurumsal olanakları buraya yazın veya yukarıdaki 'Otomatik İlan Metni Oluştur' butonunu kullanın..." 
+                  placeholder="Pozisyonun görev tanımını, adayda aranan teknik veya sosyal yetkinlikleri ve kurumsal olanakları buraya yazın veya yukarıdaki 'Kurumsal Taslak Şablonu Doldur' butonunu kullanın..." 
                   rows={8} 
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 transition resize-y leading-relaxed"
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-sm font-normal text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/15 transition resize-y leading-relaxed"
                 />
                 <div className="flex justify-between items-center text-[11px] text-slate-400 font-medium mt-1">
                   <span>Markdown ve madde işaretleri desteklenmektedir.</span>
@@ -669,28 +653,56 @@ Sunduğumuz Olanaklar:
             )}
           </div>
 
+          {/* Tekil Form Gönderim Çubuğu (Save Action Bar) */}
+          <div className="bg-white dark:bg-[#131c31] rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {isAdmin ? 'İlan doğrudan seçili portallarda yayına alınır.' : 'İlanınız KGM incelemesi sonrası anında yayına alınacaktır.'}
+            </p>
+            <div className="flex items-center gap-2.5 ml-auto">
+              <button
+                type="button"
+                onClick={handleExit}
+                className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold transition cursor-pointer"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                className={`px-5 py-2.5 text-white text-xs font-black rounded-xl shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95 ${
+                  isAdmin 
+                    ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700' 
+                    : 'bg-gradient-to-r from-[#0A2342] to-blue-900 hover:from-slate-950 hover:to-blue-950'
+                }`}
+              >
+                <CheckCircle2 size={15} />
+                <span>{isAdmin ? 'Tüm Portallarda Yayına Al' : 'İlanı KGM Onayına Gönder'}</span>
+              </button>
+            </div>
+          </div>
+
         </div>
 
         {/* SAĞ KOLON: CANLI ÖNİZLEME (LIVE PREVIEW) */}
         <div className="w-full lg:w-5/12 flex flex-col gap-4 sticky top-24">
           
           {/* Önizleme Bilgi Başlığı */}
-          <div className="bg-blue-50/90 border border-blue-200 rounded-2xl p-4 flex items-start gap-3 shadow-2xs">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <Sparkles size={16} />
+          <div className="bg-blue-50/90 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-2xl p-4 flex items-start gap-3 shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-[#0A2342] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Briefcase size={15} />
             </div>
             <div>
-              <h4 className="font-black text-blue-950 text-xs uppercase tracking-wider">
-                Canlı İlan Önizlemesi (Live Preview)
+              <h4 className="font-black text-blue-950 dark:text-blue-200 text-xs uppercase tracking-wider">
+                Canlı İlan Önizlemesi
               </h4>
-              <p className="text-[11px] text-blue-900/80 dark:text-blue-200/90 font-medium leading-relaxed mt-0.5">
+              <p className="text-[11px] text-blue-900/80 dark:text-blue-200/80 font-medium leading-relaxed mt-0.5">
                 Bu ilan, üniversitemiz öğrenci ve mezunlarının İş & Staj Portalında tam olarak bu kart biçiminde görüntülenecektir.
               </p>
             </div>
           </div>
 
           {/* Gerçekçi İlan Kartı */}
-          <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_15px_35px_rgba(10,35,66,0.08)] transition-all">
+          <div className="bg-white dark:bg-[#131c31] rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-[0_15px_35px_rgba(10,35,66,0.08)] transition-all">
             
             {/* Kart Üst Kapak Görseli */}
             <div className="h-44 relative overflow-hidden bg-gradient-to-tr from-slate-950 via-[#0A2342] to-blue-950 flex items-center justify-center">

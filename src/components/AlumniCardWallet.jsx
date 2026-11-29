@@ -526,7 +526,7 @@ export default function AlumniCardWallet({ setView, currentUser, userRole = 'alu
                   <Award size={15} /> {aiRecommendation.title}
                 </span>
                 <button
-                  onClick={() => handleCopyDiscountCode(aiRecommendation.code, 'AI Özel Fırsat')}
+                  onClick={() => handleCopyDiscountCode(aiRecommendation.code, 'Mezun Özel Fırsat')}
                   className="px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-[10px] font-black flex items-center gap-1 hover:bg-emerald-400 transition cursor-pointer"
                 >
                   <Copy size={11} /> {aiRecommendation.code}

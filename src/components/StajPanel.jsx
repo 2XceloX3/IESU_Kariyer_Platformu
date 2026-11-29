@@ -317,131 +317,106 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
           </div>
         </header>
 
-        {/* Corporate Hero Header */}
-        <div className="bg-gradient-to-r from-red-800 via-[#990000] to-rose-900 text-white py-8 px-4 sm:px-8 relative overflow-hidden shadow-xl border-b border-red-900">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none"></div>
-          <div className="absolute top-0 right-0 w-96 h-96 bg-red-600/10 rounded-full blur-3xl pointer-events-none"></div>
-          
-          <div className="max-w-7xl mx-auto relative z-10">
-            {/* Breadcrumbs */}
-            <div className="flex items-center gap-2 text-xs font-bold text-red-200 mb-4">
-              <button onClick={() => setView(backTarget)} className="hover:text-white hover:underline transition cursor-pointer">Öğrenci Akışı</button>
-              <span>/</span>
-              <span className="text-white font-black">Staj ve 3308 / 5510 Resmî SGK İş Akışı</span>
-            </div>
-
-            <div className="flex flex-col md:flex-row gap-6 items-start md:items-end justify-between">
-              <div className="max-w-3xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-black text-white mb-3 border border-white/20 uppercase tracking-widest">
-                  <Briefcase size={14} className="text-red-200" /> Resmî Yasal Staj & SGK Sistemi
+        {/* Compact Sleek Institutional Header Card */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+          <div className="bg-gradient-to-r from-slate-950 via-[#7f0a0a] to-[#990000] text-white rounded-3xl p-5 sm:p-6 shadow-md border border-red-800/40 relative overflow-hidden">
+            <div className="absolute -top-16 -right-16 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="relative z-10 flex flex-col gap-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-[11px] font-bold text-rose-200 mb-1">
+                    <button type="button" onClick={() => setView(backTarget)} className="hover:text-white hover:underline transition cursor-pointer">Öğrenci Akışı</button>
+                    <span>/</span>
+                    <span className="text-white font-black">3308 / 5510 Resmî Staj & SGK</span>
+                  </div>
+                  <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
+                    Staj ve Resmî SGK İş Akışı
+                  </h1>
+                  <p className="text-xs sm:text-[13px] text-rose-100/90 font-medium mt-1 max-w-2xl leading-relaxed">
+                    3308 ve 5510/5-b kanunları kapsamında Form-1 başvurusu, bölüm komisyon onayı, SGK bildirgesi ve dijital staj defteri.
+                  </p>
                 </div>
-                <h1 className="text-2xl md:text-4xl font-black mb-3 tracking-tight text-white leading-tight drop-shadow-md">
-                  Staj ve Resmî SGK İş Akışı
-                </h1>
-                <p className="text-slate-200 text-base md:text-lg font-medium leading-relaxed opacity-95">
-                  3308 Sayılı Mesleki Eğitim Kanunu ve 5510 Sayılı Kanunun 5/b maddesi uyarınca Form-1 kabul işlemleri, Bölüm Staj Komisyonu onayı, toplu SGK bildirgesi ve dijital defter değerlendirmesi.
-                </p>
 
-                {/* Form-1 Action CTA */}
-                <div className="flex items-center gap-3 mt-6">
+                {/* Tek ve Net Birincil Eylem Çubuğu */}
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
                   <button
+                    type="button"
                     onClick={() => setIsForm1ModalOpen(true)}
-                    className="px-6 py-3 rounded-2xl bg-white text-[#990000] hover:bg-red-50 text-xs font-black transition-all shadow-xl hover:shadow-2xl flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-white text-[#990000] hover:bg-red-50 text-xs font-black transition shadow-sm flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Plus size={16} />
-                    <span>Form-1 Staj Başvurusu Yap</span>
+                    <Plus size={15} />
+                    <span>Form-1 Staj Başvurusu</span>
                   </button>
-
+                  <button
+                    type="button"
+                    onClick={() => setView?.('jobs')}
+                    className="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Staj İlanları</span>
+                    <ArrowRight size={14} />
+                  </button>
                   {internshipStatus?.sgkBarcode && (
                     <button
+                      type="button"
                       onClick={handleDownloadSGKDeclarationPdf}
-                      className="px-5 py-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-black transition flex items-center gap-2 cursor-pointer"
+                      className="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 text-xs font-black transition flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Barcode size={16} className="text-emerald-300" />
-                      <span>SGK 5510 Bildirgenizi İndirin</span>
+                      <Barcode size={15} className="text-emerald-300" />
+                      <span>SGK Bildirgesi</span>
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Tab Selector */}
-              <div className="flex bg-black/30 p-1.5 rounded-2xl backdrop-blur-md border border-white/20 shadow-xl shrink-0 flex-wrap gap-1">
-                <button 
-                  onClick={() => setActiveTab('surec')}
-                  className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'surec' ? 'bg-white text-[#990000] shadow-md' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
-                >
-                  Süreç Adımları
-                </button>
-                <button 
-                  onClick={() => setActiveTab('belgeler')}
-                  className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'belgeler' ? 'bg-white text-[#990000] shadow-md' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
-                >
-                  Resmî Belgeler
-                </button>
-                <button 
-                  onClick={() => setActiveTab('takip')}
-                  className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'takip' ? 'bg-white text-[#990000] shadow-md' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
-                >
-                  Staj & Komisyon Takibi
-                </button>
-                <button 
-                  onClick={() => setActiveTab('defter')}
-                  className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'defter' ? 'bg-white text-[#990000] shadow-md' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
-                >
-                  Dijital Staj Defteri
-                </button>
-                {isStaffOrAdmin && (
-                  <button 
-                    onClick={() => setActiveTab('komisyon')}
-                    className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'komisyon' ? 'bg-white text-[#990000] shadow-md' : 'text-amber-300 hover:bg-white/10'}`}
+              {/* Kompakt Sekme Şeridi */}
+              <div className="flex items-center gap-1.5 bg-black/25 p-1 rounded-2xl border border-white/15 overflow-x-auto no-scrollbar">
+                {[
+                  { id: 'surec', label: 'Süreç Adımları' },
+                  { id: 'belgeler', label: 'Resmî Belgeler' },
+                  { id: 'takip', label: 'Staj & Komisyon Takibi' },
+                  { id: 'defter', label: 'Dijital Staj Defteri' },
+                  ...(isStaffOrAdmin ? [{ id: 'komisyon', label: 'Staj Komisyonu Masası', highlight: 'text-amber-200' }] : []),
+                  ...(userRole === 'admin' ? [{ id: 'sgk_export', label: 'SGK Bildirge Masası', highlight: 'text-emerald-200' }] : [])
+                ].map(tab => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap transition-all cursor-pointer ${
+                      activeTab === tab.id
+                        ? 'bg-white text-[#990000] shadow-xs font-black'
+                        : `${tab.highlight || 'text-white/85'} hover:bg-white/10 hover:text-white`
+                    }`}
                   >
-                    Staj Komisyonu Masası
+                    {tab.label}
                   </button>
-                )}
-                {userRole === 'admin' && (
-                  <button 
-                    onClick={() => setActiveTab('sgk_export')}
-                    className={`px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === 'sgk_export' ? 'bg-white text-[#990000] shadow-md' : 'text-emerald-300 hover:bg-white/10'}`}
-                  >
-                    SGK Bildirge Masası
-                  </button>
-                )}
+                ))}
               </div>
             </div>
           </div>
         </div>
 
         {/* Content Container */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
           
           {/* TAB: SÜREÇ ADIMLARI */}
           {activeTab === 'surec' && (
-            <div className="space-y-10">
-              {/* İNTERAKTİF STAJ & ULUSAL STAJ (USP) UYGUNLUK VE HAZIRLIK ASİSTANI */}
-              <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="bg-gradient-to-r from-slate-900 via-[#5c0808] to-[#990000] px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-300 bg-white/10 px-2.5 py-1 rounded-full mb-1.5">
-                      <Award size={12} /> 10 Saniyede Kişisel Staj Kontrolü
-                    </span>
-                    <h2 className="text-lg sm:text-xl font-black tracking-tight">Staj, Ulusal Staj (USP) & 3308 SGK Uygunluk Asistanı</h2>
+            <div className="space-y-6">
+              {/* İNTERAKTİF STAJ & ULUSAL STAJ (USP) UYGUNLUK KONTROLÜ */}
+              <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-rose-950/60 text-[#990000] dark:text-rose-400 flex items-center justify-center shrink-0">
+                      <Award size={18} />
+                    </div>
+                    <div>
+                      <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white tracking-tight">Staj, Ulusal Staj (USP) & 3308 SGK Uygunluk Kontrolü</h2>
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Program, sınıf ve GANO bilgilerinize göre yasal staj uygunluğunuzu anında kontrol edin.</p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setIsForm1ModalOpen(true)}
-                      className="px-4 py-2 rounded-xl bg-white text-[#990000] hover:bg-red-50 text-xs font-black transition shadow-sm flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Plus size={14} /> Form-1 Başlat
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setView?.('jobs')}
-                      className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
-                    >
-                      3308 Staj İlanları <ArrowRight size={14} />
-                    </button>
-                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-red-50 dark:bg-rose-950/60 text-[#990000] dark:text-rose-300 border border-red-100 dark:border-rose-900/50 text-[10px] font-black uppercase tracking-wider">
+                    Hızlı Kontrol
+                  </span>
                 </div>
 
                 <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -706,14 +681,6 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                   <span className="px-3.5 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-black flex items-center gap-1.5">
                     <CheckCircle2 size={15} className="text-emerald-600" /> {internshipStatus?.status || (internshipLoading ? 'Yükleniyor…' : 'Henüz staj kaydı yok')}
                   </span>
-                  {!internshipStatus && (
-                    <button
-                      onClick={() => setIsForm1ModalOpen(true)}
-                      className="px-4 py-1.5 rounded-xl bg-[#990000] text-white text-xs font-black hover:bg-red-800 transition cursor-pointer"
-                    >
-                      Form-1 Doldur
-                    </button>
-                  )}
                 </div>
               </div>
 

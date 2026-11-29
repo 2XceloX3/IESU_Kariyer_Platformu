@@ -66,7 +66,7 @@ export const OFFICIAL_OBS_DATABASE = [
     enrollmentYear: 2023,
     clubs: [
       { name: 'Yazılım & Bilişim Kulübü', role: 'Kulüp Başkanı', year: '2025-2026', approved: true },
-      { name: 'Yapay Zekâ ve İnovasyon Topluluğu', role: 'Yönetim Kurulu Üyesi', year: '2024-2025', approved: true }
+      { name: 'Yazılım ve İnovasyon Topluluğu', role: 'Yönetim Kurulu Üyesi', year: '2024-2025', approved: true }
     ],
     semCertifications: [
       {
@@ -777,7 +777,7 @@ export function generateOfficialKgbDocument(studentData = {}, options = {}) {
       {
         id: 'INT-01',
         company: 'Baykar Teknoloji',
-        position: 'Yapay Zekâ & Gömülü Yazılım Stajyeri',
+        position: 'Gömülü Yazılım & Aviyonik Stajyeri',
         duration: '20 İş Günü (Zorunlu Staj)',
         date: 'Temmuz 2025 - Ağustos 2025',
         mentor: 'Mehmet Yılmaz (Kıdemli Ar-Ge Mühendisi)',
@@ -786,7 +786,7 @@ export function generateOfficialKgbDocument(studentData = {}, options = {}) {
         score: '100 / 100 (Pekiyi)',
         sgkNumber: '5510-SGK-2025-9941',
         skills: ['C++', 'ROS2', 'Gömülü Linux', 'Python'],
-        summary: 'İHA telemetri ve yapay zeka nesne tespit algoritmaları optimizasyonunda aktif görev alındı.'
+        summary: 'İHA telemetri ve gerçek zamanlı sensör veri işleme algoritmalarının optimizasyonunda aktif görev alındı.'
       },
       {
         id: 'INT-02',
@@ -850,12 +850,12 @@ export function generateOfficialKgbDocument(studentData = {}, options = {}) {
     ? studentData.clubs
     : (obsVerification.clubs || [
         { name: 'Yazılım & Bilişim Kulübü', role: 'Kulüp Başkanı', year: '2025-2026', approved: true },
-        { name: 'Yapay Zekâ ve İnovasyon Topluluğu', role: 'Yönetim Kurulu Üyesi', year: '2024-2025', approved: true }
+        { name: 'Yazılım ve İnovasyon Topluluğu', role: 'Yönetim Kurulu Üyesi', year: '2024-2025', approved: true }
       ]);
 
   // 6. Mesleki Seminer & Konferans Katılımları
   const workshops = [
-    { id: 'W1', title: 'Sektör Liderleriyle Yapay Zekâ Zirvesi 2026', category: 'Konferans', hours: 8, date: '15 Şubat 2026', speaker: 'Prof. Dr. Hakan Demir' },
+    { id: 'W1', title: 'Sektör Liderleriyle Yazılım & Kariyer Zirvesi 2026', category: 'Konferans', hours: 8, date: '15 Şubat 2026', speaker: 'Prof. Dr. Hakan Demir' },
     { id: 'W2', title: 'TÜBİTAK 2209-A Proje Hazırlama & Ar-Ge Metodolojisi', category: 'Araştırma', hours: 6, date: '22 Ocak 2026', speaker: 'Dr. Öğr. Üyesi Caner Kurt' },
     { id: 'W3', title: 'Teknik Mülakat Simülasyonu & Canlı Kodlama Atölyesi', category: 'Kariyer Becerisi', hours: 4, date: '10 Mart 2026', speaker: 'Trendyol Tech İK Ekibi' },
     { id: 'W4', title: 'Siber Güvenlik Farkındalığı & KVKK Veri Güvenliği', category: 'Hukuk & Bilişim', hours: 4, date: '05 Aralık 2025', speaker: 'Av. Mert Şahin' },

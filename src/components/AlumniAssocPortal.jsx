@@ -177,17 +177,17 @@ export default function AlumniAssocPortal({ setView, currentUser, userRole, setS
           }}>
             <Logo className="h-10 w-auto hover:scale-105 transition-transform shrink-0" />
             <div className="hidden sm:block text-left">
-              <h1 className="text-[13px] font-black text-[#990000] tracking-tight leading-none mb-0.5">İstanbul Esenyurt Üniversitesi</h1>
-              <p className="text-[10px] font-bold text-gray-500 tracking-wider">Kariyer Geliştirme Koordinatörlüğü</p>
+              <h1 className="text-[13px] font-black text-emerald-800 dark:text-emerald-300 tracking-tight leading-none mb-0.5">İstanbul Esenyurt Üniversitesi</h1>
+              <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-wider">Kariyer Geliştirme Koordinatörlüğü</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <button onClick={() => setView('notifications')} className={`p-2 rounded-full transition-all flex items-center justify-center hover:bg-red-50/70 text-[#990000]`} title="Bildirimler">
+            <button onClick={() => setView('notifications')} className="p-2 rounded-full transition-all flex items-center justify-center hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300" title="Bildirimler">
               <div className="relative">
-                <Bell size={24} strokeWidth={2.5} className="fill-current text-[#990000]/10" />
+                <Bell size={22} strokeWidth={2.2} className="fill-current text-emerald-700/10" />
                 {((notifications || []).filter(n => n.userId === currentUser?.id && !n.read).length > 0) && (
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-50/700 rounded-full border-2 border-white"></span>
+                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></span>
                 )}
               </div>
             </button>
@@ -198,31 +198,31 @@ export default function AlumniAssocPortal({ setView, currentUser, userRole, setS
 
       <div className="pt-20"></div>
 
-      <main className="flex-1 w-full max-w-[1300px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+      <main className="flex-1 w-full max-w-[1300px] mx-auto p-4 sm:p-6 space-y-5">
         
-        {/* Header Hero Banner */}
-        <div className="bg-gradient-to-r from-teal-950 via-[#990000] to-emerald-900 text-white p-8 rounded-3xl shadow-xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 z-10 max-w-2xl">
-            <span className="bg-emerald-800/80 text-emerald-100 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-emerald-700">
+        {/* Compact Header Banner (Emerald Theme) */}
+        <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-teal-900 text-white p-5 sm:p-6 rounded-3xl shadow-md border border-emerald-800/40 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="space-y-1.5 z-10 max-w-2xl">
+            <span className="inline-block bg-emerald-800/80 text-emerald-100 text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full border border-emerald-700">
               ÖZEL YÖNETİM & AKIŞ KONTROL PORTALI
             </span>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight">
               İstanbul Esenyurt Üniversitesi Mezunlar Portalı
             </h1>
-            <p className="text-emerald-100 text-sm font-medium">
+            <p className="text-emerald-100/90 text-xs font-medium">
               Yetkili Yönetici: <strong>{currentUser?.name || 'Yönetim Kurulu Üyesi'}</strong> — Duyuru, etkinlik yayınlama ve üyelik havuzu yönetimi.
             </p>
           </div>
           <button 
             onClick={() => setView ? setView('birlik_agi') : null}
-            className="z-10 bg-white text-[#990000] font-black text-xs px-5 py-3 rounded-2xl hover:bg-red-50/70 transition shadow-lg whitespace-nowrap cursor-pointer"
+            className="z-10 bg-white text-emerald-900 font-black text-xs px-4 py-2.5 rounded-xl hover:bg-emerald-50 transition shadow-sm whitespace-nowrap cursor-pointer"
           >
             Kamuya Açık Akış Sayfasını Gör →
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 overflow-x-auto">
+        <div className="bg-white dark:bg-[#131c31] p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
             { id: 'board', label: 'Yönetim Kurulu & Ekip', icon: <Users size={16} /> },
             { id: 'applications', label: `Üyelik Başvuruları (${(alumniAssocApplications || []).filter(a => a.status === 'Beklemede').length})`, icon: <FileText size={16} /> },

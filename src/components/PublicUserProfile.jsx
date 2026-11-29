@@ -1150,7 +1150,7 @@ export default function PublicUserProfile({
                   <div className="space-y-3">
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-start justify-between gap-3">
                       <div>
-                        <h4 className="font-bold text-slate-900 text-sm">İESÜ Akıllı Kampüs Mobil Asistanı</h4>
+                        <h4 className="font-bold text-slate-900 text-sm">İESÜ Kampüs Mobil Uygulaması</h4>
                         <p className="text-xs text-slate-500 mt-0.5">Bitirme Tezi & Yazılım Mimarisi Projesi • React Native & Python</p>
                       </div>
                       <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full shrink-0">AA</span>

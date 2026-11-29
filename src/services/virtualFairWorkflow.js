@@ -51,7 +51,7 @@ export const GLOBAL_FAIR_BOOTHS = [
     estimatedWaitPerPersonMinutes: 6,
     openPositions: [
       { id: 'mb-1', title: 'Connected Vehicle Cloud Developer', type: 'Hibrit / Global' },
-      { id: 'mb-2', title: 'Data Analytics & AI Intern', type: 'Part-Time / Staj' }
+      { id: 'mb-2', title: 'Data Analytics & BI Intern', type: 'Part-Time / Staj' }
     ],
     tags: ['Java', 'Cloud', 'Python', 'Connected Mobility'],
     description: 'Mercedes-Benz global yazılım merkezinde geleceğin otonom ve bağlantılı araç ekosistemini inşa ediyoruz.'
@@ -74,7 +74,7 @@ export const GLOBAL_FAIR_BOOTHS = [
     estimatedWaitPerPersonMinutes: 5,
     openPositions: [
       { id: 'byk-1', title: 'İHA Uçuş Kontrol Yazılım Mühendisi', type: 'Tam Zamanlı' },
-      { id: 'byk-2', title: 'Yapay Zekâ ve Görüntü İşleme Stajyeri', type: 'Stajyer' }
+      { id: 'byk-2', title: 'Gömülü Yazılım ve Görüntü İşleme Stajyeri', type: 'Stajyer' }
     ],
     tags: ['Python', 'Computer Vision', 'Robotics', 'TEKNOFEST'],
     description: 'Milli Teknoloji Hamlesi\'nin öncüsü Baykar\'da insansız sistemler geliştirecek dinamik yetenekler arıyoruz.'
@@ -122,7 +122,7 @@ export const GLOBAL_FAIR_BOOTHS = [
       { id: 'get-1', title: 'Backend Software Engineer (Node.js/Go)', type: 'Tam Zamanlı' },
       { id: 'get-2', title: 'Product Operations & Data Intern', type: 'Stajyer' }
     ],
-    tags: ['Node.js', 'Go', 'Microservices', 'Logistics AI'],
+    tags: ['Node.js', 'Go', 'Microservices', 'Logistics Tech'],
     description: 'Dünyada bir ilki gerçekleştirerek dakikalar içinde teslimat modelini yarattık. Global ekibimize katılın.'
   },
   {

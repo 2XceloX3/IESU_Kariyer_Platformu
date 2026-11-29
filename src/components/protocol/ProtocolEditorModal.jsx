@@ -33,10 +33,12 @@ export default function ProtocolEditorModal({
   initialMode = 'protocol', // 'protocol' | 'template'
   protocol = null, // null -> yeni protokol
   existingCount = 0,
-  onSaveProtocol
+  onSaveProtocol,
+  allowTemplateEdit = true,
+  companyMode = false
 }) {
-  const [mode, setMode] = useState(initialMode); // 'protocol' | 'template'
-  const [activeTab, setActiveTab] = useState(initialMode === 'template' ? 'articles' : 'info'); // 'info' | 'articles' | 'preview'
+  const [mode, setMode] = useState(allowTemplateEdit ? initialMode : 'protocol'); // 'protocol' | 'template'
+  const [activeTab, setActiveTab] = useState((allowTemplateEdit && initialMode === 'template') ? 'articles' : 'info'); // 'info' | 'articles' | 'preview'
   const [template, setTemplate] = useState(() => loadCustomProtocolTemplate());
 
   const [form, setForm] = useState(() => {
@@ -200,6 +202,7 @@ export default function ProtocolEditorModal({
     }
     onSaveProtocol?.({
       ...form,
+      ...(companyMode ? { status: 'PENDING_APPROVAL', isOfficialSenateApproved: false } : {}),
       committedQuota: Number(form.committedQuota) || 0,
       internshipQuota: Number(form.committedQuota) || 0,
       updatedAt: new Date().toISOString()
@@ -245,26 +248,28 @@ export default function ProtocolEditorModal({
 
         {/* Mod & Sekme Çubuğu */}
         <div className="px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            <button
-              type="button"
-              onClick={() => { setMode('protocol'); setActiveTab('info'); }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
-                mode === 'protocol' ? 'bg-indigo-700 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
-              }`}
-            >
-              Bu Protokolü Düzenle
-            </button>
-            <button
-              type="button"
-              onClick={() => { setMode('template'); setActiveTab('articles'); }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 ${
-                mode === 'template' ? 'bg-indigo-700 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Settings2 size={13} /> Kurumsal Ana Şablon
-            </button>
-          </div>
+          {allowTemplateEdit && (
+            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+              <button
+                type="button"
+                onClick={() => { setMode('protocol'); setActiveTab('info'); }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
+                  mode === 'protocol' ? 'bg-indigo-700 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                }`}
+              >
+                Bu Protokolü Düzenle
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMode('template'); setActiveTab('articles'); }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 ${
+                  mode === 'template' ? 'bg-indigo-700 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                }`}
+              >
+                <Settings2 size={13} /> Kurumsal Ana Şablon
+              </button>
+            </div>
+          )}
 
           <div className="flex items-center gap-1.5">
             {mode === 'protocol' && (
@@ -300,7 +305,7 @@ export default function ProtocolEditorModal({
         </div>
 
         {/* Gövde (Kaydırılabilir) */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-5">
           {/* SEKME 1: PROTOKOL BİLGİLERİ & DOSYA EKİ */}
           {mode === 'protocol' && activeTab === 'info' && (
             <div className="space-y-4">
