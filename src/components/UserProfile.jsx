@@ -920,10 +920,13 @@ export default function UserProfile({
                       <Settings size={15} /> Profili Düzenle
                     </button>
                     <button 
-                      onClick={() => setView('cvbuilder')} 
+                      onClick={() => {
+                        useAppStore.getState().setActivePortalBranch?.('student');
+                        setView('cvbuilder');
+                      }} 
                       className="flex-1 md:flex-none bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-black px-5 py-3 rounded-2xl transition shadow-md shadow-emerald-900/20 border border-emerald-500/50 flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
                     >
-                      <FileText size={15} /> CV & Portfolyo
+                      <FileText size={15} /> Öğrenci CV & Staj Özgeçmişi
                     </button>
                     <button 
                       onClick={() => setView('student_kgb')} 
@@ -1644,10 +1647,13 @@ export default function UserProfile({
                     <Award size={14} /> Dijital Mezun Kartım
                   </button>
                   <button 
-                    onClick={() => setView('cvbuilder')}
+                    onClick={() => {
+                      useAppStore.getState().setActivePortalBranch?.('alumni');
+                      setView('cvbuilder');
+                    }}
                     className="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold py-2 rounded-xl text-[11px] transition flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <FileText size={14} /> Akıllı CV Oluşturucu
+                    <FileText size={14} /> Mezun Özgeçmiş (CV) Stüdyosu
                   </button>
                 </div>
               ) : (
@@ -2626,11 +2632,36 @@ export default function UserProfile({
         {userType === 'alumni' && renderAlumniProfile()}
         {userType === 'company' && renderCompanyProfile()}
         {userType === 'academic' && renderAcademicProfile()}
-        {userType === 'admin' && (
+        {userType === 'admin' && (() => {
+          const isStaffProfileMode = isStaffBranch || user?.role === 'staff';
+          const staffPermIds = isStaffProfileMode
+            ? (isViewerAdmin ? STAFF_PERMISSION_GROUPS.map(g => g.id) : resolveStaffPermissions(effectiveCurrentUser))
+            : [];
+          const staffPermSet = new Set(staffPermIds);
+          const openStaffDeskFromProfile = (deskId) => {
+            try { sessionStorage.setItem('iesu_staff_target_desk', deskId); } catch (_) {}
+            useAppStore.getState().setActivePortalBranch?.('staff');
+            setView?.('staff');
+          };
+          const deskForPermGroup = (gid) => {
+            if (gid === 'students_staj') return 'students_staj';
+            if (gid === 'alumni') return 'alumni';
+            if (gid === 'companies_protocols' || gid === 'jobs_applications') return 'companies_jobs';
+            if (gid === 'content') return 'content';
+            if (gid === 'messages') return 'messages';
+            if (gid === 'reports_export') return 'reports_export';
+            return 'approvals';
+          };
+
+          return (
           <div className="space-y-6 animate-fade-in">
-            {/* EXECUTIVE HERO BANNER (GOLD & ROYAL SLATE PRESTIGE THEME) */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_10px_35px_rgba(0,0,0,0.05)] overflow-hidden">
-              <div className="h-48 sm:h-56 bg-gradient-to-r from-slate-950 via-[#0A2342] to-amber-900 relative overflow-hidden">
+            {/* HERO BANNER — Personel için Saf İndigo, Süper Yönetici için Altın/Lacivert */}
+            <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_10px_35px_rgba(0,0,0,0.05)] overflow-hidden">
+              <div className={`h-48 sm:h-56 relative overflow-hidden ${
+                isStaffProfileMode
+                  ? 'bg-gradient-to-r from-slate-950 via-indigo-900 to-blue-950'
+                  : 'bg-gradient-to-r from-slate-950 via-[#0A2342] to-amber-900'
+              }`}>
                 <img 
                   src="https://panel.esenyurt.edu.tr/assets/2026/resimler/kurumsaliletisim/98a001cf03524bf49bd45bd3e4810c71_295b798c355c46abb92d8d4e0b02683a.jpg" 
                   className="w-full h-full object-cover mix-blend-overlay opacity-30 scale-105" 
@@ -2639,40 +2670,40 @@ export default function UserProfile({
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent"></div>
                 
                 {/* Badge Overlay */}
-                <div className="absolute top-4 right-4 flex items-center gap-2">
-                  <span className={`${user?.role === 'staff' ? 'bg-indigo-600/90' : 'bg-amber-500/90'} text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md shadow-md`}>
-                    {user?.role === 'staff' ? <Briefcase size={14} /> : <Crown size={14} className="fill-current" />}
-                    {user?.role === 'staff' ? 'KURUMSAL PERSONEL HESABI' : 'SÜPER YÖNETİCİ LİSANSI'}
+                <div className="absolute top-4 right-4 flex items-center gap-2 flex-wrap justify-end">
+                  <span className={`${isStaffProfileMode ? 'bg-indigo-600/90' : 'bg-amber-500/90'} text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md shadow-md`}>
+                    {isStaffProfileMode ? <Briefcase size={14} /> : <Crown size={14} className="fill-current" />}
+                    {isStaffProfileMode ? 'KURUMSAL PERSONEL HESABI' : 'SÜPER YÖNETİCİ LİSANSI'}
                   </span>
                   <span className="bg-emerald-500/90 text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md shadow-md">
-                    <ShieldCheck size={14} /> SİSTEM DOĞRULANDI
+                    <ShieldCheck size={14} /> {isStaffProfileMode ? `${staffPermIds.length} YETKİLİ MODÜL` : 'SİSTEM DOĞRULANDI'}
                   </span>
                 </div>
               </div>
 
               <div className="px-6 pb-6 pt-4 relative flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
                 <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5">
-                  <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl border-4 border-white bg-white shadow-2xl overflow-hidden p-2 flex items-center justify-center shrink-0 relative group -mt-16 sm:-mt-20">
-                    <Logo size="xl" className="w-full h-full justify-center" />
-                    <div className={`absolute bottom-1 right-1 ${user?.role === 'staff' ? 'bg-indigo-600' : 'bg-amber-600'} text-white p-1.5 rounded-xl shadow-lg border-2 border-white`}>
-                      {user?.role === 'staff' ? <Briefcase size={14} /> : <Crown size={14} />}
+                  <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl border-4 border-white dark:border-[#131c31] bg-white shadow-2xl overflow-hidden p-2 flex items-center justify-center shrink-0 relative group -mt-16 sm:-mt-20">
+                    <Logo color={isStaffProfileMode ? 'staff' : 'amber'} size="xl" className="w-full h-full justify-center" />
+                    <div className={`absolute bottom-1 right-1 ${isStaffProfileMode ? 'bg-indigo-600' : 'bg-amber-600'} text-white p-1.5 rounded-xl shadow-lg border-2 border-white`}>
+                      {isStaffProfileMode ? <Briefcase size={14} /> : <Crown size={14} />}
                     </div>
                   </div>
 
                   <div className="space-y-1">
                     <div className="flex items-center gap-2.5">
-                      <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                      <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                         {user?.name || 'Kariyer Geliştirme Koordinatörlüğü'}
                       </h1>
-                      <ShieldCheck size={24} className="text-emerald-500 shrink-0" title={user?.role === 'staff' ? 'Doğrulanmış Kurumsal Personel' : 'Tam Sistem Yetkilisi'} />
+                      <ShieldCheck size={24} className="text-emerald-500 shrink-0" title={isStaffProfileMode ? 'Doğrulanmış Kurumsal Personel' : 'Tam Sistem Yetkilisi'} />
                     </div>
-                    <p className={`text-sm font-bold ${user?.role === 'staff' ? 'text-indigo-600' : 'text-amber-600'} flex items-center gap-2`}>
-                      {user?.role === 'staff' ? <Briefcase size={15} className="text-indigo-500" /> : <Crown size={15} className="text-amber-500" />}
-                      {user?.role === 'staff'
-                        ? `${user?.title || 'Kurumsal Personel'} • ${user?.department || 'Kariyer Geliştirme Merkezi'}`
+                    <p className={`text-sm font-bold ${isStaffProfileMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-amber-600 dark:text-amber-400'} flex items-center gap-2`}>
+                      {isStaffProfileMode ? <Briefcase size={15} className="text-indigo-500" /> : <Crown size={15} className="text-amber-500" />}
+                      {isStaffProfileMode
+                        ? `${user?.staffTitle || user?.title || 'Kurumsal Personel'} • ${user?.department || 'Kariyer Geliştirme Merkezi'}`
                         : 'SÜPER YÖNETİCİ HESABI • Kariyer Geliştirme Koordinatörlüğü'}
                     </p>
-                    <p className="text-xs font-medium text-slate-500 flex items-center gap-4 pt-1">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-4 pt-1">
                       <span className="flex items-center gap-1"><MapPin size={13} className="text-slate-400" /> İstanbul Esenyurt Üniversitesi Kampüsü</span>
                       <span className="flex items-center gap-1"><Mail size={13} className="text-slate-400" /> {user?.email || 'kariyer@iesu.edu.tr'}</span>
                     </p>
@@ -2682,13 +2713,29 @@ export default function UserProfile({
                 {/* Quick Action Header Buttons */}
                 <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto pt-2 md:pt-0">
                   <button 
-                    onClick={() => setView?.(user?.role === 'staff' ? 'staff' : 'admin')} 
-                    className={`flex-1 md:flex-none flex items-center justify-center gap-2 ${user?.role === 'staff' ? 'bg-gradient-to-r from-indigo-700 via-indigo-800 to-slate-900 hover:from-indigo-600 hover:to-slate-800 border-indigo-400/30' : 'bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 hover:from-amber-500 hover:to-amber-700 border-amber-400/30'} text-white px-5 py-2.5 rounded-xl text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer border`}
+                    type="button"
+                    onClick={() => {
+                      useAppStore.getState().setActivePortalBranch?.(isStaffProfileMode ? 'staff' : 'admin');
+                      setView?.(isStaffProfileMode ? 'staff' : 'admin');
+                    }} 
+                    className={`flex-1 md:flex-none flex items-center justify-center gap-2 ${isStaffProfileMode ? 'bg-gradient-to-r from-indigo-700 via-indigo-800 to-slate-900 hover:from-indigo-600 hover:to-slate-800 border-indigo-400/30' : 'bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 hover:from-amber-500 hover:to-amber-700 border-amber-400/30'} text-white px-5 py-2.5 rounded-xl text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer border`}
                   >
-                    <LayoutDashboard size={16} /> {user?.role === 'staff' ? 'Personel Panelini Aç' : 'Yönetim Merkezini Aç'}
+                    <LayoutDashboard size={16} /> {isStaffProfileMode ? 'Personel Paneline Dön' : 'Yönetim Merkezini Aç'}
                   </button>
-                  {user?.role !== 'staff' && (
+                  {isStaffProfileMode ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        useAppStore.getState().setActivePortalBranch?.('staff');
+                        setView?.('cvbuilder');
+                      }}
+                      className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800/60 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer"
+                    >
+                      <FileText size={15} /> Hizmet & Görev Özgeçmişi
+                    </button>
+                  ) : (
                     <button 
+                      type="button"
                       onClick={() => setView?.('cms_export')} 
                       className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer"
                     >
@@ -2696,8 +2743,12 @@ export default function UserProfile({
                     </button>
                   )}
                   <button 
-                    onClick={() => setView?.('profile_update')} 
-                    className="flex items-center justify-center p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer" 
+                    type="button"
+                    onClick={() => {
+                      useAppStore.getState().setActivePortalBranch?.(isStaffProfileMode ? 'staff' : 'admin');
+                      setView?.('profile_update');
+                    }} 
+                    className="flex items-center justify-center p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-all cursor-pointer" 
                     title="Profili Düzenle"
                   >
                     <Settings size={18} />
@@ -2706,69 +2757,77 @@ export default function UserProfile({
               </div>
             </div>
 
-            {/* 3-COLUMN EXECUTIVE BENTO GRID */}
+            {/* 3-COLUMN BENTO GRID */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
-              {/* COLUMN 1: System Privileges & Unit Information */}
+              {/* COLUMN 1: Authority Scope & Unit Details */}
               <div className="space-y-6">
-                {/* System Privileges Card */}
-                <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <ShieldCheck size={18} className={user?.role === 'staff' ? 'text-indigo-600' : 'text-amber-600'} />
-                    {user?.role === 'staff' ? 'Görev Yetki Kapsamı (KGM Personel)' : 'Sistem Yetkileri & İdari Lisans'}
+                <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <ShieldCheck size={18} className={isStaffProfileMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-amber-600'} />
+                    {isStaffProfileMode ? 'Atanmış Yetki Haritam (KGM)' : 'Sistem Yetkileri & İdari Lisans'}
                   </h3>
-                  {user?.role === 'staff' ? (
-                    <div className="space-y-3">
-                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
-                        <CheckCircle2 size={16} className="text-indigo-600 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">Operasyonel KGM Çalışma Erişimi</p>
-                          <p className="text-[11px] text-slate-500">Öğrenci stajları, mezun kayıtları, firma ilanları ve içerik operasyonlarını yönetir.</p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
-                        <CheckCircle2 size={16} className="text-indigo-600 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">Protokol & Başvuru Takibi</p>
-                          <p className="text-[11px] text-slate-500">Üniversite-işletme iş birliği taleplerini ve staj/ilan başvurularını inceler.</p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                        <ShieldCheck size={16} className="text-slate-500 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-xs font-bold text-slate-700">Süper Yönetici Kısıtlaması (RBAC)</p>
-                          <p className="text-[11px] text-slate-500">Personel yetkilendirme, denetim logu ve sistem ayarları yalnızca Süper Yöneticiye açıktır.</p>
-                        </div>
-                      </div>
+                  {isStaffProfileMode ? (
+                    <div className="space-y-2.5">
+                      {STAFF_PERMISSION_GROUPS.map(group => {
+                        const allowed = staffPermSet.has(group.id);
+                        return (
+                          <div
+                            key={group.id}
+                            className={`flex items-start justify-between gap-2.5 p-3 rounded-xl border transition ${
+                              allowed
+                                ? 'bg-indigo-50/60 dark:bg-indigo-950/30 border-indigo-200/80 dark:border-indigo-800/50'
+                                : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 opacity-55'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <CheckCircle2 size={15} className={`shrink-0 mt-0.5 ${allowed ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`} />
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight">{group.label}</p>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{group.desc}</p>
+                              </div>
+                            </div>
+                            {allowed && (
+                              <button
+                                type="button"
+                                onClick={() => openStaffDeskFromProfile(deskForPermGroup(group.id))}
+                                className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-[10px] font-black text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white transition shrink-0 cursor-pointer"
+                              >
+                                Aç
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
                         <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-xs font-bold text-slate-900">Tüm Aktif Modüllere Tam Erişim</p>
-                          <p className="text-[11px] text-slate-500">Öğrenci, Mezun, Firma ve Personel panellerinin tamamı üzerinde tam yetki.</p>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">Tüm Aktif Modüllere Tam Erişim</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">Öğrenci, Mezun, Firma ve Personel panellerinin tamamı üzerinde tam yetki.</p>
                         </div>
                       </div>
-                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
                         <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-xs font-bold text-slate-900">Personel & Yetki Yönetimi</p>
-                          <p className="text-[11px] text-slate-500">KGM çalışan hesaplarını oluşturma, kullanıcı adı/şifre tanımlama ve denetleme.</p>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">Personel & Yetki Yönetimi</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">KGM çalışan hesaplarını oluşturma, kullanıcı adı/şifre tanımlama ve denetleme.</p>
                         </div>
                       </div>
-                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
                         <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-xs font-bold text-slate-900">Kurumsal Protokol & İlan Denetimi</p>
-                          <p className="text-[11px] text-slate-500">Üniversite-sanayi protokolleri, şirket onayları ve staj denetimi.</p>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">Kurumsal Protokol & İlan Denetimi</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">Üniversite-sanayi protokolleri, şirket onayları ve staj denetimi.</p>
                         </div>
                       </div>
-                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                      <div className="flex items-start gap-3 p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
                         <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-xs font-bold text-slate-900">Tam Veri Havuzu & Excel/JSON Çıktısı</p>
-                          <p className="text-[11px] text-slate-500">KVKK maskeli toplu raporlama ve tam veri yedekleme yetkisi.</p>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">Tam Veri Havuzu & Excel/JSON Çıktısı</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">KVKK maskeli toplu raporlama ve tam veri yedekleme yetkisi.</p>
                         </div>
                       </div>
                     </div>
@@ -2776,135 +2835,174 @@ export default function UserProfile({
                 </div>
 
                 {/* Unit Details Card */}
-                <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-                    <Building2 size={18} className="text-blue-600" /> Birim İletişim Bilgileri
+                <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <Building2 size={18} className={isStaffProfileMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-blue-600'} /> Birim İletişim Bilgileri
                   </h3>
                   <div className="space-y-3 text-xs">
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span className="font-semibold text-slate-500">Birim Adı:</span>
-                      <span className="font-bold text-slate-900">Kariyer Geliştirme Koordinatörlüğü</span>
+                    <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">Birim Adı:</span>
+                      <span className="font-bold text-slate-900 dark:text-white">Kariyer Geliştirme Koordinatörlüğü</span>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span className="font-semibold text-slate-500">Lokasyon:</span>
-                      <span className="font-bold text-slate-900">Merkez Kampüs, Rektörlük Binası</span>
+                    <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">Lokasyon:</span>
+                      <span className="font-bold text-slate-900 dark:text-white">Merkez Kampüs, Rektörlük Binası</span>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span className="font-semibold text-slate-500">Resmî E-Posta:</span>
-                      <span className="font-bold text-amber-700">kgm@esenyurt.edu.tr</span>
+                    <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">Resmî E-Posta:</span>
+                      <span className={`font-bold ${isStaffProfileMode ? 'text-indigo-700 dark:text-indigo-400' : 'text-amber-700 dark:text-amber-400'}`}>{user?.email || 'kgm@esenyurt.edu.tr'}</span>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span className="font-semibold text-slate-500">Dahili Santral:</span>
-                      <span className="font-bold text-slate-900">+90 212 699 00 00 (Dahili: 1040)</span>
+                    <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">Dahili Santral:</span>
+                      <span className="font-bold text-slate-900 dark:text-white">+90 212 699 00 00 (Dahili: 1040)</span>
                     </div>
                     <div className="flex justify-between py-1.5">
-                      <span className="font-semibold text-slate-500">Çalışma Saatleri:</span>
-                      <span className="font-bold text-emerald-600">Hafta içi 08:30 - 17:30</span>
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">Çalışma Saatleri:</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">Hafta içi 08:30 - 17:30</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* COLUMN 2: Live Ecosystem Metrics & Announcements */}
+              {/* COLUMN 2: Live Ecosystem Metrics & Workspace Shortcuts */}
               <div className="lg:col-span-2 space-y-6">
                 
                 {/* 4 Vibrant Metric Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="bg-gradient-to-br from-rose-50 to-red-100/60 p-4 rounded-2xl border border-rose-200 shadow-xs">
+                  <div className="bg-gradient-to-br from-rose-50 to-red-100/60 dark:from-rose-950/40 dark:to-slate-900 p-4 rounded-2xl border border-rose-200 dark:border-rose-900/50 shadow-xs">
                     <div className="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center mb-2 shadow-xs">
                       <GraduationCap size={20} />
                     </div>
-                    <p className="text-[11px] font-bold text-rose-800 uppercase tracking-wider">Öğrenci Ağı</p>
-                    <p className="text-2xl font-black text-slate-900 mt-0.5">{students?.length || 0}</p>
-                    <p className="text-[10px] text-slate-500 font-medium mt-1">Aktif Öğrenci Kaydı</p>
+                    <p className="text-[11px] font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider">Öğrenci Ağı</p>
+                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{students?.length || 0}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">Aktif Öğrenci Kaydı</p>
                   </div>
 
-                  <div className="bg-gradient-to-br from-emerald-50 to-teal-100/60 p-4 rounded-2xl border border-emerald-200 shadow-xs">
+                  <div className="bg-gradient-to-br from-emerald-50 to-teal-100/60 dark:from-emerald-950/40 dark:to-slate-900 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 shadow-xs">
                     <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-2 shadow-xs">
                       <Users size={20} />
                     </div>
-                    <p className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Mezun Ağı</p>
-                    <p className="text-2xl font-black text-slate-900 mt-0.5">{alumni?.length || 0}</p>
-                    <p className="text-[10px] text-slate-500 font-medium mt-1">Kayıtlı Mezun Profili</p>
+                    <p className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">Mezun Ağı</p>
+                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{alumni?.length || 0}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">Kayıtlı Mezun Profili</p>
                   </div>
 
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-100/60 p-4 rounded-2xl border border-blue-200 shadow-xs">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-100/60 dark:from-indigo-950/40 dark:to-slate-900 p-4 rounded-2xl border border-blue-200 dark:border-indigo-900/50 shadow-xs">
                     <div className="w-9 h-9 rounded-xl bg-blue-700 text-white flex items-center justify-center mb-2 shadow-xs">
                       <Building2 size={20} />
                     </div>
-                    <p className="text-[11px] font-bold text-blue-900 uppercase tracking-wider">Akredite Firma</p>
-                    <p className="text-2xl font-black text-slate-900 mt-0.5">{companies?.length || 0}</p>
-                    <p className="text-[10px] text-slate-500 font-medium mt-1">Kurumsal İş Ortağı</p>
+                    <p className="text-[11px] font-bold text-blue-900 dark:text-indigo-300 uppercase tracking-wider">Akredite Firma</p>
+                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{companies?.length || 0}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">Kurumsal İş Ortağı</p>
                   </div>
 
-                  <div className="bg-gradient-to-br from-amber-50 to-orange-100/60 p-4 rounded-2xl border border-amber-200 shadow-xs">
+                  <div className="bg-gradient-to-br from-amber-50 to-orange-100/60 dark:from-amber-950/40 dark:to-slate-900 p-4 rounded-2xl border border-amber-200 dark:border-amber-900/50 shadow-xs">
                     <div className="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center mb-2 shadow-xs">
                       <Briefcase size={20} />
                     </div>
-                    <p className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">Aktif İlanlar</p>
-                    <p className="text-2xl font-black text-slate-900 mt-0.5">{jobs?.length || 0}</p>
-                    <p className="text-[10px] text-slate-500 font-medium mt-1">Açık Kariyer Fırsatı</p>
+                    <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">Aktif İlanlar</p>
+                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{jobs?.length || 0}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">Açık Kariyer Fırsatı</p>
                   </div>
                 </div>
 
-                {/* Fast Quick System Controls Banner — Yalnızca Süper Yönetici kendi profilinde görür */}
-                {user?.isSelf && (effectiveCurrentUser?.role === 'admin' || userRole === 'admin') && (
-                <div className="bg-slate-950 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden border border-slate-800">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
-                  <h3 className="text-sm font-black uppercase tracking-wider mb-2 flex items-center gap-2 text-amber-400">
-                    <Zap size={18} /> Hızlı Yönetim Komutları
-                  </h3>
-                  <p className="text-xs text-slate-300 mb-4 max-w-xl">
-                    Kariyer Geliştirme Merkezi üzerinden sistem modüllerini doğrudan yönetin, rapor oluşturun veya onay işlemlerini tamamlayın.
-                  </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <button onClick={() => setView?.('admin_cms')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
-                      <LayoutDashboard size={18} className="text-amber-400" /> Yönetim Paneli
-                    </button>
-                    <button onClick={() => setView?.('cms_datapool')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
-                      <Download size={18} className="text-emerald-400" /> Veri Havuzu & Excel
-                    </button>
-                    <button onClick={() => setView?.('platform_ayarlari')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
-                      <Settings size={18} className="text-blue-400" /> Platform Ayarları
-                    </button>
-                    <button onClick={() => setView?.('operasyon')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
-                      <CheckCircle2 size={18} className="text-purple-400" /> Onay & SGK Masası
-                    </button>
+                {/* Personel Portalına Özgü Çalışma Masaları Hızlı Erişim (Sıfır Admin Yönlendirmesi!) */}
+                {isStaffProfileMode ? (
+                  <div className="bg-gradient-to-br from-slate-950 via-[#1E1B4B] to-blue-950 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden border border-indigo-500/30">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    <h3 className="text-sm font-black uppercase tracking-wider mb-2 flex items-center gap-2 text-sky-300">
+                      <Zap size={18} /> Personel Çalışma Masaları (Hızlı Geçiş)
+                    </h3>
+                    <p className="text-xs text-indigo-100/80 mb-4 max-w-xl">
+                      Yetkili olduğunuz tüm operasyonel masalara, protokol şablonlarına ve aday özgeçmiş inceleme ekranlarına doğrudan Personel Portalı içinden erişin.
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <button type="button" onClick={() => openStaffDeskFromProfile('approvals')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                        <CheckCircle2 size={18} className="text-emerald-300" /> Onay Kuyruğu
+                      </button>
+                      {staffPermSet.has('students_staj') && (
+                        <button type="button" onClick={() => openStaffDeskFromProfile('students_staj')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                          <GraduationCap size={18} className="text-sky-300" /> Öğrenci & Staj
+                        </button>
+                      )}
+                      {(staffPermSet.has('companies_protocols') || staffPermSet.has('jobs_applications')) && (
+                        <button type="button" onClick={() => openStaffDeskFromProfile('companies_jobs')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                          <Building2 size={18} className="text-indigo-300" /> Firma & Protokol
+                        </button>
+                      )}
+                      {staffPermSet.has('reports_export') && (
+                        <button type="button" onClick={() => openStaffDeskFromProfile('reports_export')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                          <Download size={18} className="text-amber-300" /> Rapor & Excel
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-                )}
+                ) : (user?.isSelf && (effectiveCurrentUser?.role === 'admin' || userRole === 'admin') && (
+                  <div className="bg-slate-950 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden border border-slate-800">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+                    <h3 className="text-sm font-black uppercase tracking-wider mb-2 flex items-center gap-2 text-amber-400">
+                      <Zap size={18} /> Hızlı Yönetim Komutları
+                    </h3>
+                    <p className="text-xs text-slate-300 mb-4 max-w-xl">
+                      Kariyer Geliştirme Merkezi üzerinden sistem modüllerini doğrudan yönetin, rapor oluşturun veya onay işlemlerini tamamlayın.
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <button type="button" onClick={() => setView?.('admin_cms')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                        <LayoutDashboard size={18} className="text-amber-400" /> Yönetim Paneli
+                      </button>
+                      <button type="button" onClick={() => setView?.('cms_datapool')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                        <Download size={18} className="text-emerald-400" /> Veri Havuzu & Excel
+                      </button>
+                      <button type="button" onClick={() => setView?.('platform_ayarlari')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                        <Settings size={18} className="text-blue-400" /> Platform Ayarları
+                      </button>
+                      <button type="button" onClick={() => setView?.('operasyon')} className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition flex flex-col items-center gap-1.5 border border-white/10 cursor-pointer">
+                        <CheckCircle2 size={18} className="text-purple-400" /> Onay & SGK Masası
+                      </button>
+                    </div>
+                  </div>
+                ))}
 
                 {/* Official Announcements & Activity Posts */}
-                <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
-                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                      <BookOpen size={18} className="text-amber-600" /> KGM Resmî Paylaşımları & Duyuruları
+                <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 mb-4">
+                    <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                      <BookOpen size={18} className={isStaffProfileMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-amber-600'} />
+                      {isStaffProfileMode ? 'Personel Duyuru & Operasyon Paylaşımları' : 'KGM Resmî Paylaşımları & Duyuruları'}
                     </h3>
-                    <span className="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">
+                    <span className={`text-xs font-bold border px-2.5 py-1 rounded-lg ${
+                      isStaffProfileMode
+                        ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60'
+                        : 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
+                    }`}>
                       {userPosts.length} Gönderi
                     </span>
                   </div>
 
                   {userPosts.length === 0 ? (
-                    <div className="text-center py-8 text-slate-500 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-                      <BookOpen size={32} className="mx-auto text-slate-300 mb-2" />
-                      <p className="text-xs font-bold">Henüz resmî paylaşım yapılmadı.</p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">Süper Yönetici Akış sayfasından ilk duyuruyu yayınlayabilirsiniz.</p>
+                    <div className="text-center py-8 text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-800/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
+                      <BookOpen size={32} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+                      <p className="text-xs font-bold">Henüz kurumsal paylaşım yapılmadı.</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        {isStaffProfileMode
+                          ? 'Personel Portalı İçerik & Duyuru Masasından ilk kurumsal duyuruyu yayınlayabilirsiniz.'
+                          : 'Kariyer Geliştirme Koordinatörlüğü akışından ilk duyuruyu yayınlayabilirsiniz.'}
+                      </p>
                     </div>
                   ) : (
                     <div className="space-y-4">
                       {userPosts.map(post => (
-                        <div key={post.id} className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 hover:border-amber-300 transition">
+                        <div key={post.id} className={`p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700 transition ${isStaffProfileMode ? 'hover:border-indigo-300 dark:hover:border-indigo-700' : 'hover:border-amber-300'}`}>
                           <div className="flex items-center gap-3 mb-2">
-                            <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-black text-xs">
+                            <div className={`w-8 h-8 rounded-full text-white flex items-center justify-center font-black text-xs ${isStaffProfileMode ? 'bg-indigo-700' : 'bg-amber-600'}`}>
                               KGM
                             </div>
                             <div>
-                              <h4 className="text-xs font-black text-slate-900">{typeof post.author === 'object' ? (post.author?.name || 'Kariyer Geliştirme Merkezi') : (post.author || post.authorName || 'Kariyer Geliştirme Merkezi')}</h4>
+                              <h4 className="text-xs font-black text-slate-900 dark:text-white">{typeof post.author === 'object' ? (post.author?.name || 'Kariyer Geliştirme Merkezi') : (post.author || post.authorName || 'Kariyer Geliştirme Merkezi')}</h4>
                               <p className="text-[10px] text-slate-400 font-medium">{post.date || 'Yakın Zaman'}</p>
                             </div>
                           </div>
-                          <p className="text-xs text-slate-700 leading-relaxed font-medium">{post.content}</p>
+                          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">{post.content}</p>
                         </div>
                       ))}
                     </div>
@@ -2915,7 +3013,8 @@ export default function UserProfile({
 
             </div>
           </div>
-        )}
+          );
+        })()}
 
       </main>
 
@@ -3623,7 +3722,7 @@ export default function UserProfile({
           isProfilePage={true}
           allowedModules={isViewerAdmin ? STAFF_PERMISSION_GROUPS.map(g => g.id) : resolveStaffPermissions(effectiveCurrentUser)}
           onSelectDesk={(deskId) => {
-            try { sessionStorage.setItem('iesu_staff_initial_desk', deskId); } catch { /* intentional */ }
+            try { sessionStorage.setItem('iesu_staff_target_desk', deskId); } catch { /* intentional */ }
             const store = useAppStore.getState();
             store.setActivePortalBranch?.('staff');
             if (setView) setView('staff');

@@ -1,109 +1,454 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { 
-  FileText, Wand2, Plus, Trash2, Download, Printer, User, Briefcase, 
-  GraduationCap, Award, Mail, Phone, MapPin, Search, ChevronLeft, 
-  ShieldCheck, Home, Compass, MessageCircle, Bell, Dna, Sparkles,
-  Link2, Globe, Check, Eye, Edit3, CheckCircle2, AlertCircle, RefreshCw, Layers
+import {
+  FileText, Plus, Trash2, Download, Printer, User, Briefcase,
+  GraduationCap, Award, Mail, Phone, MapPin, ChevronLeft,
+  ShieldCheck, Dna, Sparkles, Building2, ArrowRight,
+  Link2, Globe, Eye, Edit3
 } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
 import TopProfileMenu from './TopProfileMenu';
 import Logo from './Logo';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
+import StaffBottomDock from './StaffBottomDock';
 import SafeAvatar from './shared/SafeAvatar';
 import { toast } from './shared/Toast';
 import { exportPDF } from '../lib/pdfExporter';
 import EuroPassExportModal from './global/EuroPassExportModal';
+import { resolveStaffPermissions } from '../utils/staffAuth';
 
-export default function AICVBuilder({ currentUser, userRole, setView, setSelectedUserId, onUpdateProfile, previousView, messages, academicRole }) {
+const ROLE_CV_CONFIGS = {
+  student: {
+    key: 'student',
+    logoColor: 'red',
+    pageTitle: 'Öğrenci Özgeçmiş & Staj CV Stüdyosu',
+    pageSubtitle: 'İESÜ Öğrenci Portalı • Staj & ATS Uyumlu Özgeçmiş',
+    defaultTemplate: 'modern',
+    accentText: 'text-[#990000] dark:text-rose-400',
+    accentBg: 'bg-[#990000] hover:bg-red-800',
+    accentSoft: 'bg-red-50 dark:bg-rose-950/50 text-[#990000] dark:text-rose-300 border-red-200 dark:border-rose-800/60',
+    tabLabels: {
+      personal: 'Kişisel',
+      summary: 'Kariyer Özeti',
+      experience: 'Staj & Deneyim',
+      education: 'Eğitim & GANO',
+      skills: 'Yetkinlikler',
+      languages: 'Diller',
+      certificates: 'Sertifika & KGB'
+    },
+    sectionTitles: {
+      summary: 'Kariyer Hedefi & Özet',
+      experience: 'Staj & Proje Deneyimleri',
+      education: 'Akademik Eğitim & GANO',
+      skills: 'Teknik & Mesleki Yetkinlikler',
+      languages: 'Yabancı Diller',
+      certificates: 'Sertifikalar & KGB Belgeleri'
+    },
+    placeholders: {
+      title: 'Örn: Bilgisayar Mühendisliği 3. Sınıf Öğrencisi | Yazılım Stajyeri Adayı',
+      summary: 'Bölümünüzü, staj/kariyer hedefinizi, katıldığınız projeleri ve güçlü yönlerinizi 2-3 cümlede özetleyin...',
+      expRole: 'Pozisyon (Örn: Zorunlu Stajyer, Proje Asistanı)',
+      expCompany: 'Kurum / İşletme / Laboratuvar',
+      expDate: 'Tarih (Örn: Temmuz 2026 - Eylül 2026)',
+      expDesc: 'Staj veya proje kapsamında üstlendiğiniz görevler ve teknik çıktılar...',
+      eduDegree: 'Fakülte - Bölüm (Örn: Mühendislik Fak. - Bilgisayar Müh.)',
+      eduDesc: 'Bitirme projesi, ders projeleri veya akademik başarılar...',
+      extraLinkLabel: 'GitHub / Portfolyo Web Sitesi',
+      extraLinkPlaceholder: 'github.com/kullaniciadi veya dijital portfolyo adresi'
+    },
+    expTypes: ['Zorunlu Staj', 'Ulusal Staj Programı (USP)', 'Gönüllü Staj', 'Yarı Zamanlı (Part-Time)', 'Proje / Topluluk Görevi'],
+    defaultExpType: 'Zorunlu Staj',
+    suggestedSkills: ['MS Office & Excel', 'Takım Çalışması', 'Analitik Düşünme', 'Proje Yönetimi', 'Sunum Teknikleri', 'SQL', 'Python', 'React', 'AutoCAD'],
+    showEuroPass: true,
+    footerSeal: 'Öğrenci Staj & ATS Uyumlu CV Formatı'
+  },
+  alumni: {
+    key: 'alumni',
+    logoColor: 'emerald',
+    pageTitle: 'Mezun Profesyonel Özgeçmiş (CV) Stüdyosu',
+    pageSubtitle: 'İESÜ Mezunlar Portalı • Kurumsal Kariyer Özgeçmişi',
+    defaultTemplate: 'executive',
+    accentText: 'text-emerald-700 dark:text-emerald-400',
+    accentBg: 'bg-emerald-700 hover:bg-emerald-800',
+    accentSoft: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
+    tabLabels: {
+      personal: 'Kişisel',
+      summary: 'Kariyer Özeti',
+      experience: 'İş Deneyimi',
+      education: 'Mezuniyet & Eğitim',
+      skills: 'Uzmanlıklar',
+      languages: 'Diller',
+      certificates: 'Sertifika & Lisans'
+    },
+    sectionTitles: {
+      summary: 'Profesyonel Yönetici / Kariyer Özeti',
+      experience: 'Profesyonel İş Deneyimi',
+      education: 'Mezuniyet & Akademik Eğitim',
+      skills: 'Uzmanlık & Liderlik Yetkinlikleri',
+      languages: 'Yabancı Diller',
+      certificates: 'Sertifikalar & Mesleki Lisanslar'
+    },
+    placeholders: {
+      title: 'Örn: Kıdemli Ürün Yöneticisi | İESÜ Endüstri Mühendisliği Mezunu',
+      summary: 'Sektör deneyiminizi, yönettiğiniz projeleri, ölçülebilir iş sonuçlarınızı ve uzmanlık alanınızı özetleyin...',
+      expRole: 'Unvan / Pozisyon (Örn: Kıdemli Yazılım Mühendisi, Ekip Lideri)',
+      expCompany: 'Şirket / Kurum Adı',
+      expDate: 'Tarih (Örn: Mart 2023 - Devam Ediyor)',
+      expDesc: 'Sorumlu olduğunuz süreçler, ekip yönetimi ve elde edilen ölçülebilir kazanımlar...',
+      eduDegree: 'Lisans / Yüksek Lisans Programı',
+      eduDesc: 'Tez konusu, onur derecesi veya mezuniyet projesi...',
+      extraLinkLabel: 'Portfolyo / Kurumsal Web / GitHub',
+      extraLinkPlaceholder: 'kişisel web siteniz veya proje portfolyo adresiniz'
+    },
+    expTypes: ['Tam Zamanlı', 'Yönetici / Liderlik', 'Danışmanlık / Freelance', 'Proje Bazlı', 'Staj'],
+    defaultExpType: 'Tam Zamanlı',
+    suggestedSkills: ['Stratejik Planlama', 'Ekip Yönetimi', 'KPI & Performans Analizi', 'Bütçe Yönetimi', 'Agile & Scrum', 'CRM / ERP', 'Müzakere', 'Paydaş Yönetimi'],
+    showEuroPass: true,
+    footerSeal: 'İESÜ Mezunlar Portalı • Kurumsal ATS Özgeçmiş'
+  },
+  academic: {
+    key: 'academic',
+    logoColor: 'purple',
+    pageTitle: 'Akademik Özgeçmiş (YÖKSİS / CV) Stüdyosu',
+    pageSubtitle: 'İESÜ Akademik Portal • Yayın, Ders & Ar-Ge Özgeçmişi',
+    defaultTemplate: 'ats',
+    accentText: 'text-[#4C1D95] dark:text-purple-400',
+    accentBg: 'bg-[#4C1D95] hover:bg-purple-900',
+    accentSoft: 'bg-purple-50 dark:bg-purple-950/50 text-[#4C1D95] dark:text-purple-300 border-purple-200 dark:border-purple-800/60',
+    tabLabels: {
+      personal: 'Akademik Kimlik',
+      summary: 'Araştırma Özeti',
+      experience: 'Akademik Görevler',
+      education: 'Eğitim & Tezler',
+      skills: 'Araştırma Alanları',
+      languages: 'Yabancı Diller',
+      certificates: 'Yayın & Projeler'
+    },
+    sectionTitles: {
+      summary: 'Akademik Profil & Araştırma Odağı',
+      experience: 'Akademik & İdari Görevler',
+      education: 'Akademik Dereceler & Tezler',
+      skills: 'Araştırma Alanları & Metodoloji',
+      languages: 'Yabancı Dil Yeterlilikleri (YDS/YÖKDİL)',
+      certificates: 'Seçilmiş Yayınlar, TÜBİTAK & Ar-Ge Projeleri'
+    },
+    placeholders: {
+      title: 'Örn: Dr. Öğr. Üyesi | Bilgisayar Mühendisliği Anabilim Dalı',
+      summary: 'Akademik uzmanlık alanlarınızı, yürüttüğünüz dersleri ve araştırma odak noktalarınızı özetleyin...',
+      expRole: 'Akademik / İdari Görev (Örn: Dr. Öğr. Üyesi, Bölüm Başkan Yrd.)',
+      expCompany: 'Üniversite / Fakülte / Enstitü',
+      expDate: 'Tarih (Örn: 2021 - Devam Ediyor)',
+      expDesc: 'Verilen dersler, tez danışmanlıkları ve yürütülen komisyon görevleri...',
+      eduDegree: 'Doktora / Yüksek Lisans / Lisans Programı',
+      eduDesc: 'Tez başlığı ve tez danışmanı bilgisi...',
+      extraLinkLabel: 'ORCID / Google Scholar / YÖKSİS',
+      extraLinkPlaceholder: 'orcid.org/0000-0000-0000-0000 veya scholar.google.com/...'
+    },
+    expTypes: ['Öğretim Üyesi', 'Araştırma Görevlisi', 'İdari / Bölüm Görevi', 'TÜBİTAK / BAP Projesi', 'Komisyon Üyeliği'],
+    defaultExpType: 'Öğretim Üyesi',
+    suggestedSkills: ['Akademik Yayın & Hakemlik', 'TÜBİTAK Proje Yürütücülüğü', 'YÖKAK Kalite Süreçleri', 'Tez Danışmanlığı', 'İstatistiksel Analiz', 'Müfredat Geliştirme'],
+    showEuroPass: true,
+    footerSeal: 'Akademik Özgeçmiş • YÖKSİS Standart Formatı'
+  },
+  staff: {
+    key: 'staff',
+    logoColor: 'staff',
+    pageTitle: 'Kurumsal Personel Hizmet & Görev Özgeçmişi',
+    pageSubtitle: 'İESÜ Kariyer Geliştirme Merkezi • Kurumsal Personel Belgesi',
+    defaultTemplate: 'staff_official',
+    accentText: 'text-indigo-700 dark:text-indigo-400',
+    accentBg: 'bg-indigo-700 hover:bg-indigo-800',
+    accentSoft: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60',
+    tabLabels: {
+      personal: 'Personel Kimliği',
+      summary: 'Görev Özeti',
+      experience: 'İdari Görevler',
+      education: 'Eğitim Durumu',
+      skills: 'İdari Yetkinlikler',
+      languages: 'Diller',
+      certificates: 'Hizmet İçi Belgeler'
+    },
+    sectionTitles: {
+      summary: 'Kurumsal Görev & Hizmet Özeti',
+      experience: 'Kurumsal & İdari Görev Geçmişi',
+      education: 'Öğrenim & Mezuniyet Bilgileri',
+      skills: 'İdari, Mevzuat & Sistem Yetkinlikleri',
+      languages: 'Yabancı Diller',
+      certificates: 'Hizmet İçi Eğitimler & Kurumsal Belgeler'
+    },
+    placeholders: {
+      title: 'Örn: Kariyer Geliştirme Uzmanı | Staj ve Kurumsal İş Birliği Birimi',
+      summary: 'Üniversite bünyesinde yürüttüğünüz idari sorumlulukları, birim operasyonlarını ve uzmanlık alanlarınızı özetleyin...',
+      expRole: 'Görev Unvanı (Örn: Kariyer Merkezi Uzmanı, Protokol Sorumlusu)',
+      expCompany: 'Birim / Kurum (Örn: İESÜ Kariyer Geliştirme Koordinatörlüğü)',
+      expDate: 'Tarih (Örn: 2023 - Devam Ediyor)',
+      expDesc: 'Yürütülen operasyonlar, staj/SGK süreçleri, protokol takibi ve kurumsal koordinasyon görevleri...',
+      eduDegree: 'Üniversite - Bölüm / Program',
+      eduDesc: 'Lisansüstü uzmanlık veya kurumsal alan çalışması...',
+      extraLinkLabel: 'Kurumsal Profil / Dahili Bilgi',
+      extraLinkPlaceholder: 'Örn: Dahili 1040 • Rektörlük Binası KGM Ofisi'
+    },
+    expTypes: ['İdari Görev', 'Koordinatörlük Uzmanı', 'Komisyon / Kurul Üyeliği', 'Proje Koordinasyonu', 'Önceki Kurum Deneyimi'],
+    defaultExpType: 'İdari Görev',
+    suggestedSkills: ['3308 Staj & SGK Mevzuatı', 'YÖKAK / Kalite Süreçleri', 'Kurumsal Protokol Yönetimi', 'EBYS & Resmî Yazışma', 'Excel & Veri Raporlama', 'KVKK Veri Güvenliği', 'Etkinlik & Fuar Organizasyonu', 'Mezun İlişkileri (MBS)'],
+    showEuroPass: false,
+    footerSeal: 'İESÜ Kurumsal Personel Hizmet & Görev Özgeçmişi'
+  },
+  admin: {
+    key: 'admin',
+    logoColor: 'amber',
+    pageTitle: 'Koordinatörlük Kurumsal Özgeçmiş & Hizmet Belgesi',
+    pageSubtitle: 'İESÜ Kariyer Geliştirme Koordinatörlüğü • Resmî Hizmet Belgesi',
+    defaultTemplate: 'staff_official',
+    accentText: 'text-amber-700 dark:text-amber-400',
+    accentBg: 'bg-amber-700 hover:bg-amber-800',
+    accentSoft: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60',
+    tabLabels: {
+      personal: 'Yönetici Kimliği',
+      summary: 'Görev Özeti',
+      experience: 'Yönetim Görevleri',
+      education: 'Eğitim Durumu',
+      skills: 'Yönetim Yetkinlikleri',
+      languages: 'Diller',
+      certificates: 'Yetki & Belgeler'
+    },
+    sectionTitles: {
+      summary: 'Koordinatörlük & Yönetim Özeti',
+      experience: 'İdari & Koordinatörlük Görevleri',
+      education: 'Akademik & Mesleki Eğitim',
+      skills: 'Kurumsal Yönetim & Akreditasyon Yetkinlikleri',
+      languages: 'Yabancı Diller',
+      certificates: 'Kurumsal Belgeler & Akreditasyon Eğitimleri'
+    },
+    placeholders: {
+      title: 'Örn: Kariyer Geliştirme Koordinatörlüğü',
+      summary: 'Koordinatörlük vizyonu, üniversite-sanayi iş birliği çalışmaları ve kalite yönetimi sorumluluklarınızı özetleyin...',
+      expRole: 'Yönetici / Koordinatör Görevi',
+      expCompany: 'İstanbul Esenyurt Üniversitesi',
+      expDate: 'Tarih (Örn: 2022 - Devam Ediyor)',
+      expDesc: 'Yönetilen stratejik süreçler, sanayi protokolleri ve akreditasyon çıktıları...',
+      eduDegree: 'Üniversite - Bölüm / Program',
+      eduDesc: 'Uzmanlık alanı veya akademik çalışma...',
+      extraLinkLabel: 'Kurumsal Ofis / Dahili',
+      extraLinkPlaceholder: 'Örn: Rektörlük Binası • Dahili 1040'
+    },
+    expTypes: ['Koordinatörlük Görevi', 'Üst Yönetim / Kurul', 'Proje Koordinasyonu', 'İdari Görev', 'Önceki Kurum Deneyimi'],
+    defaultExpType: 'Koordinatörlük Görevi',
+    suggestedSkills: ['Stratejik Yönetim', 'YÖKAK Akreditasyon', 'Üniversite-Sanayi İş Birliği', '3308 Staj Mevzuatı', 'Kurumsal Protokol Yönetimi', 'Bütçe & KPI Raporlama'],
+    showEuroPass: false,
+    footerSeal: 'İESÜ Kariyer Geliştirme Koordinatörlüğü • Resmî Hizmet Belgesi'
+  }
+};
+
+export default function AICVBuilder({
+  currentUser,
+  userRole,
+  setView,
+  setSelectedUserId,
+  onUpdateProfile,
+  previousView,
+  embedded = false
+}) {
   const activePortalBranch = useAppStore(state => state.activePortalBranch);
+  const storeCurrentUser = useAppStore(state => state.currentUser);
+  const effectiveUser = currentUser || storeCurrentUser;
+
+  // Rol önceliği: açıkça gelen userRole -> activePortalBranch -> effectiveUser.role -> student
+  const effectiveRole = useMemo(() => {
+    const normalize = (r) => {
+      if (r === 'employer' || r === 'company') return 'company';
+      if (['student', 'alumni', 'academic', 'staff', 'admin'].includes(r)) return r;
+      return null;
+    };
+    return (
+      normalize(userRole) ||
+      normalize(activePortalBranch) ||
+      normalize(effectiveUser?.role) ||
+      'student'
+    );
+  }, [userRole, activePortalBranch, effectiveUser?.role]);
+
+  const roleCfg = ROLE_CV_CONFIGS[effectiveRole] || ROLE_CV_CONFIGS.student;
+
   const backTarget = previousView || (
-    activePortalBranch && ['student', 'alumni', 'academic', 'company', 'admin'].includes(activePortalBranch) ? activePortalBranch :
-    (userRole === 'admin' ? 'admin' : (userRole === 'employer' || userRole === 'company') ? 'company' : userRole === 'alumni' ? 'alumni' : userRole === 'academic' ? 'academic' : 'student')
+    activePortalBranch && ['student', 'alumni', 'academic', 'company', 'staff', 'admin'].includes(activePortalBranch)
+      ? activePortalBranch
+      : effectiveRole
   );
 
+  // Firma kullanıcıları kendi adına bireysel CV doldurmaz -> Aday CV Havuzuna yönlendirme kartı
+  if (effectiveRole === 'company') {
+    return (
+      <div className="w-full bg-slate-50 dark:bg-[#0b1120] min-h-screen flex flex-col font-sans pb-24">
+        {!embedded && (
+          <header className="h-16 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 px-4 sm:px-8 flex items-center justify-between shadow-xs">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setView && setView('company')}
+                className="w-9 h-9 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                title="Firma Paneline Dön"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <Logo color="blue" className="h-8 w-auto" />
+              <div className="hidden sm:block text-left">
+                <h1 className="font-black text-slate-900 dark:text-white text-sm leading-tight">Kurumsal Aday Özgeçmiş Erişimi</h1>
+                <p className="text-[10px] font-bold text-[#0A2342] dark:text-blue-400 uppercase tracking-wider">İESÜ İşveren Portalı</p>
+              </div>
+            </div>
+            <TopProfileMenu currentUser={effectiveUser} userRole="company" setView={setView} setSelectedUserId={setSelectedUserId} />
+          </header>
+        )}
+        <main className="flex-1 max-w-2xl mx-auto px-4 py-16 flex items-center justify-center">
+          <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200 dark:border-slate-800 p-8 shadow-lg text-center space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#0A2342] dark:text-blue-300 border border-blue-200 dark:border-blue-800/50 flex items-center justify-center mx-auto">
+              <Building2 size={30} />
+            </div>
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0A2342] dark:text-blue-300 text-[11px] font-black uppercase tracking-wider mb-2">
+                Kurumsal İşveren Hesabı
+              </span>
+              <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                Bireysel Özgeçmiş Oluşturucu Öğrenci, Mezun ve Personel İçindir
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                Kurumsal firma hesabınızla kendi özgeçmişinizi oluşturmak yerine, ilanlarınıza başvuran İESÜ öğrencileri ve mezunlarının ATS uyumlu özgeçmişlerini doğrudan <strong>ATS Aday Takip Panosu</strong> üzerinden inceleyebilir ve PDF olarak indirebilirsiniz.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  useAppStore.getState().setActivePortalBranch?.('company');
+                  setView && setView('company_ats');
+                }}
+                className="px-5 py-2.5 rounded-xl bg-[#0A2342] hover:bg-blue-950 text-white text-xs font-black transition shadow-md flex items-center gap-2 cursor-pointer"
+              >
+                <FileText size={15} /> ATS Aday Özgeçmiş Havuzunu Aç <ArrowRight size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  useAppStore.getState().setActivePortalBranch?.('company');
+                  setView && setView('company');
+                }}
+                className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+              >
+                Firma Paneline Dön
+              </button>
+            </div>
+          </div>
+        </main>
+        {!embedded && setView && (
+          <SubPanelFloatingDock currentUser={effectiveUser} setView={setView} setSelectedUserId={setSelectedUserId} userRole="company" />
+        )}
+      </div>
+    );
+  }
+
+  const draftStorageKey = `iesu_cv_draft_${effectiveRole}_${effectiveUser?.id || 'guest'}`;
+
   const [showEuroPassModal, setShowEuroPassModal] = useState(false);
-  const [activeTab, setActiveTab] = useState('personal'); // 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'languages' | 'certificates'
-  const [mobileViewMode, setMobileViewMode] = useState('editor'); // 'editor' | 'preview'
-  const [selectedTemplate, setSelectedTemplate] = useState('modern'); // 'modern' | 'ats' | 'executive'
-  const [photoError, setPhotoError] = useState(false);
+  const [activeTab, setActiveTab] = useState('personal');
+  const [mobileViewMode, setMobileViewMode] = useState('editor');
+  const [selectedTemplate, setSelectedTemplate] = useState(() => roleCfg.defaultTemplate);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isEvolving, setIsEvolving] = useState(false);
 
-  // New Skill & Language state
   const [newSkill, setNewSkill] = useState('');
   const [newLang, setNewLang] = useState('');
   const [newLangLevel, setNewLangLevel] = useState('B2 (Orta - İleri)');
 
-  // Initialize from localStorage OR currentUser
-  const [cvData, setCvData] = useState(() => {
+  const buildInitialCvData = useCallback((roleKey, userObj) => {
     try {
-      const saved = localStorage.getItem(`iesu_cv_draft_${currentUser?.id || 'guest'}`);
+      const saved = localStorage.getItem(`iesu_cv_draft_${roleKey}_${userObj?.id || 'guest'}`);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') return parsed;
       }
+      // Eski tek anahtardan yalnızca öğrenci/mezun taslağını taşı
+      if (roleKey === 'student' || roleKey === 'alumni') {
+        const legacy = localStorage.getItem(`iesu_cv_draft_${userObj?.id || 'guest'}`);
+        if (legacy) {
+          const parsedLegacy = JSON.parse(legacy);
+          if (parsedLegacy && typeof parsedLegacy === 'object') return parsedLegacy;
+        }
+      }
     } catch (e) {
-      console.warn("Failed to load CV draft", e);
+      console.warn('Failed to load CV draft', e);
     }
 
-    const isInstitutional = currentUser?.role === 'admin' || currentUser?.role === 'staff';
-    const isStudentRole = userRole === 'student' || currentUser?.role === 'student';
-    const defaultTitle = isInstitutional
-      ? (currentUser?.staffTitle || 'Kariyer Geliştirme Koordinatörlüğü')
-      : isStudentRole
-        ? (currentUser?.department ? `${currentUser.department} Öğrencisi` : 'İESÜ Öğrencisi')
-        : (currentUser?.department ? `${currentUser.department} Mezunu` : 'İESÜ Mezunu');
+    const isStaffOrAdmin = roleKey === 'staff' || roleKey === 'admin';
+    const defaultTitle = isStaffOrAdmin
+      ? (userObj?.staffTitle || (roleKey === 'staff' ? 'Kariyer Geliştirme Merkezi Uzmanı' : 'Kariyer Geliştirme Koordinatörlüğü'))
+      : roleKey === 'academic'
+        ? (userObj?.academicTitle || (userObj?.department ? `Öğretim Üyesi • ${userObj.department}` : 'İESÜ Akademisyeni'))
+        : roleKey === 'student'
+          ? (userObj?.department ? `${userObj.department} Öğrencisi` : 'İESÜ Öğrencisi')
+          : (userObj?.position || userObj?.title || (userObj?.department ? `${userObj.department} Mezunu` : 'İESÜ Mezunu'));
 
-    const userExperiences = Array.isArray(currentUser?.experiences) && currentUser.experiences.length > 0
-      ? currentUser.experiences.map((exp, i) => ({
+    const userExperiences = Array.isArray(userObj?.experiences) && userObj.experiences.length > 0
+      ? userObj.experiences.map((exp, i) => ({
           id: exp.id || i + 1,
           company: exp.company || '',
           role: exp.role || exp.title || '',
-          type: exp.type || 'Staj / Deneyim',
+          type: exp.type || (ROLE_CV_CONFIGS[roleKey]?.defaultExpType || 'Tam Zamanlı'),
           date: exp.date || exp.period || '',
           desc: exp.desc || exp.description || ''
         }))
-      : [];
+      : (roleKey === 'staff' || roleKey === 'admin')
+        ? [{
+            id: 1,
+            company: 'İstanbul Esenyurt Üniversitesi — Kariyer Geliştirme Koordinatörlüğü',
+            role: userObj?.staffTitle || (roleKey === 'staff' ? 'Kurumsal Personel / Uzman' : 'Koordinatör'),
+            type: roleKey === 'staff' ? 'İdari Görev' : 'Koordinatörlük Görevi',
+            date: 'Aktif Görev',
+            desc: 'Öğrenci staj ve SGK süreçleri, mezun bilgi sistemi (MBS), kurumsal iş birliği protokolleri ve kariyer etkinliklerinin yürütülmesi.'
+          }]
+        : [];
+
+    const defaultEduDate = roleKey === 'alumni'
+      ? (userObj?.graduationYear || userObj?.gradYear ? `${Number(userObj.graduationYear || userObj.gradYear) - 4} - ${userObj.graduationYear || userObj.gradYear}` : 'Mezun')
+      : roleKey === 'student'
+        ? (userObj?.graduationExpectedYear ? `Devam Ediyor (Tahmini ${userObj.graduationExpectedYear})` : 'Devam Ediyor')
+        : (userObj?.graduationYear ? String(userObj.graduationYear) : '');
 
     return {
-      name: currentUser?.name || '',
-      photo: currentUser?.avatar || '',
-      title: currentUser?.title || defaultTitle,
-      email: currentUser?.email || '',
-      phone: currentUser?.phone || '',
-      location: currentUser?.location || currentUser?.city || 'İstanbul, Türkiye',
-      linkedin: currentUser?.linkedin || '',
-      github: currentUser?.github || '',
-      website: currentUser?.website || '',
-      summary: currentUser?.bio || currentUser?.summary || '',
-      gpa: currentUser?.gpa ?? currentUser?.agno ?? '',
-      thesis: currentUser?.thesis || '',
-      academicProjects: '',
+      name: userObj?.name || '',
+      photo: userObj?.avatar || '',
+      title: userObj?.title || defaultTitle,
+      email: userObj?.email || '',
+      phone: userObj?.phone || '',
+      location: userObj?.location || userObj?.city || 'İstanbul, Türkiye',
+      linkedin: userObj?.linkedin || '',
+      github: userObj?.github || userObj?.orcid || '',
+      website: userObj?.website || '',
+      summary: userObj?.bio || userObj?.summary || '',
+      gpa: userObj?.gpa ?? userObj?.agno ?? '',
+      thesis: userObj?.thesis || '',
       experience: userExperiences,
       education: [
         {
           id: 1,
           institution: 'İstanbul Esenyurt Üniversitesi',
-          degree: currentUser?.department
-            ? `${currentUser?.faculty ? `${currentUser.faculty} - ` : ''}${currentUser.department}`
-            : (currentUser?.faculty || 'Bölüm / Program Bilginizi Girin'),
-          date: currentUser?.graduationYear
-            ? `${Number(currentUser.graduationYear) - 4} - ${currentUser.graduationYear}`
-            : (currentUser?.graduationExpectedYear ? `Devam Ediyor (Tahmini ${currentUser.graduationExpectedYear})` : 'Devam Ediyor'),
-          gpa: currentUser?.gpa ? `${currentUser.gpa} / 4.00` : '',
-          desc: ''
+          degree: isStaffOrAdmin
+            ? (userObj?.department || 'Lisans / Lisansüstü Öğrenim Bilginizi Girin')
+            : (userObj?.department
+                ? `${userObj?.faculty ? `${userObj.faculty} - ` : ''}${userObj.department}`
+                : (userObj?.faculty || 'Bölüm / Program Bilginizi Girin')),
+          date: defaultEduDate,
+          gpa: (roleKey === 'student' || roleKey === 'alumni') && userObj?.gpa ? `${userObj.gpa} / 4.00` : '',
+          desc: userObj?.thesis || ''
         }
       ],
-      skills: Array.isArray(currentUser?.skills) && currentUser.skills.length > 0
-        ? currentUser.skills
-        : [],
-      languages: Array.isArray(currentUser?.languages) && currentUser.languages.length > 0
-        ? currentUser.languages.map((l, i) => typeof l === 'string' ? { id: i + 1, lang: l, level: 'B2' } : { id: l.id || i + 1, lang: l.lang || l.name || 'Dil', level: l.level || 'B2' })
+      skills: Array.isArray(userObj?.skills) && userObj.skills.length > 0 ? userObj.skills : [],
+      languages: Array.isArray(userObj?.languages) && userObj.languages.length > 0
+        ? userObj.languages.map((l, i) => typeof l === 'string' ? { id: i + 1, lang: l, level: 'B2' } : { id: l.id || i + 1, lang: l.lang || l.name || 'Dil', level: l.level || 'B2' })
         : [
             { id: 1, lang: 'Türkçe', level: 'Ana Dil' },
             { id: 2, lang: 'İngilizce', level: 'B1 / B2' }
           ],
-      certificates: (currentUser?.certificates || []).map((c, i) => ({
+      certificates: (userObj?.certificates || []).map((c, i) => ({
         id: c.id || i + 1,
         name: c.name || c.title || 'Sertifika',
         issuer: c.issuer || 'İESÜ Kariyer Geliştirme Merkezi',
@@ -111,24 +456,28 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
         desc: ''
       }))
     };
-  });
-
-  // Sync to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(`iesu_cv_draft_${currentUser?.id || 'guest'}`, JSON.stringify(cvData));
-    } catch (_) {}
-    setPhotoError(false);
-  }, [cvData, currentUser?.id]);
-
-  const isMounted = useRef(true);
-  useEffect(() => {
-    return () => { isMounted.current = false; };
   }, []);
 
-  // Calculate CV Health / Completeness Score
+  const [cvData, setCvData] = useState(() => buildInitialCvData(effectiveRole, effectiveUser));
+
+  // Portal/Rol değiştiğinde ilgili rolün taslağını ve şablonunu yükle
+  useEffect(() => {
+    setSelectedTemplate(roleCfg.defaultTemplate);
+    setCvData(buildInitialCvData(effectiveRole, effectiveUser));
+  }, [effectiveRole, effectiveUser?.id, roleCfg.defaultTemplate, buildInitialCvData]);
+
+  // Role-isolated localStorage sync
+  useEffect(() => {
+    try {
+      localStorage.setItem(draftStorageKey, JSON.stringify(cvData));
+    } catch (_) {}
+  }, [cvData, draftStorageKey]);
+
+  const isMounted = useRef(true);
+  useEffect(() => () => { isMounted.current = false; }, []);
+
   const cvScore = useMemo(() => {
-    let score = 20; // base
+    let score = 20;
     if (cvData.name && cvData.name.trim().length > 3) score += 10;
     if (cvData.email && cvData.email.includes('@')) score += 10;
     if (cvData.phone && cvData.phone.length > 7) score += 10;
@@ -139,88 +488,109 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
     return Math.min(100, score);
   }, [cvData]);
 
-  // ─── HAZIR ÖZET VE ATS YETKİNLİK ŞABLONLARI ───
-  const handleAIGenerateSummary = useCallback((tone = 'professional') => {
+  // ─── ROLE GÖRE HAZIR ÖZET ŞABLONLARI (SIFIR YAPAY ZEKÂ) ───
+  const handleApplySummaryTemplate = useCallback((tone = 'professional') => {
     setIsGenerating(true);
-    const dept = cvData.title || currentUser?.department || 'İstanbul Esenyurt Üniversitesi';
+    const titleLabel = cvData.title || effectiveUser?.department || 'İstanbul Esenyurt Üniversitesi';
     const topSkills = (cvData.skills || []).slice(0, 4).join(', ');
-    const skillClause = topSkills ? `${topSkills} alanlarındaki yetkinliklerimi ` : 'akademik ve uygulamalı yetkinliklerimi ';
-    const expClause = cvData.experience?.[0]?.company
-      ? `${cvData.experience[0].company} bünyesindeki ${cvData.experience[0].role || 'proje'} deneyimimle destekleyerek `
-      : 'staj ve proje çalışmalarıyla destekleyerek ';
+    const skillClause = topSkills ? `${topSkills} alanlarındaki yetkinliklerimi ` : 'alan bilgimi ve uygulamalı yetkinliklerimi ';
+    const firstExp = cvData.experience?.[0];
 
     let summaryText = '';
-    if (tone === 'impact') {
-      summaryText = `${dept} alanında ${skillClause}${expClause}ölçülebilir sonuçlar üretmeye odaklanan bir adayım. Takım içi iş birliği, süreç iyileştirme ve zamanında teslim prensipleriyle kurumsal hedeflere doğrudan katkı sağlamayı amaçlıyorum.`;
-    } else if (tone === 'ats') {
-      summaryText = `${dept} eğitimi kapsamında ${skillClause}geliştiren, kurumsal iş akışlarına ve analitik raporlama standartlarına hızlı uyum sağlayan adayım. Staj ve tam zamanlı pozisyonlarda sürdürülebilir değer üretmek üzere aktif rol almaya hazırım.`;
+    if (effectiveRole === 'staff' || effectiveRole === 'admin') {
+      summaryText = tone === 'impact'
+        ? `İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Koordinatörlüğü bünyesinde ${titleLabel} olarak görev yapmaktayım. ${skillClause}staj/SGK denetimleri, kurumsal iş birliği protokolleri ve mezun takibi süreçlerinde ölçülebilir hizmet kalitesi üretmeye odaklanmaktayım.`
+        : `İstanbul Esenyurt Üniversitesi bünyesinde ${titleLabel} olarak öğrenci, mezun ve işveren paydaşlarına yönelik kurumsal süreçleri yürütmekteyim. Mevzuata uygunluk, zamanında raporlama ve paydaş koordinasyonu ilkeleriyle kurumsal hizmet standartlarını geliştirmeyi hedefliyorum.`;
+    } else if (effectiveRole === 'alumni') {
+      const expClause = firstExp?.company ? `${firstExp.company} bünyesindeki ${firstExp.role || 'profesyonel'} deneyimimle birleştirerek ` : 'sektörel deneyimlerimle birleştirerek ';
+      summaryText = tone === 'impact'
+        ? `İstanbul Esenyurt Üniversitesi mezunu bir profesyonel olarak ${skillClause}${expClause}kurumsal verimlilik, süreç iyileştirme ve ölçülebilir iş sonuçları üretmeye odaklanıyorum.`
+        : tone === 'ats'
+          ? `${titleLabel} alanında ${skillClause}sürdüren, çok disiplinli ekiplerde sorumluluk alan ve proje teslim standartlarına yüksek uyum gösteren deneyimli İESÜ mezunuyum.`
+          : `İstanbul Esenyurt Üniversitesi mezunu olarak ${titleLabel} alanında ${skillClause}${expClause}kurumların sürdürülebilir büyüme hedeflerine katkı sağlamayı amaçlıyorum.`;
+    } else if (effectiveRole === 'academic') {
+      summaryText = `İstanbul Esenyurt Üniversitesi bünyesinde ${titleLabel} olarak lisans/lisansüstü eğitim, bilimsel araştırma ve sanayi iş birliği projeleri yürütmekteyim. ${skillClause}ulusal ve uluslararası yayın çıktılarıyla akademik ekosisteme katkı sunmayı hedefliyorum.`;
     } else {
-      summaryText = `İstanbul Esenyurt Üniversitesi ${dept} altyapımla ${skillClause}${expClause}profesyonel iş hayatına değer katmayı hedefliyorum. Sürekli öğrenmeye açık, sorumluluk sahibi ve çözüm odaklı bir çalışma disiplinine sahibim.`;
+      const expClause = firstExp?.company ? `${firstExp.company} bünyesindeki ${firstExp.role || 'staj'} deneyimimle destekleyerek ` : 'staj, ders projeleri ve KGB etkinlikleriyle destekleyerek ';
+      summaryText = tone === 'impact'
+        ? `${titleLabel} olarak ${skillClause}${expClause}ölçülebilir sonuçlar üretmeye odaklanan bir öğrenciyim. Takım çalışması ve zamanında teslim disipliniyle staj ve junior pozisyonlarda doğrudan katkı sağlamayı hedefliyorum.`
+        : tone === 'ats'
+          ? `${titleLabel} eğitimim kapsamında ${skillClause}geliştiren, kurumsal iş akışlarına ve analitik raporlama standartlarına hızlı uyum sağlayan adayım. Zorunlu/gönüllü staj ve Ulusal Staj Programı süreçlerinde aktif rol almaya hazırım.`
+          : `İstanbul Esenyurt Üniversitesi ${titleLabel} altyapımla ${skillClause}${expClause}profesyonel iş hayatına değer katmayı hedefliyorum. Öğrenmeye açık, sorumluluk sahibi ve çözüm odaklı bir çalışma disiplinine sahibim.`;
     }
 
     setCvData(prev => ({ ...prev, summary: summaryText }));
-    toast.success('Hazır kariyer özeti şablonu uygulandı — dilediğiniz gibi düzenleyebilirsiniz.');
+    toast.success('Rolünüze uygun hazır özet şablonu uygulandı — dilediğiniz gibi düzenleyebilirsiniz.');
     if (isMounted.current) setIsGenerating(false);
-  }, [cvData.title, cvData.skills, cvData.experience, currentUser?.department]);
+  }, [cvData.title, cvData.skills, cvData.experience, effectiveRole, effectiveUser?.department]);
 
-  const evolveCVWithGeneticAlgorithms = useCallback(() => {
+  const handleApplyRecommendedSkills = useCallback(() => {
     setIsEvolving(true);
-    const department = String(cvData.title || currentUser?.department || '').toLocaleLowerCase('tr-TR');
-    let recommendedSkills = ['Proje Yönetimi', 'Analitik Raporlama', 'MS Office & Excel', 'Kurumsal İletişim', 'Problem Çözme'];
-    if (department.includes('bilgisayar') || department.includes('yazılım') || department.includes('bilişim')) {
-      recommendedSkills = ['Git & Versiyon Kontrolü', 'REST API Geliştirme', 'SQL & Veri Tabanı', 'Agile & Scrum', 'Birim Testi'];
-    } else if (department.includes('endüstri') || department.includes('makine') || department.includes('elektrik')) {
-      recommendedSkills = ['Yalın Üretim', 'Süreç Optimizasyonu', 'Kalite Yönetimi (ISO)', 'AutoCAD / CAD', 'Veri Analizi'];
-    } else if (department.includes('işletme') || department.includes('finans') || department.includes('iktisat') || department.includes('ticaret')) {
-      recommendedSkills = ['Finansal Raporlama', 'İleri Excel & Pivot', 'Bütçe Planlama', 'Müşteri İlişkileri (CRM)', 'Sunum Teknikleri'];
-    } else if (department.includes('sağlık') || department.includes('hemşire') || department.includes('fizyo') || department.includes('beslenme')) {
-      recommendedSkills = ['Hasta İletişimi', 'Klinik Dokümantasyon', 'Hijyen & Kalite Standartları', 'Ekip Koordinasyonu', 'Vaka Takibi'];
-    } else if (department.includes('mimar') || department.includes('tasarım') || department.includes('iletişim')) {
-      recommendedSkills = ['Görsel Hikâye Anlatımı', 'Portfolyo Sunumu', 'Figma / Adobe Suite', 'Kullanıcı Deneyimi', 'Proje Planlama'];
+    let recommendedSkills = [...roleCfg.suggestedSkills];
+    if (effectiveRole === 'student' || effectiveRole === 'alumni') {
+      const department = String(cvData.title || effectiveUser?.department || '').toLocaleLowerCase('tr-TR');
+      if (department.includes('bilgisayar') || department.includes('yazılım') || department.includes('bilişim')) {
+        recommendedSkills = ['Git & Versiyon Kontrolü', 'REST API Geliştirme', 'SQL & Veri Tabanı', 'Agile & Scrum', 'Birim Testi'];
+      } else if (department.includes('endüstri') || department.includes('makine') || department.includes('elektrik')) {
+        recommendedSkills = ['Yalın Üretim', 'Süreç Optimizasyonu', 'Kalite Yönetimi (ISO)', 'AutoCAD / CAD', 'Veri Analizi'];
+      } else if (department.includes('işletme') || department.includes('finans') || department.includes('iktisat') || department.includes('ticaret')) {
+        recommendedSkills = ['Finansal Raporlama', 'İleri Excel & Pivot', 'Bütçe Planlama', 'Müşteri İlişkileri (CRM)', 'Sunum Teknikleri'];
+      } else if (department.includes('sağlık') || department.includes('hemşire') || department.includes('fizyo') || department.includes('beslenme')) {
+        recommendedSkills = ['Hasta İletişimi', 'Klinik Dokümantasyon', 'Hijyen & Kalite Standartları', 'Ekip Koordinasyonu', 'Vaka Takibi'];
+      } else if (department.includes('mimar') || department.includes('tasarım') || department.includes('iletişim')) {
+        recommendedSkills = ['Görsel Hikâye Anlatımı', 'Portfolyo Sunumu', 'Figma / Adobe Suite', 'Kullanıcı Deneyimi', 'Proje Planlama'];
+      }
     }
 
     setCvData(prev => ({
       ...prev,
       skills: [...new Set([...(prev.skills || []), ...recommendedSkills])]
     }));
-    toast.success('Bölümünüze uygun kurumsal ATS yetkinlikleri eklendi.');
+    toast.success('Rolünüz ve alanınıza uygun kurumsal yetkinlikler eklendi.');
     if (isMounted.current) setIsEvolving(false);
-  }, [cvData.title, currentUser?.department]);
+  }, [cvData.title, effectiveUser?.department, effectiveRole, roleCfg.suggestedSkills]);
 
   const handleSaveToProfile = useCallback(() => {
     try {
-      localStorage.setItem(`iesu_cv_draft_${currentUser?.id || 'guest'}`, JSON.stringify(cvData));
+      localStorage.setItem(draftStorageKey, JSON.stringify(cvData));
     } catch (_) {}
 
     if (onUpdateProfile) {
       onUpdateProfile(cvData);
     } else {
       const store = useAppStore.getState();
-      if (currentUser?.id && store.setCurrentUser) {
+      if (effectiveUser?.id && store.setCurrentUser) {
         const updated = {
-          ...currentUser,
+          ...effectiveUser,
           cv: true,
-          bio: cvData.summary || currentUser.bio,
-          skills: cvData.skills?.length ? cvData.skills : currentUser.skills
+          bio: cvData.summary || effectiveUser.bio,
+          summary: cvData.summary || effectiveUser.summary,
+          phone: cvData.phone || effectiveUser.phone,
+          location: cvData.location || effectiveUser.location,
+          linkedin: cvData.linkedin || effectiveUser.linkedin,
+          skills: cvData.skills?.length ? cvData.skills : effectiveUser.skills,
+          experiences: cvData.experience?.length ? cvData.experience : effectiveUser.experiences,
+          certificates: cvData.certificates?.length ? cvData.certificates : effectiveUser.certificates
         };
         store.setCurrentUser(updated);
-        if (store.setStudents && userRole === 'student' && store.students) {
-          store.setStudents(store.students.map(s => s.id === currentUser.id ? { ...s, ...updated } : s));
-        } else if (store.setAlumni && userRole === 'alumni' && store.alumni) {
-          store.setAlumni(store.alumni.map(a => a.id === currentUser.id ? { ...a, ...updated } : a));
+        if (store.setStudents && effectiveRole === 'student' && store.students) {
+          store.setStudents(store.students.map(s => s.id === effectiveUser.id ? { ...s, ...updated } : s));
+        } else if (store.setAlumni && effectiveRole === 'alumni' && store.alumni) {
+          store.setAlumni(store.alumni.map(a => a.id === effectiveUser.id ? { ...a, ...updated } : a));
+        } else if (store.setAcademicStaff && effectiveRole === 'academic' && store.academicStaff) {
+          store.setAcademicStaff(store.academicStaff.map(a => a.id === effectiveUser.id ? { ...a, ...updated } : a));
         }
       }
     }
     toast.success('Özgeçmişiniz başarıyla kaydedildi ve profilinizle eşitlendi!');
-  }, [cvData, currentUser, userRole, onUpdateProfile]);
+  }, [cvData, effectiveUser, effectiveRole, draftStorageKey, onUpdateProfile]);
 
-  // ─── CRUD OPERATIONS ───
   const handleAddExperience = () => {
     setCvData(prev => ({
       ...prev,
       experience: [
         ...prev.experience,
-        { id: Date.now(), company: '', role: '', type: 'Zorunlu Staj', date: '2025', desc: '' }
+        { id: Date.now(), company: '', role: '', type: roleCfg.defaultExpType, date: '2026', desc: '' }
       ]
     }));
     setActiveTab('experience');
@@ -234,10 +604,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
   };
 
   const removeExperience = (id) => {
-    setCvData(prev => ({
-      ...prev,
-      experience: prev.experience.filter(exp => exp.id !== id)
-    }));
+    setCvData(prev => ({ ...prev, experience: prev.experience.filter(exp => exp.id !== id) }));
     toast.info('Deneyim kaydı silindi.');
   };
 
@@ -260,10 +627,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
   };
 
   const removeEducation = (id) => {
-    setCvData(prev => ({
-      ...prev,
-      education: prev.education.filter(edu => edu.id !== id)
-    }));
+    setCvData(prev => ({ ...prev, education: prev.education.filter(edu => edu.id !== id) }));
     toast.info('Eğitim kaydı silindi.');
   };
 
@@ -272,7 +636,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
     if (trimmed && !cvData.skills.includes(trimmed)) {
       setCvData(prev => ({ ...prev, skills: [...prev.skills, trimmed] }));
       setNewSkill('');
-      toast.success(`'${trimmed}' yeteneği eklendi.`);
+      toast.success(`'${trimmed}' yetkinliği eklendi.`);
     }
   };
 
@@ -302,7 +666,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
       ...prev,
       certificates: [
         ...prev.certificates,
-        { id: Date.now(), name: '', issuer: '', date: '2025', desc: '' }
+        { id: Date.now(), name: '', issuer: '', date: '2026', desc: '' }
       ]
     }));
     setActiveTab('certificates');
@@ -316,107 +680,134 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
   };
 
   const removeCertificate = (id) => {
-    setCvData(prev => ({
-      ...prev,
-      certificates: prev.certificates.filter(cert => cert.id !== id)
-    }));
-    toast.info('Sertifika kaydı silindi.');
+    setCvData(prev => ({ ...prev, certificates: prev.certificates.filter(cert => cert.id !== id) }));
+    toast.info('Belge kaydı silindi.');
   };
 
+  const templateAccentText =
+    selectedTemplate === 'executive' ? 'text-emerald-800' :
+    selectedTemplate === 'staff_official' ? 'text-indigo-800' :
+    selectedTemplate === 'ats' ? 'text-slate-900' : 'text-[#990000]';
+
+  const templateAccentBorder =
+    selectedTemplate === 'executive' ? 'border-emerald-700' :
+    selectedTemplate === 'staff_official' ? 'border-indigo-700' :
+    selectedTemplate === 'ats' ? 'border-slate-800' : 'border-[#990000]';
+
+  const templateTopBar =
+    selectedTemplate === 'executive' ? 'border-t-8 border-t-emerald-800' :
+    selectedTemplate === 'staff_official' ? 'border-t-8 border-t-indigo-800' :
+    selectedTemplate === 'ats' ? 'border-t-4 border-t-slate-900' : 'border-t-8 border-t-[#990000]';
+
+  const templateNameLabel =
+    selectedTemplate === 'modern' ? 'Modern İESÜ' :
+    selectedTemplate === 'ats' ? 'ATS Standart' :
+    selectedTemplate === 'staff_official' ? 'Kurumsal İdari' : 'Mezun Zümrüt';
+
+  const effectiveStaffPerms = useMemo(() => {
+    if (effectiveRole !== 'staff') return [];
+    return resolveStaffPermissions(effectiveUser);
+  }, [effectiveRole, effectiveUser]);
+
   return (
-    <div className="w-full bg-slate-50 min-h-screen pb-28 font-sans">
-      {/* ─── HEADER ─── */}
-      <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 px-4 sm:px-8 flex items-center justify-between shadow-xs hide-on-print">
-        <div className="flex items-center gap-3.5 shrink-0">
-          <button
-            onClick={() => setView && setView(backTarget)}
-            className="w-9 h-9 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 flex items-center justify-center text-slate-700 hover:text-[#990000] transition cursor-pointer shadow-2xs group shrink-0"
-            title="Geri Dön"
-          >
-            <ChevronLeft size={18} className="group-hover:-translate-x-0.5 transition-transform" />
-          </button>
-          <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={() => setView && setView(backTarget)}>
-            <Logo className="h-8 w-auto text-[#990000]" />
-            <div className="hidden sm:block text-left">
-              <h1 className="font-black text-slate-900 text-sm sm:text-base leading-tight">Akıllı CV Stüdyosu</h1>
-              <p className="text-[10px] font-bold text-[#990000] uppercase tracking-wider">İESÜ Kariyer Geliştirme Koordinatörlüğü • ATS Uyumlu Özgeçmiş</p>
+    <div className={`w-full ${embedded ? 'bg-transparent' : 'bg-slate-50 dark:bg-[#0b1120] min-h-screen pb-28'} font-sans`}>
+      {/* ─── HEADER (Only when standalone) ─── */}
+      {!embedded && (
+        <header className="h-16 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 px-4 sm:px-8 flex items-center justify-between shadow-xs hide-on-print">
+          <div className="flex items-center gap-3.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setView && setView(backTarget)}
+              className="w-9 h-9 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition cursor-pointer shadow-2xs group shrink-0"
+              title="Geri Dön"
+            >
+              <ChevronLeft size={18} className="group-hover:-translate-x-0.5 transition-transform" />
+            </button>
+            <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={() => setView && setView(backTarget)}>
+              <Logo color={roleCfg.logoColor} className="h-8 w-auto" />
+              <div className="hidden sm:block text-left">
+                <h1 className="font-black text-slate-900 dark:text-white text-sm sm:text-base leading-tight">{roleCfg.pageTitle}</h1>
+                <p className={`text-[10px] font-bold uppercase tracking-wider ${roleCfg.accentText}`}>{roleCfg.pageSubtitle}</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* CV Completeness Score Badge & Top Profile */}
-        <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
-            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wide">CV Doluluk</span>
-            <div className="w-16 h-2 bg-emerald-200 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-600 rounded-full transition-all duration-500" style={{ width: `${cvScore}%` }} />
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-3 py-1.5 rounded-full">
+              <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide">Doluluk</span>
+              <div className="w-16 h-2 bg-emerald-200 dark:bg-emerald-900 rounded-full overflow-hidden">
+                <div className="h-full bg-emerald-600 rounded-full transition-all duration-500" style={{ width: `${cvScore}%` }} />
+              </div>
+              <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 font-mono">%{cvScore}</span>
             </div>
-            <span className="text-xs font-black text-emerald-700 font-mono">%{cvScore}</span>
-          </div>
 
-          <TopProfileMenu currentUser={currentUser} userRole={userRole || 'student'} setView={setView} setSelectedUserId={setSelectedUserId} />
-        </div>
-      </header>
+            <TopProfileMenu currentUser={effectiveUser} userRole={effectiveRole} setView={setView} setSelectedUserId={setSelectedUserId} />
+          </div>
+        </header>
+      )}
 
       {/* ─── ACTION TOOLBAR ─── */}
-      <div className="bg-white border-b border-slate-200 px-4 sm:px-8 py-3 sticky top-16 z-30 shadow-2xs hide-on-print">
+      <div className={`bg-white dark:bg-[#131c31] border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 ${embedded ? 'rounded-2xl border mb-5' : 'sticky top-16 z-30 shadow-2xs'} hide-on-print`}>
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Mobile View Switcher & Template Select */}
-          <div className="flex items-center gap-2">
-            {/* Mobile View Toggle */}
-            <div className="flex lg:hidden bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-bold">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex lg:hidden bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
               <button
+                type="button"
                 onClick={() => setMobileViewMode('editor')}
-                className={`px-3 py-1.5 rounded-lg transition ${mobileViewMode === 'editor' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}`}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${mobileViewMode === 'editor' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'}`}
               >
                 <Edit3 size={13} className="inline mr-1" /> Düzenle
               </button>
               <button
+                type="button"
                 onClick={() => setMobileViewMode('preview')}
-                className={`px-3 py-1.5 rounded-lg transition ${mobileViewMode === 'preview' ? 'bg-white text-[#990000] shadow-xs' : 'text-slate-600'}`}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${mobileViewMode === 'preview' ? `bg-white dark:bg-slate-900 ${roleCfg.accentText} shadow-xs` : 'text-slate-600 dark:text-slate-400'}`}
               >
                 <Eye size={13} className="inline mr-1" /> Önizleme
               </button>
             </div>
 
-            {/* Template Selector */}
-            <div className="flex items-center gap-1.5 bg-slate-50 p-1 rounded-xl border border-slate-200 text-xs">
+            <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs overflow-x-auto no-scrollbar">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1.5 hidden sm:inline">Şablon:</span>
-              <button
-                onClick={() => setSelectedTemplate('modern')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${selectedTemplate === 'modern' ? 'bg-white text-[#990000] shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
-              >
-                Modern İESÜ
-              </button>
-              <button
-                onClick={() => setSelectedTemplate('ats')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${selectedTemplate === 'ats' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
-              >
-                ATS Minimal
-              </button>
-              <button
-                onClick={() => setSelectedTemplate('executive')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${selectedTemplate === 'executive' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
-              >
-                Mezun Zümrüt
-              </button>
+              {[
+                { id: 'modern', label: 'Modern İESÜ', activeClass: 'text-[#990000] dark:text-rose-400' },
+                { id: 'ats', label: 'ATS Standart', activeClass: 'text-slate-900 dark:text-white' },
+                { id: 'executive', label: 'Mezun Zümrüt', activeClass: 'text-emerald-800 dark:text-emerald-400' },
+                { id: 'staff_official', label: 'Kurumsal İdari', activeClass: 'text-indigo-800 dark:text-indigo-300' }
+              ].map(tpl => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setSelectedTemplate(tpl.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                    selectedTemplate === tpl.id
+                      ? `bg-white dark:bg-slate-900 ${tpl.activeClass} shadow-xs`
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {tpl.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Right: Export & Save Buttons */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowEuroPassModal(true)}
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-[#003399] hover:bg-[#002266] text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer"
-              title="EuroPass JSON-LD & Bologna Diploma Eki"
-            >
-              <Award size={14} className="text-amber-300" />
-              <span className="hidden sm:inline">EuroPass İhracı</span>
-            </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            {roleCfg.showEuroPass && (
+              <button
+                type="button"
+                onClick={() => setShowEuroPassModal(true)}
+                className="px-3 py-2 rounded-xl text-xs font-bold bg-[#003399] hover:bg-[#002266] text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                title="EuroPass JSON-LD & Bologna Diploma Eki"
+              >
+                <Award size={14} className="text-amber-300" />
+                <span className="hidden sm:inline">EuroPass</span>
+              </button>
+            )}
 
             <button
+              type="button"
               onClick={() => window.print()}
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition flex items-center gap-1.5 cursor-pointer"
               title="Yazdır"
             >
               <Printer size={14} />
@@ -424,8 +815,9 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
             </button>
 
             <button
+              type="button"
               onClick={() => {
-                const fileName = `${cvData.name || 'Ozgecmisim'}_CV.pdf`;
+                const fileName = `${cvData.name || 'Ozgecmisim'}_${effectiveRole === 'staff' ? 'Hizmet_Ozgecmisi' : 'CV'}.pdf`;
                 if (mobileViewMode === 'editor' && typeof window !== 'undefined' && window.innerWidth < 1024) {
                   setMobileViewMode('preview');
                   setTimeout(() => exportPDF('cv-print-area', fileName), 180);
@@ -433,7 +825,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                   exportPDF('cv-print-area', fileName);
                 }
               }}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#990000] hover:bg-red-800 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer ${roleCfg.accentBg}`}
               title="Yüksek Çözünürlüklü PDF İndir"
             >
               <Download size={14} />
@@ -441,6 +833,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
             </button>
 
             <button
+              type="button"
               onClick={handleSaveToProfile}
               className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer"
               title="Profil ile eşitle ve kaydet"
@@ -453,30 +846,31 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
       </div>
 
       {/* ─── MAIN DUAL PANEL WORKSPACE ─── */}
-      <main className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+      <main className={`${embedded ? 'p-0' : 'max-w-7xl mx-auto p-4 sm:p-6 lg:p-8'}`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* ══════════ LEFT COLUMN: INTERACTIVE CV EDITOR ══════════ */}
-          <div className={`lg:col-span-5 space-y-6 ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
-            
+          <div className={`lg:col-span-5 space-y-5 ${mobileViewMode === 'preview' ? 'hidden lg:block' : 'block'}`}>
+
             {/* Editor Tab Navigation */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-xs flex items-center gap-1 overflow-x-auto">
+            <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-1.5 shadow-xs flex items-center gap-1 overflow-x-auto no-scrollbar">
               {[
-                { id: 'personal', label: 'Kişisel', icon: <User size={13} /> },
-                { id: 'summary', label: 'Özet (AI)', icon: <Sparkles size={13} /> },
-                { id: 'experience', label: 'Deneyim', icon: <Briefcase size={13} /> },
-                { id: 'education', label: 'Eğitim', icon: <GraduationCap size={13} /> },
-                { id: 'skills', label: 'Yetenekler', icon: <Dna size={13} /> },
-                { id: 'languages', label: 'Diller', icon: <Globe size={13} /> },
-                { id: 'certificates', label: 'Sertifikalar', icon: <Award size={13} /> }
+                { id: 'personal', label: roleCfg.tabLabels.personal, icon: <User size={13} /> },
+                { id: 'summary', label: roleCfg.tabLabels.summary, icon: <FileText size={13} /> },
+                { id: 'experience', label: roleCfg.tabLabels.experience, icon: <Briefcase size={13} /> },
+                { id: 'education', label: roleCfg.tabLabels.education, icon: <GraduationCap size={13} /> },
+                { id: 'skills', label: roleCfg.tabLabels.skills, icon: <Dna size={13} /> },
+                { id: 'languages', label: roleCfg.tabLabels.languages, icon: <Globe size={13} /> },
+                { id: 'certificates', label: roleCfg.tabLabels.certificates, icon: <Award size={13} /> }
               ].map(tab => (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                     activeTab === tab.id
-                      ? 'bg-red-50 text-[#990000] border border-red-200 shadow-2xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? `${roleCfg.accentSoft} border shadow-2xs`
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {tab.icon} {tab.label}
@@ -484,191 +878,193 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
               ))}
             </div>
 
-            {/* TAB CONTENT: 1. Kişisel & İletişim */}
+            {/* TAB 1: Kişisel & İletişim */}
             {activeTab === 'personal' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <User size={16} className="text-[#990000]" /> Kişisel & İletişim Bilgileri
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 animate-fade-in text-left">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <User size={16} className={roleCfg.accentText} /> {roleCfg.tabLabels.personal} & İletişim
                   </h3>
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Adım 1 / 7</span>
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">Ad Soyad *</label>
+                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">Ad Soyad *</label>
                     <input
                       type="text"
                       value={cvData.name}
                       onChange={e => setCvData({ ...cvData, name: e.target.value })}
                       placeholder="Adınız ve Soyadınız"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"
+                      className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">Profesyonel Unvan / Pozisyon *</label>
+                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">
+                      {effectiveRole === 'staff' || effectiveRole === 'admin' ? 'Kurumsal Görev Unvanı / Birim *' : 'Profesyonel Unvan / Pozisyon *'}
+                    </label>
                     <input
                       type="text"
                       value={cvData.title}
                       onChange={e => setCvData({ ...cvData, title: e.target.value })}
-                      placeholder="Örn: Bilgisayar Mühendisliği Mezunu | Frontend Developer"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"
+                      placeholder={roleCfg.placeholders.title}
+                      className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">E-posta Adresi *</label>
+                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">E-posta Adresi *</label>
                       <input
                         type="email"
                         value={cvData.email}
                         onChange={e => setCvData({ ...cvData, email: e.target.value })}
                         placeholder="ad@esenyurt.edu.tr"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"
+                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">Telefon Numarası *</label>
+                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">Telefon / Dahili *</label>
                       <input
                         type="tel"
                         value={cvData.phone}
                         onChange={e => setCvData({ ...cvData, phone: e.target.value })}
                         placeholder="+90 5xx xxx xx xx"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"
+                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">Şehir / Konum</label>
+                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">Şehir / Konum</label>
                       <input
                         type="text"
                         value={cvData.location}
                         onChange={e => setCvData({ ...cvData, location: e.target.value })}
                         placeholder="İstanbul, Türkiye"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"
+                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">LinkedIn Profili</label>
+                      <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">LinkedIn Profili</label>
                       <input
                         type="text"
                         value={cvData.linkedin}
                         onChange={e => setCvData({ ...cvData, linkedin: e.target.value })}
                         placeholder="linkedin.com/in/profiliniz"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"
+                        className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">GitHub / Portfolyo Web Sitesi</label>
+                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">{roleCfg.placeholders.extraLinkLabel}</label>
                     <input
                       type="text"
                       value={cvData.github}
                       onChange={e => setCvData({ ...cvData, github: e.target.value })}
-                      placeholder="github.com/kullaniciadi veya portfolyo adresi"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none"
+                      placeholder={roleCfg.placeholders.extraLinkPlaceholder}
+                      className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none"
                     />
                   </div>
                 </div>
               </div>
             )}
 
-            {/* TAB CONTENT: 2. Profesyonel Kariyer Özeti */}
+            {/* TAB 2: Kariyer / Görev Özeti */}
             {activeTab === 'summary' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-[#990000]" /> Profesyonel Kariyer Özeti
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 animate-fade-in text-left">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <FileText size={16} className={roleCfg.accentText} /> {roleCfg.sectionTitles.summary}
                   </h3>
-                  <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
                     Hazır Şablonlar
                   </span>
                 </div>
 
-                {/* Hazır Şablon Butonları */}
-                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2">
-                  <p className="text-[11px] font-bold text-slate-800">
-                    Tek Tıkla Hazır Kariyer Özeti Şablonu Uygula:
+                <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 rounded-xl space-y-2">
+                  <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                    Rolünüze Özel Hazır Özet Şablonu Uygula:
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => handleAIGenerateSummary('professional')}
+                      onClick={() => handleApplySummaryTemplate('professional')}
                       disabled={isGenerating}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-purple-800 hover:bg-purple-100 border border-purple-200 transition cursor-pointer shadow-2xs flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer shadow-2xs flex items-center gap-1"
                     >
-                      <Sparkles size={12} className={isGenerating ? 'animate-spin' : ''} />
-                      Profesyonel & Net
+                      <Sparkles size={12} /> Profesyonel & Net
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleAIGenerateSummary('impact')}
+                      onClick={() => handleApplySummaryTemplate('impact')}
                       disabled={isGenerating}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer shadow-2xs flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 transition cursor-pointer shadow-2xs flex items-center gap-1"
                     >
-                      <Award size={12} />
-                      Etki & Sonuç Odaklı
+                      <Award size={12} /> Sonuç Odaklı
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleAIGenerateSummary('ats')}
-                      disabled={isGenerating}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer shadow-2xs flex items-center gap-1"
-                    >
-                      <Dna size={12} />
-                      ATS Filtresi Uyumlu
-                    </button>
+                    {(effectiveRole === 'student' || effectiveRole === 'alumni') && (
+                      <button
+                        type="button"
+                        onClick={() => handleApplySummaryTemplate('ats')}
+                        disabled={isGenerating}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 transition cursor-pointer shadow-2xs flex items-center gap-1"
+                      >
+                        <Dna size={12} /> ATS Uyumlu
+                      </button>
+                    )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-slate-600 block mb-1 uppercase tracking-wide">
-                    Özet Metniniz (İstediğiniz gibi düzenleyebilirsiniz):
+                  <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1 uppercase tracking-wide">
+                    Özet Metniniz:
                   </label>
                   <textarea
                     rows={5}
                     value={cvData.summary}
                     onChange={e => setCvData({ ...cvData, summary: e.target.value })}
-                    placeholder="Kendinizi, kariyer hedeflerinizi ve güçlü yetkinliklerinizi özetleyen profesyonel metin..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#990000] outline-none leading-relaxed"
+                    placeholder={roleCfg.placeholders.summary}
+                    className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 outline-none leading-relaxed"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">İpucu: 2-3 cümlelik net ve somut özetler İK inceleme oranını %40 artırır.</p>
+                  <p className="text-[11px] text-slate-400 mt-1">İpucu: 2-3 cümlelik somut ve net özetler belge okunabilirliğini önemli ölçüde artırır.</p>
                 </div>
               </div>
             )}
 
-            {/* TAB CONTENT: 3. Deneyim & Staj */}
+            {/* TAB 3: Deneyim / Staj / Görevler */}
             {activeTab === 'experience' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <Briefcase size={16} className="text-[#990000]" /> İş & Staj Deneyimleri
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 animate-fade-in text-left">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <Briefcase size={16} className={roleCfg.accentText} /> {roleCfg.sectionTitles.experience}
                   </h3>
                   <button
+                    type="button"
                     onClick={handleAddExperience}
-                    className="px-3 py-1.5 rounded-xl bg-red-50 text-[#990000] hover:bg-red-100 text-xs font-bold border border-red-200 transition cursor-pointer flex items-center gap-1"
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1 ${roleCfg.accentSoft}`}
                   >
-                    <Plus size={13} /> Yeni Deneyim Ekle
+                    <Plus size={13} /> Yeni Kayıt Ekle
                   </button>
                 </div>
 
                 {cvData.experience.length === 0 ? (
                   <div className="text-center py-8 text-slate-400 text-xs">
-                    Henüz iş veya staj deneyimi eklenmedi. "Yeni Deneyim Ekle" butonuna tıklayın.
+                    Henüz kayıt eklenmedi. &ldquo;Yeni Kayıt Ekle&rdquo; butonuna tıklayarak deneyim ekleyin.
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {cvData.experience.map((exp, index) => (
-                      <div key={exp.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 relative group hover:border-slate-300 transition space-y-3">
+                      <div key={exp.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 relative space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Deneyim #{index + 1}</span>
+                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Kayıt #{index + 1}</span>
                           <button
+                            type="button"
                             onClick={() => removeExperience(exp.id)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                            className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-rose-950/50 transition cursor-pointer"
                             title="Sil"
                           >
                             <Trash2 size={14} />
@@ -680,15 +1076,15 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                             type="text"
                             value={exp.role}
                             onChange={e => updateExperience(exp.id, 'role', e.target.value)}
-                            placeholder="Pozisyon (Örn: Yazılım Stajyeri)"
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                            placeholder={roleCfg.placeholders.expRole}
+                            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                           />
                           <input
                             type="text"
                             value={exp.company}
                             onChange={e => updateExperience(exp.id, 'company', e.target.value)}
-                            placeholder="Kurum / Şirket Adı"
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                            placeholder={roleCfg.placeholders.expCompany}
+                            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                           />
                         </div>
 
@@ -697,19 +1093,17 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                             type="text"
                             value={exp.date}
                             onChange={e => updateExperience(exp.id, 'date', e.target.value)}
-                            placeholder="Tarih (Örn: Temmuz 2025 - Eylül 2025)"
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                            placeholder={roleCfg.placeholders.expDate}
+                            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                           />
                           <select
                             value={exp.type}
                             onChange={e => updateExperience(exp.id, 'type', e.target.value)}
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                           >
-                            <option value="Zorunlu Staj">Zorunlu Staj</option>
-                            <option value="Gönüllü Staj">Gönüllü Staj</option>
-                            <option value="Tam Zamanlı">Tam Zamanlı</option>
-                            <option value="Yarı Zamanlı (Part-Time)">Yarı Zamanlı (Part-Time)</option>
-                            <option value="Proje Bazlı / Serbest">Proje Bazlı / Serbest</option>
+                            {roleCfg.expTypes.map(opt => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
                           </select>
                         </div>
 
@@ -717,8 +1111,8 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                           rows={2}
                           value={exp.desc}
                           onChange={e => updateExperience(exp.id, 'desc', e.target.value)}
-                          placeholder="Üstlendiğiniz temel görevler ve elde ettiğiniz başarılar..."
-                          className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-xs font-semibold focus:border-[#990000] outline-none leading-relaxed"
+                          placeholder={roleCfg.placeholders.expDesc}
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-xs font-semibold text-slate-900 dark:text-white outline-none leading-relaxed"
                         />
                       </div>
                     ))}
@@ -727,16 +1121,17 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
               </div>
             )}
 
-            {/* TAB CONTENT: 4. Eğitim */}
+            {/* TAB 4: Eğitim */}
             {activeTab === 'education' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <GraduationCap size={16} className="text-[#990000]" /> Eğitim Bilgileri
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 animate-fade-in text-left">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <GraduationCap size={16} className={roleCfg.accentText} /> {roleCfg.sectionTitles.education}
                   </h3>
                   <button
+                    type="button"
                     onClick={handleAddEducation}
-                    className="px-3 py-1.5 rounded-xl bg-red-50 text-[#990000] hover:bg-red-100 text-xs font-bold border border-red-200 transition cursor-pointer flex items-center gap-1"
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1 ${roleCfg.accentSoft}`}
                   >
                     <Plus size={13} /> Yeni Eğitim Ekle
                   </button>
@@ -744,13 +1139,14 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
 
                 <div className="space-y-4">
                   {cvData.education.map((edu, index) => (
-                    <div key={edu.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 relative group hover:border-slate-300 transition space-y-3">
+                    <div key={edu.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 relative space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Eğitim #{index + 1}</span>
                         {cvData.education.length > 1 && (
                           <button
+                            type="button"
                             onClick={() => removeEducation(edu.id)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                            className="p-1 rounded-lg text-slate-400 hover:text-red-600 transition cursor-pointer"
                             title="Sil"
                           >
                             <Trash2 size={14} />
@@ -764,14 +1160,14 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                           value={edu.institution}
                           onChange={e => updateEducation(edu.id, 'institution', e.target.value)}
                           placeholder="Üniversite / Kurum Adı"
-                          className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                         />
                         <input
                           type="text"
                           value={edu.degree}
                           onChange={e => updateEducation(edu.id, 'degree', e.target.value)}
-                          placeholder="Fakülte - Bölüm"
-                          className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                          placeholder={roleCfg.placeholders.eduDegree}
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                         />
                       </div>
 
@@ -781,14 +1177,14 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                           value={edu.date}
                           onChange={e => updateEducation(edu.id, 'date', e.target.value)}
                           placeholder="Tarih (Örn: 2022 - 2026)"
-                          className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                         />
                         <input
                           type="text"
                           value={edu.gpa || ''}
                           onChange={e => updateEducation(edu.id, 'gpa', e.target.value)}
-                          placeholder="AGNO / Ortalama (Örn: 3.42 / 4.00)"
-                          className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                          placeholder={effectiveRole === 'staff' || effectiveRole === 'admin' ? 'Derece (Lisans / Y. Lisans)' : 'AGNO / Ortalama (Örn: 3.42 / 4.00)'}
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                         />
                       </div>
 
@@ -796,8 +1192,8 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                         type="text"
                         value={edu.desc || ''}
                         onChange={e => updateEducation(edu.id, 'desc', e.target.value)}
-                        placeholder="Bitirme Projesi / Tez veya Özel Akademik Başarı"
-                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                        placeholder={roleCfg.placeholders.eduDesc}
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                       />
                     </div>
                   ))}
@@ -805,68 +1201,63 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
               </div>
             )}
 
-            {/* TAB CONTENT: 5. Yetenekler & ATS Optimizasyonu */}
+            {/* TAB 5: Yetkinlikler */}
             {activeTab === 'skills' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <Dna size={16} className="text-indigo-600" /> Yetkinlikler & Araçlar
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 animate-fade-in text-left">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <Dna size={16} className={roleCfg.accentText} /> {roleCfg.sectionTitles.skills}
                   </h3>
                   <button
-                    onClick={evolveCVWithGeneticAlgorithms}
+                    type="button"
+                    onClick={handleApplyRecommendedSkills}
                     disabled={isEvolving}
-                    className="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold border border-indigo-200 transition cursor-pointer flex items-center gap-1.5"
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${roleCfg.accentSoft}`}
                   >
                     <Sparkles size={13} className={isEvolving ? 'animate-spin' : ''} />
-                    ATS Optimize Et
+                    Önerilenleri Ekle
                   </button>
                 </div>
 
-                {/* Add New Skill Input */}
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={newSkill}
                     onChange={e => setNewSkill(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddSkill())}
-                    placeholder="Yetenek ekleyin (Örn: React, Python, SQL) ve Enter'a basın"
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold focus:bg-white focus:border-indigo-600 outline-none"
+                    placeholder="Yetkinlik ekleyin ve Enter'a basın"
+                    className="flex-1 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                   />
                   <button
+                    type="button"
                     onClick={handleAddSkill}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                    className={`px-4 py-2 text-white rounded-xl text-xs font-bold transition cursor-pointer ${roleCfg.accentBg}`}
                   >
                     Ekle
                   </button>
                 </div>
 
-                {/* Active Skills Badges */}
                 <div className="flex flex-wrap gap-2 pt-2">
                   {cvData.skills.map((skill, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 hover:border-red-300 transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition"
                     >
                       {skill}
-                      <button
-                        onClick={() => handleRemoveSkill(skill)}
-                        className="text-slate-400 hover:text-red-600 cursor-pointer"
-                      >
-                        ×
-                      </button>
+                      <button type="button" onClick={() => handleRemoveSkill(skill)} className="text-slate-400 hover:text-red-600 cursor-pointer">×</button>
                     </span>
                   ))}
                 </div>
 
-                {/* Suggested Common Skills */}
-                <div className="pt-3 border-t border-slate-100">
-                  <p className="text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-wider">Hızlı Öneri Yetenekler (Tıklayıp Ekleyin):</p>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <p className="text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-wider">Rolünüze Uygun Hızlı Yetkinlikler:</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {['Figma', 'Node.js', 'TypeScript', 'Docker', 'REST API', 'PostgreSQL', 'Problem Çözme', 'Proje Yönetimi', 'Veri Analizi'].filter(s => !cvData.skills.includes(s)).map((sug, i) => (
+                    {roleCfg.suggestedSkills.filter(s => !cvData.skills.includes(s)).map((sug, i) => (
                       <button
                         key={i}
+                        type="button"
                         onClick={() => setCvData(prev => ({ ...prev, skills: [...prev.skills, sug] }))}
-                        className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-bold transition cursor-pointer"
                       >
                         + {sug}
                       </button>
@@ -876,12 +1267,12 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
               </div>
             )}
 
-            {/* TAB CONTENT: 6. Diller */}
+            {/* TAB 6: Diller */}
             {activeTab === 'languages' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <Globe size={16} className="text-[#990000]" /> Yabancı Diller
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 animate-fade-in text-left">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <Globe size={16} className={roleCfg.accentText} /> {roleCfg.sectionTitles.languages}
                   </h3>
                 </div>
 
@@ -891,12 +1282,12 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                     value={newLang}
                     onChange={e => setNewLang(e.target.value)}
                     placeholder="Dil adı (Örn: İngilizce, Almanca)"
-                    className="sm:col-span-6 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:bg-white outline-none"
+                    className="sm:col-span-6 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                   />
                   <select
                     value={newLangLevel}
                     onChange={e => setNewLangLevel(e.target.value)}
-                    className="sm:col-span-4 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:bg-white outline-none"
+                    className="sm:col-span-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                   >
                     <option value="Ana Dil">Ana Dil</option>
                     <option value="C2 (Yetkin / İleri)">C2 (Yetkin / İleri)</option>
@@ -906,6 +1297,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                     <option value="A2 (Temel Düzey)">A2 (Temel Düzey)</option>
                   </select>
                   <button
+                    type="button"
                     onClick={handleAddLanguage}
                     className="sm:col-span-2 px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
                   >
@@ -915,12 +1307,13 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
 
                 <div className="space-y-2 pt-2">
                   {cvData.languages.map(lang => (
-                    <div key={lang.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div key={lang.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                       <div>
-                        <span className="text-xs font-black text-slate-900">{lang.lang}</span>
-                        <span className="text-[11px] text-slate-500 ml-2">({lang.level})</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">{lang.lang}</span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-2">({lang.level})</span>
                       </div>
                       <button
+                        type="button"
                         onClick={() => handleRemoveLanguage(lang.id)}
                         className="p-1 rounded-lg text-slate-400 hover:text-red-600 transition cursor-pointer"
                         title="Sil"
@@ -933,38 +1326,40 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
               </div>
             )}
 
-            {/* TAB CONTENT: 7. Sertifikalar */}
+            {/* TAB 7: Sertifikalar / Hizmet İçi Belgeler */}
             {activeTab === 'certificates' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <Award size={16} className="text-[#990000]" /> Sertifikalar & Lisanslar
+              <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 animate-fade-in text-left">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <h3 className="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <Award size={16} className={roleCfg.accentText} /> {roleCfg.sectionTitles.certificates}
                   </h3>
                   <button
+                    type="button"
                     onClick={handleAddCertificate}
-                    className="px-3 py-1.5 rounded-xl bg-red-50 text-[#990000] hover:bg-red-100 text-xs font-bold border border-red-200 transition cursor-pointer flex items-center gap-1"
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1 ${roleCfg.accentSoft}`}
                   >
-                    <Plus size={13} /> Sertifika Ekle
+                    <Plus size={13} /> Belge Ekle
                   </button>
                 </div>
 
                 {cvData.certificates.length === 0 ? (
                   <div className="text-center py-8 text-slate-400 text-xs">
-                    Henüz sertifika eklenmedi. "Sertifika Ekle" butonuna tıklayın.
+                    Henüz belge eklenmedi. &ldquo;Belge Ekle&rdquo; butonuna tıklayın.
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {cvData.certificates.map(cert => (
-                      <div key={cert.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 relative space-y-2">
+                      <div key={cert.id} className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 space-y-2">
                         <div className="flex items-center justify-between">
                           <input
                             type="text"
                             value={cert.name}
                             onChange={e => updateCertificate(cert.id, 'name', e.target.value)}
-                            placeholder="Sertifika Başlığı"
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold focus:border-[#990000] outline-none"
+                            placeholder="Sertifika / Belge Başlığı"
+                            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                           />
                           <button
+                            type="button"
                             onClick={() => removeCertificate(cert.id)}
                             className="p-1.5 ml-2 text-slate-400 hover:text-red-600 transition cursor-pointer"
                             title="Sil"
@@ -978,14 +1373,14 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                             value={cert.issuer}
                             onChange={e => updateCertificate(cert.id, 'issuer', e.target.value)}
                             placeholder="Veren Kurum"
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1 text-xs font-semibold focus:border-[#990000] outline-none"
+                            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                           />
                           <input
                             type="text"
                             value={cert.date}
                             onChange={e => updateCertificate(cert.id, 'date', e.target.value)}
-                            placeholder="Tarih (Örn: 2025)"
-                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1 text-xs font-semibold focus:border-[#990000] outline-none"
+                            placeholder="Tarih (Örn: 2026)"
+                            className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1 text-xs font-semibold text-slate-900 dark:text-white outline-none"
                           />
                         </div>
                       </div>
@@ -994,90 +1389,60 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                 )}
               </div>
             )}
-
           </div>
 
           {/* ══════════ RIGHT COLUMN: LIVE A4 PREVIEW ══════════ */}
           <div className={`lg:col-span-7 flex flex-col items-center ${mobileViewMode === 'editor' ? 'hidden lg:flex' : 'flex'}`}>
-            
-            <div className="w-full flex items-center justify-between text-xs text-slate-500 font-bold mb-3 px-2">
+            <div className="w-full flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-bold mb-3 px-2">
               <span className="flex items-center gap-1.5">
-                <FileText size={14} className="text-[#990000]" /> A4 Canlı Önizleme ({selectedTemplate === 'modern' ? 'Modern İESÜ' : selectedTemplate === 'ats' ? 'ATS Standart' : 'Mezun Zümrüt'})
+                <FileText size={14} className={roleCfg.accentText} /> A4 Canlı Önizleme ({templateNameLabel})
               </span>
               <span className="text-[11px] text-slate-400 font-mono">210mm × 297mm</span>
             </div>
 
-            {/* The Actual A4 CV Document */}
             <div className="w-full overflow-x-auto pb-8 flex justify-center">
-              <div 
-                id="cv-print-area" 
-                className={`bg-white w-[210mm] min-h-[297mm] shadow-2xl p-10 sm:p-12 relative text-slate-800 rounded-md border border-slate-200 text-left transition-all ${
-                  selectedTemplate === 'executive' ? 'border-t-8 border-t-emerald-800' : selectedTemplate === 'ats' ? 'border-t-4 border-t-slate-900' : 'border-t-8 border-t-[#990000]'
-                }`}
+              <div
+                id="cv-print-area"
+                className={`bg-white w-[210mm] min-h-[297mm] shadow-2xl p-10 sm:p-12 relative text-slate-800 rounded-md border border-slate-200 text-left transition-all ${templateTopBar}`}
               >
-                {/* ═══ CV HEADER ═══ */}
                 <header className="border-b-2 border-slate-800 pb-6 mb-6 flex justify-between items-start gap-4">
                   <div className="flex-1">
                     <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight uppercase leading-tight">
                       {cvData.name || 'Ad Soyad'}
                     </h1>
-                    <p className={`text-sm font-bold mt-1 ${selectedTemplate === 'executive' ? 'text-emerald-800' : selectedTemplate === 'ats' ? 'text-slate-700' : 'text-[#990000]'}`}>
+                    <p className={`text-sm font-bold mt-1 ${templateAccentText}`}>
                       {cvData.title || 'Profesyonel Unvan'}
                     </p>
-                    
+
                     <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 text-xs text-slate-600 font-medium">
-                      {cvData.email && (
-                        <span className="flex items-center gap-1"><Mail size={12} className="text-slate-400"/> {cvData.email}</span>
-                      )}
-                      {cvData.phone && (
-                        <span className="flex items-center gap-1"><Phone size={12} className="text-slate-400"/> {cvData.phone}</span>
-                      )}
-                      {cvData.location && (
-                        <span className="flex items-center gap-1"><MapPin size={12} className="text-slate-400"/> {cvData.location}</span>
-                      )}
-                      {cvData.linkedin && (
-                        <span className="flex items-center gap-1"><Link2 size={12} className="text-blue-600"/> {cvData.linkedin}</span>
-                      )}
-                      {cvData.github && (
-                        <span className="flex items-center gap-1"><Globe size={12} className="text-slate-500"/> {cvData.github}</span>
-                      )}
+                      {cvData.email && <span className="flex items-center gap-1"><Mail size={12} className="text-slate-400" /> {cvData.email}</span>}
+                      {cvData.phone && <span className="flex items-center gap-1"><Phone size={12} className="text-slate-400" /> {cvData.phone}</span>}
+                      {cvData.location && <span className="flex items-center gap-1"><MapPin size={12} className="text-slate-400" /> {cvData.location}</span>}
+                      {cvData.linkedin && <span className="flex items-center gap-1"><Link2 size={12} className="text-blue-600" /> {cvData.linkedin}</span>}
+                      {cvData.github && <span className="flex items-center gap-1"><Globe size={12} className="text-slate-500" /> {cvData.github}</span>}
                     </div>
                   </div>
-                  
-                  {/* Photo with fallback */}
+
                   <div className="w-24 h-28 bg-white border border-slate-300 rounded-lg overflow-hidden flex items-center justify-center shrink-0 shadow-sm p-0.5">
-                    <SafeAvatar
-                      src={cvData.photo}
-                      name={cvData.name}
-                      size={96}
-                      className="w-full h-full rounded-md object-cover"
-                    />
+                    <SafeAvatar src={cvData.photo} name={cvData.name} size={96} className="w-full h-full rounded-md object-cover" />
                   </div>
                 </header>
 
-                {/* ═══ SUMMARY ═══ */}
                 {cvData.summary && (
                   <section className="mb-6">
-                    <h2 className={`text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2 ${
-                      selectedTemplate === 'executive' ? 'text-emerald-800' : selectedTemplate === 'ats' ? 'text-slate-900' : 'text-[#990000]'
-                    }`}>
-                      <span className={`w-5 border-t-2 ${selectedTemplate === 'executive' ? 'border-emerald-700' : selectedTemplate === 'ats' ? 'border-slate-800' : 'border-[#990000]'}`}></span> 
-                      Kariyer Özeti
+                    <h2 className={`text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2 ${templateAccentText}`}>
+                      <span className={`w-5 border-t-2 ${templateAccentBorder}`}></span>
+                      {roleCfg.sectionTitles.summary}
                     </h2>
-                    <p className="text-xs text-slate-700 leading-relaxed text-justify">
-                      {cvData.summary}
-                    </p>
+                    <p className="text-xs text-slate-700 leading-relaxed text-justify">{cvData.summary}</p>
                   </section>
                 )}
 
-                {/* ═══ EXPERIENCE ═══ */}
                 {cvData.experience?.length > 0 && (
                   <section className="mb-6">
-                    <h2 className={`text-xs font-black uppercase tracking-widest mb-3 flex items-center gap-2 ${
-                      selectedTemplate === 'executive' ? 'text-emerald-800' : selectedTemplate === 'ats' ? 'text-slate-900' : 'text-[#990000]'
-                    }`}>
-                      <span className={`w-5 border-t-2 ${selectedTemplate === 'executive' ? 'border-emerald-700' : selectedTemplate === 'ats' ? 'border-slate-800' : 'border-[#990000]'}`}></span> 
-                      İş & Staj Deneyimi
+                    <h2 className={`text-xs font-black uppercase tracking-widest mb-3 flex items-center gap-2 ${templateAccentText}`}>
+                      <span className={`w-5 border-t-2 ${templateAccentBorder}`}></span>
+                      {roleCfg.sectionTitles.experience}
                     </h2>
                     <div className="space-y-3.5">
                       {cvData.experience.map(exp => (
@@ -1096,14 +1461,11 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                   </section>
                 )}
 
-                {/* ═══ EDUCATION ═══ */}
                 {cvData.education?.length > 0 && (
                   <section className="mb-6">
-                    <h2 className={`text-xs font-black uppercase tracking-widest mb-3 flex items-center gap-2 ${
-                      selectedTemplate === 'executive' ? 'text-emerald-800' : selectedTemplate === 'ats' ? 'text-slate-900' : 'text-[#990000]'
-                    }`}>
-                      <span className={`w-5 border-t-2 ${selectedTemplate === 'executive' ? 'border-emerald-700' : selectedTemplate === 'ats' ? 'border-slate-800' : 'border-[#990000]'}`}></span> 
-                      Eğitim
+                    <h2 className={`text-xs font-black uppercase tracking-widest mb-3 flex items-center gap-2 ${templateAccentText}`}>
+                      <span className={`w-5 border-t-2 ${templateAccentBorder}`}></span>
+                      {roleCfg.sectionTitles.education}
                     </h2>
                     <div className="space-y-3">
                       {cvData.education.map(edu => (
@@ -1114,7 +1476,7 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                           </div>
                           <div className="flex justify-between items-baseline">
                             <p className="text-xs font-bold text-slate-600">{edu.degree}</p>
-                            {edu.gpa && <span className="text-[11px] font-mono font-bold text-emerald-800">AGNO: {edu.gpa}</span>}
+                            {edu.gpa && <span className="text-[11px] font-mono font-bold text-emerald-800">{effectiveRole === 'staff' || effectiveRole === 'admin' ? edu.gpa : `AGNO: ${edu.gpa}`}</span>}
                           </div>
                           {edu.desc && <p className="text-xs text-slate-500 mt-0.5 italic">{edu.desc}</p>}
                         </div>
@@ -1123,16 +1485,13 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                   </section>
                 )}
 
-                {/* ═══ SKILLS & LANGUAGES ═══ */}
                 {(cvData.skills?.length > 0 || cvData.languages?.length > 0) && (
                   <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
                     {cvData.skills?.length > 0 && (
                       <div>
-                        <h2 className={`text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2 ${
-                          selectedTemplate === 'executive' ? 'text-emerald-800' : selectedTemplate === 'ats' ? 'text-slate-900' : 'text-[#990000]'
-                        }`}>
-                          <span className={`w-5 border-t-2 ${selectedTemplate === 'executive' ? 'border-emerald-700' : selectedTemplate === 'ats' ? 'border-slate-800' : 'border-[#990000]'}`}></span> 
-                          Yetkinlikler
+                        <h2 className={`text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2 ${templateAccentText}`}>
+                          <span className={`w-5 border-t-2 ${templateAccentBorder}`}></span>
+                          {roleCfg.sectionTitles.skills}
                         </h2>
                         <div className="flex flex-wrap gap-1.5">
                           {cvData.skills.map((skill, i) => (
@@ -1146,11 +1505,9 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
 
                     {cvData.languages?.length > 0 && (
                       <div>
-                        <h2 className={`text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2 ${
-                          selectedTemplate === 'executive' ? 'text-emerald-800' : selectedTemplate === 'ats' ? 'text-slate-900' : 'text-[#990000]'
-                        }`}>
-                          <span className={`w-5 border-t-2 ${selectedTemplate === 'executive' ? 'border-emerald-700' : selectedTemplate === 'ats' ? 'border-slate-800' : 'border-[#990000]'}`}></span> 
-                          Yabancı Diller
+                        <h2 className={`text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2 ${templateAccentText}`}>
+                          <span className={`w-5 border-t-2 ${templateAccentBorder}`}></span>
+                          {roleCfg.sectionTitles.languages}
                         </h2>
                         <div className="space-y-1 text-xs">
                           {cvData.languages.map(lang => (
@@ -1165,14 +1522,11 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                   </section>
                 )}
 
-                {/* ═══ CERTIFICATES ═══ */}
                 {cvData.certificates?.length > 0 && (
                   <section className="mb-4">
-                    <h2 className={`text-xs font-black uppercase tracking-widest mb-2.5 flex items-center gap-2 ${
-                      selectedTemplate === 'executive' ? 'text-emerald-800' : selectedTemplate === 'ats' ? 'text-slate-900' : 'text-[#990000]'
-                    }`}>
-                      <span className={`w-5 border-t-2 ${selectedTemplate === 'executive' ? 'border-emerald-700' : selectedTemplate === 'ats' ? 'border-slate-800' : 'border-[#990000]'}`}></span> 
-                      Sertifikalar
+                    <h2 className={`text-xs font-black uppercase tracking-widest mb-2.5 flex items-center gap-2 ${templateAccentText}`}>
+                      <span className={`w-5 border-t-2 ${templateAccentBorder}`}></span>
+                      {roleCfg.sectionTitles.certificates}
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       {cvData.certificates.map(cert => (
@@ -1185,51 +1539,68 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
                   </section>
                 )}
 
-                {/* Footer Brand Seal */}
                 <footer className="mt-8 pt-4 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-400">
                   <span>İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Koordinatörlüğü</span>
-                  <span className="font-mono">ATS Onaylı CV Formatı</span>
+                  <span className="font-mono">{roleCfg.footerSeal}</span>
                 </footer>
-
               </div>
             </div>
-
           </div>
-
         </div>
       </main>
 
-      {/* ─── FLOATING BOTTOM DOCK ─── */}
-      {setView && (
+      {/* ─── FLOATING BOTTOM DOCK (Only when standalone) ─── */}
+      {!embedded && setView && (
         <div className="hide-on-print">
-          <SubPanelFloatingDock 
-            currentUser={currentUser} 
-            setView={setView} 
-            setSelectedUserId={setSelectedUserId}
-            userRole={userRole || 'student'}
-          />
+          {effectiveRole === 'staff' ? (
+            <StaffBottomDock
+              activeTab="feed"
+              activeDesk="staff_profile"
+              allowedModules={effectiveStaffPerms}
+              onSelectDesk={(deskId) => {
+                try { sessionStorage.setItem('iesu_staff_target_desk', deskId); } catch (_) {}
+                useAppStore.getState().setActivePortalBranch?.('staff');
+                setView('staff');
+              }}
+              onOpenProfile={() => {
+                useAppStore.getState().setActivePortalBranch?.('staff');
+                setView('user_profile');
+              }}
+              staffAvatar={effectiveUser?.avatar}
+              staffName={effectiveUser?.name || 'Kariyer Geliştirme Merkezi'}
+            />
+          ) : (
+            <SubPanelFloatingDock
+              currentUser={effectiveUser}
+              setView={setView}
+              setSelectedUserId={setSelectedUserId}
+              userRole={effectiveRole}
+            />
+          )}
         </div>
       )}
 
       {/* ─── EUROPASS EXPORT MODAL ─── */}
-      <EuroPassExportModal
-        isOpen={showEuroPassModal}
-        onClose={() => setShowEuroPassModal(false)}
-        studentProfile={{
-          name: cvData.name,
-          department: cvData.title?.replace(/ (Öğrencisi|Mezunu)$/, '') || currentUser?.department,
-          faculty: currentUser?.faculty,
-          email: cvData.email,
-          phone: cvData.phone,
-          skills: cvData.skills,
-          internships: (cvData.experience || []).map(e => ({
-            company: e.company,
-            position: e.role,
-            date: e.date,
-            summary: e.desc
-          }))
-        }}
-      />
+      {roleCfg.showEuroPass && (
+        <EuroPassExportModal
+          isOpen={showEuroPassModal}
+          onClose={() => setShowEuroPassModal(false)}
+          studentProfile={{
+            name: cvData.name,
+            department: cvData.title?.replace(/ (Öğrencisi|Mezunu)$/, '') || effectiveUser?.department,
+            faculty: effectiveUser?.faculty,
+            email: cvData.email,
+            phone: cvData.phone,
+            skills: cvData.skills,
+            internships: (cvData.experience || []).map(e => ({
+              company: e.company,
+              position: e.role,
+              date: e.date,
+              summary: e.desc
+            }))
+          }}
+        />
+      )}
     </div>
   );
 }

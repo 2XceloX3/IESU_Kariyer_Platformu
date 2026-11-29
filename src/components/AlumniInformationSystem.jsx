@@ -799,7 +799,7 @@ export default function AlumniInformationSystem({ setView, currentUser, userRole
               {/* TAB 6: Akıllı CV Şablonları & Sihirbazı */}
               {activeTab === 'cv' && (
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
-                  <AICVBuilder currentUser={currentUser} userRole={userRole} setView={setView} />
+                  <AICVBuilder currentUser={currentUser} userRole="alumni" setView={setView} setSelectedUserId={setSelectedUserId} embedded={true} />
                 </div>
               )}
 

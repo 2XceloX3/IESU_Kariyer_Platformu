@@ -22,6 +22,7 @@ const DynamicContentPage = lazy(() => import('./components/DynamicContentPage'))
 const GlobalAlumniMap = lazy(() => import('./components/GlobalAlumniMap'));
 const ProfileUpdate = lazy(() => import('./components/ProfileUpdate'));
 const JobCreator = lazy(() => import('./components/JobCreator'));
+const AICVBuilder = lazy(() => import('./components/AICVBuilder'));
 
 window.toast = toast;
 const PUBLIC_NEWS = new Set(['haberler', 'duyurular', 'etkinlikler', 'news', 'events', 'events_list', 'etkinliklerimiz']);
@@ -506,7 +507,8 @@ if (p && p.role !== 'admin') {
       const workspaceRole = isStaffMode ? 'staff' : 'admin';
       const workspacePrev = isStaffMode ? 'staff' : 'admin';
       if (pathView === 'job_creator' || pathView === 'create_job' || pathView === 'post_job' || pathView === 'post-job') return <JobCreator setView={setView} currentUser={currentUser} userRole={workspaceRole} />;
-      if (pathView === 'profile_update') return <ProfileUpdate setView={setView} currentUser={currentUser} userRole={workspaceRole} setSelectedUserId={s.setSelectedUserId} />;
+      if (pathView === 'profile_update') return <ProfileUpdate setView={setView} currentUser={currentUser} userRole={workspaceRole} previousView={workspacePrev} setSelectedUserId={s.setSelectedUserId} />;
+      if (pathView === 'cvbuilder') return <AICVBuilder setView={setView} currentUser={currentUser} userRole={workspaceRole} previousView={workspacePrev} setSelectedUserId={s.setSelectedUserId} />;
       if (pathView === 'jobs') return <JobsAndInternships setView={setView} previousView={workspacePrev} currentUser={currentUser} userRole={workspaceRole} />;
       if (pathView === 'user_profile') {
         const ownId = currentUser?.role === 'admin' ? 'admin_1513' : (currentUser?.id || currentUser?.uid || 'self');
@@ -524,7 +526,7 @@ if (p && p.role !== 'admin') {
         ? <StaffPortal setView={setView} currentUser={currentUser} setSelectedUserId={s.setSelectedUserId} userRole={workspaceRole} academicRole="staff" />
         : <AdminFeed portalMode="admin" initialTab="search" setView={setView} currentUser={currentUser} setSelectedUserId={s.setSelectedUserId} userRole={workspaceRole} academicRole="super_admin" setSelectedGroupId={s.setSelectedGroupId} />;
       const BENTO_MODULES = new Set([
-        'cvbuilder', 'network', 'career_network', 'groups', 'group_profile', 'virtual_fair', 'virtual_career_fair',
+        'network', 'career_network', 'groups', 'group_profile', 'virtual_fair', 'virtual_career_fair',
         'wallet', 'campus_map', 'live_rooms', 'mentor_booking'
       ]);
       if (BENTO_MODULES.has(pathView) && isAdmin) return <AlumniHive currentUser={currentUser} setView={setView} />;

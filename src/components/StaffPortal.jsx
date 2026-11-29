@@ -87,12 +87,21 @@ export default function StaffPortal({
   const notifications = useAppStore(state => state.notifications) || [];
   const followedUserIds = useAppStore(state => state.followedUserIds) || [];
 
-  // Personel portalı aktifken kovan dalını 'staff' olarak sabitle (Süper Admin önizlemesinde de geri dönüşler StaffPortal'a kalır)
+  // Personel portalı aktifken kovan dalını 'staff' olarak sabitle + profil/alt-sayfadan hedef masa isteğini karşıla
   useEffect(() => {
     if (setActivePortalBranch) {
       setActivePortalBranch('staff');
     }
-    try { sessionStorage.removeItem('iesu_staff_cms_context'); } catch { /* intentional */ }
+    try {
+      sessionStorage.removeItem('iesu_staff_cms_context');
+      const targetDesk = sessionStorage.getItem('iesu_staff_target_desk') || sessionStorage.getItem('iesu_staff_initial_desk');
+      if (targetDesk) {
+        sessionStorage.removeItem('iesu_staff_target_desk');
+        sessionStorage.removeItem('iesu_staff_initial_desk');
+        setActiveTab('feed');
+        setActiveDesk(targetDesk);
+      }
+    } catch { /* intentional */ }
   }, [setActivePortalBranch]);
 
   // Sağ alttaki Personel Mesaj Alanından tam ekrana geçiş dinleyicisi
@@ -725,13 +734,25 @@ export default function StaffPortal({
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={openOwnProfile}
-                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 hover:from-indigo-800 hover:to-blue-800 text-white text-xs font-black transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <ShieldCheck size={14} /> Profilimi Görüntüle
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={openOwnProfile}
+                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 hover:from-indigo-800 hover:to-blue-800 text-white text-xs font-black transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <ShieldCheck size={14} /> Profilimi Görüntüle
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActivePortalBranch?.('staff');
+                    setView?.('cvbuilder');
+                  }}
+                  className="w-full py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800/60 text-[11px] font-black transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <FileText size={13} /> Hizmet & Görev Özgeçmişim
+                </button>
+              </div>
             </div>
           </div>
         </aside>
@@ -1095,7 +1116,7 @@ export default function StaffPortal({
                   />
 
                   {studentsSubTab === 'students' ? (
-                    <div className="space-y-2 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+                    <div className="space-y-2 max-h-[460px] overflow-y-auto no-scrollbar">
                       {filteredStudents.slice(0, 40).map(s => (
                         <div key={s.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -1111,10 +1132,31 @@ export default function StaffPortal({
                             </span>
                             <button
                               type="button"
+                              onClick={() => exportPrintableReportHtml({
+                                title: `${s.name || 'Öğrenci'} — Kurumsal Öğrenci Özgeçmişi (CV)`,
+                                headers: ['Alan', 'Bilgi'],
+                                rows: [
+                                  ['Ad Soyad', s.name || '—'],
+                                  ['Öğrenci No / ID', s.studentNo || s.id || '—'],
+                                  ['Fakülte / Bölüm', `${s.faculty ? `${s.faculty} / ` : ''}${s.department || '—'}`],
+                                  ['Sınıf / GNO', `${s.year ? `${s.year}. Sınıf` : 'Aktif'} • GNO: ${s.gpa || '—'}`],
+                                  ['E-Posta / Telefon', `${s.email || '—'}${s.phone ? ` • ${s.phone}` : ''}`],
+                                  ['Staj Durumu', s.internshipStatus || 'Staj Arayışında'],
+                                  ['Yetkinlikler', Array.isArray(s.skills) && s.skills.length ? s.skills.join(', ') : (s.skills || 'Belirtilmedi')],
+                                  ['Kariyer Özeti', s.bio || s.summary || s.about || 'Belirtilmedi']
+                                ]
+                              })}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-black hover:bg-emerald-100 flex items-center gap-1 cursor-pointer"
+                              title="Öğrenci Özgeçmişini PDF Olarak İndir"
+                            >
+                              <FileText size={12} /> CV PDF
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setDetailRecord({
                                 kind: 'student',
                                 title: s.name || 'Öğrenci Kaydı',
-                                subtitle: `${s.department || 'İESÜ'} • Öğrenci Kartı`,
+                                subtitle: `${s.department || 'İESÜ'} • Öğrenci Kartı & Özgeçmiş`,
                                 badge: s.internshipStatus || 'Aktif Öğrenci',
                                 fields: [
                                   { label: 'Öğrenci No / ID', value: s.studentNo || s.id },
@@ -1122,10 +1164,11 @@ export default function StaffPortal({
                                   { label: 'Sınıf / GNO', value: `${s.year || s.grade || '—'} • GNO: ${s.gpa || '—'}` },
                                   { label: 'E-Posta', value: s.email || '—' },
                                   { label: 'Telefon', value: s.phone || '—' },
-                                  { label: 'Staj Durumu', value: s.internshipStatus || 'Staj Arayışında' },
-                                  { label: 'Yetenekler', value: Array.isArray(s.skills) ? s.skills.join(', ') : (s.skills || '—') }
+                                  { label: 'Staj & CV Durumu', value: `${s.internshipStatus || 'Staj Arayışında'} • ${s.cv || s.attachmentName ? 'CV Yüklü ✓' : 'Sistem Özgeçmişi'}` },
+                                  { label: 'Yetkinlikler', value: Array.isArray(s.skills) && s.skills.length ? s.skills.join(', ') : (s.skills || '—') },
+                                  { label: 'Yabancı Diller', value: Array.isArray(s.languages) && s.languages.length ? s.languages.map(l => typeof l === 'string' ? l : `${l.lang || l.name} (${l.level || ''})`).join(', ') : '—' }
                                 ],
-                                body: s.bio || s.about || '',
+                                body: s.bio || s.summary || s.about || '',
                                 raw: s
                               })}
                               className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300 text-[11px] font-black hover:bg-indigo-50 flex items-center gap-1 cursor-pointer"
@@ -1137,7 +1180,7 @@ export default function StaffPortal({
                       ))}
                     </div>
                   ) : (
-                    <div className="space-y-2 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+                    <div className="space-y-2 max-h-[460px] overflow-y-auto no-scrollbar">
                       {voluntaryInternships
                         .filter(v => {
                           const q = tableSearch.trim().toLocaleLowerCase('tr-TR');
@@ -1248,7 +1291,7 @@ export default function StaffPortal({
                     ))}
                   </div>
 
-                  <div className="space-y-2 max-h-[440px] overflow-y-auto custom-scrollbar pr-1">
+                  <div className="space-y-2 max-h-[440px] overflow-y-auto no-scrollbar">
                     {filteredAlumni.slice(0, 40).map(a => (
                       <div key={a.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -1264,10 +1307,31 @@ export default function StaffPortal({
                           </span>
                           <button
                             type="button"
+                            onClick={() => exportPrintableReportHtml({
+                              title: `${a.name || 'Mezun'} — İESÜ Mezun Özgeçmişi (MBS / CV)`,
+                              headers: ['Alan', 'Bilgi'],
+                              rows: [
+                                ['Ad Soyad', a.name || '—'],
+                                ['Bölüm / Program', a.department || '—'],
+                                ['Mezuniyet Yılı', a.graduationYear || a.gradYear || '—'],
+                                ['Çalıştığı Kurum / Pozisyon', `${a.currentCompany || '—'}${a.position || a.title ? ` (${a.position || a.title})` : ''}`],
+                                ['Şehir / Ülke', a.city || a.location || '—'],
+                                ['E-Posta / Telefon', `${a.email || '—'}${a.phone ? ` • ${a.phone}` : ''}`],
+                                ['Uzmanlıklar', Array.isArray(a.skills) && a.skills.length ? a.skills.join(', ') : (a.skills || 'Belirtilmedi')],
+                                ['Kariyer Özeti', a.bio || a.summary || a.about || 'Belirtilmedi']
+                              ]
+                            })}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-black hover:bg-emerald-100 flex items-center gap-1 cursor-pointer"
+                            title="Mezun Özgeçmişini PDF Olarak İndir"
+                          >
+                            <FileText size={12} /> CV PDF
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setDetailRecord({
                               kind: 'alumni',
                               title: a.name || 'Mezun Kaydı',
-                              subtitle: `${a.department || 'İESÜ Mezunu'} • MBS Kartı`,
+                              subtitle: `${a.department || 'İESÜ Mezunu'} • MBS Kartı & Özgeçmiş`,
                               badge: a.graduationYear || a.gradYear ? `${a.graduationYear || a.gradYear} Mezunu` : 'Mezun',
                               fields: [
                                 { label: 'Mezun ID', value: a.id },
@@ -1277,9 +1341,10 @@ export default function StaffPortal({
                                 { label: 'Pozisyon / Unvan', value: a.position || a.title || '—' },
                                 { label: 'Şehir / Ülke', value: a.city || a.location || '—' },
                                 { label: 'E-Posta / Telefon', value: `${a.email || '—'}${a.phone ? ` • ${a.phone}` : ''}` },
-                                { label: 'Mentörlük Durumu', value: (a.isMentor || a.mentorActive) ? 'Aktif Mentör' : 'Standart Üye' }
+                                { label: 'Mentörlük & CV Durumu', value: `${(a.isMentor || a.mentorActive) ? 'Aktif Mentör' : 'Mezun Üye'} • ${a.cv || a.attachmentName ? 'CV Yüklü ✓' : 'MBS Özgeçmişi'}` },
+                                { label: 'Uzmanlıklar', value: Array.isArray(a.skills) && a.skills.length ? a.skills.join(', ') : '—' }
                               ],
-                              body: a.bio || a.about || '',
+                              body: a.bio || a.summary || a.about || '',
                               raw: a
                             })}
                             className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300 text-[11px] font-black hover:bg-indigo-50 flex items-center gap-1 cursor-pointer"
@@ -1407,7 +1472,7 @@ export default function StaffPortal({
 
                   {/* ALT SEKME 4A: PROTOKOL STÜDYOSU LİSTESİ */}
                   {companiesSubTab === 'protocols' && allowedSet.has('companies_protocols') && (
-                    <div className="space-y-2.5 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+                    <div className="space-y-2.5 max-h-[460px] overflow-y-auto no-scrollbar">
                       {corporateProtocols
                         .filter(p => {
                           const q = tableSearch.trim().toLocaleLowerCase('tr-TR');
@@ -1478,7 +1543,7 @@ export default function StaffPortal({
 
                   {/* ALT SEKME 4B: FİRMALAR */}
                   {companiesSubTab === 'companies' && allowedSet.has('companies_protocols') && (
-                    <div className="space-y-2 max-h-[420px] overflow-y-auto custom-scrollbar pr-1">
+                    <div className="space-y-2 max-h-[420px] overflow-y-auto no-scrollbar">
                       {filteredCompanies.slice(0, 30).map(c => (
                         <div key={c.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
@@ -1530,7 +1595,7 @@ export default function StaffPortal({
 
                   {/* ALT SEKME 4C: İŞ & STAJ İLANLARI */}
                   {companiesSubTab === 'jobs' && allowedSet.has('jobs_applications') && (
-                    <div className="space-y-2 max-h-[420px] overflow-y-auto custom-scrollbar pr-1">
+                    <div className="space-y-2 max-h-[420px] overflow-y-auto no-scrollbar">
                       {jobs
                         .filter(j => {
                           const q = tableSearch.trim().toLocaleLowerCase('tr-TR');
@@ -1655,7 +1720,7 @@ export default function StaffPortal({
                     </div>
                   </form>
 
-                  <div className="space-y-2 max-h-80 overflow-y-auto custom-scrollbar pr-1">
+                  <div className="space-y-2 max-h-80 overflow-y-auto no-scrollbar">
                     {announcements.slice(0, 20).map(a => (
                       <div key={a.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700 flex items-center justify-between gap-3">
                         <div className="min-w-0">
@@ -1714,7 +1779,7 @@ export default function StaffPortal({
                     </button>
                   </div>
 
-                  <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-1">
+                  <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar">
                     {mergedContactMessages.length === 0 ? (
                       <p className="text-xs text-slate-500 text-center py-6">Henüz gelen talep bulunmuyor.</p>
                     ) : (
@@ -2256,7 +2321,7 @@ export default function StaffPortal({
                 <X size={17} />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-3">
+            <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(detailRecord.fields || []).map((f, idx) => (
                   <div key={idx} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">

@@ -11,6 +11,8 @@ import AICVBuilder from './AICVBuilder';
 import Logo from './Logo';
 import SafeAvatar from './shared/SafeAvatar';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
+import StaffBottomDock from './StaffBottomDock';
+import { resolveStaffPermissions } from '../utils/staffAuth';
 import { SUPPORTED_COUNTRIES, geocodeLocation } from '../utils/alumniGeoData';
 
 export const BRANCH_CONFIGS = {
@@ -322,7 +324,8 @@ export default function ProfileUpdate({
     ];
     if (effectiveBranch === 'staff') return [
       { id: 'personal', label: 'Personel Kimliği & Görev Bilgileri', icon: User },
-      { id: 'admin_unit', label: 'KGM Birim & İletişim', icon: Shield }
+      { id: 'admin_unit', label: 'KGM Birim & İletişim', icon: Shield },
+      { id: 'cvbuilder', label: 'Hizmet & Görev Özgeçmişi', icon: FileText }
     ];
     if (effectiveBranch === 'admin') return [
       { id: 'personal', label: 'Yönetici Kimliği & İletişim', icon: User },
@@ -335,7 +338,8 @@ export default function ProfileUpdate({
       { id: 'alumni_career', label: 'Kariyer & Şirket Bilgileri', icon: Briefcase },
       { id: 'alumni_location', label: 'Küresel Konum & Harita', icon: Globe },
       { id: 'alumni_checkup', label: '12 Soruluk Mezun Kariyer Anketi', icon: Compass },
-      { id: 'certificates', label: 'Sertifika & Yetenekler', icon: Award }
+      { id: 'certificates', label: 'Sertifika & Yetenekler', icon: Award },
+      { id: 'cvbuilder', label: 'Özgeçmiş (CV) Stüdyosu', icon: FileText }
     ];
 
     return [
@@ -343,7 +347,7 @@ export default function ProfileUpdate({
       { id: 'academic', label: 'Akademik Eğitim & ÇAP', icon: GraduationCap },
       { id: 'experience', label: 'Kariyer & Yetenekler', icon: Briefcase },
       { id: 'certificates', label: 'Sertifika & Hedefler', icon: Award },
-      { id: 'cvbuilder', label: 'Akıllı CV', icon: FileText }
+      { id: 'cvbuilder', label: 'Özgeçmiş (CV) Stüdyosu', icon: FileText }
     ];
   }, [effectiveBranch]);
 
@@ -561,17 +565,17 @@ export default function ProfileUpdate({
         >
           <Save size={15} /> Bilgileri Kaydet
         </button>
-        {canGoToCV && effectiveBranch === 'student' && (
+        {canGoToCV && (effectiveBranch === 'student' || effectiveBranch === 'alumni') && (
           <button
             type="button"
             onClick={() => {
               handleSave(false);
               setActiveTab('cvbuilder');
-              if (window.toast?.success) window.toast.success('Bilgileriniz kaydedildi ve Akıllı CV hazırlandı!');
+              if (window.toast?.success) window.toast.success('Bilgileriniz kaydedildi ve Özgeçmiş (CV) Stüdyosu açıldı!');
             }}
             className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-black shadow-md transition-all transform active:scale-95 cursor-pointer"
           >
-            <FileText size={15} /> Akıllı CV'ye Git
+            <FileText size={15} /> Özgeçmiş (CV) Stüdyosuna Git
           </button>
         )}
       </div>
@@ -2454,10 +2458,16 @@ export default function ProfileUpdate({
               </div>
             )}
 
-            {/* TAB 5: Özgeçmiş (CV) Oluşturucu */}
+            {/* TAB 5: Role Göre Özgeçmiş (CV) Stüdyosu */}
             {activeTab === 'cvbuilder' && (
-              <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm">
-                <AICVBuilder currentUser={{ ...currentUser, ...formData }} userRole={userRole} setView={setView} />
+              <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+                <AICVBuilder
+                  currentUser={{ ...currentUser, ...formData }}
+                  userRole={effectiveBranch}
+                  setView={setView}
+                  setSelectedUserId={setSelectedUserId}
+                  embedded={true}
+                />
               </div>
             )}
 
@@ -2599,6 +2609,40 @@ export default function ProfileUpdate({
             </button>
           </div>
         </div>
+      ) : effectiveBranch === 'staff' ? (
+        <StaffBottomDock
+          activeTab="feed"
+          activeDesk="staff_profile"
+          allowedModules={resolveStaffPermissions(currentUser)}
+          onSelectDesk={(deskId) => {
+            if (hasChanges) handleSave(false);
+            try { sessionStorage.setItem('iesu_staff_target_desk', deskId); } catch (_) {}
+            const store = useAppStore.getState();
+            store.setActivePortalBranch?.('staff');
+            setView('staff');
+          }}
+          onOpenProfile={() => {
+            if (hasChanges) handleSave(false);
+            const store = useAppStore.getState();
+            store.setActivePortalBranch?.('staff');
+            const selfId = currentUser?.id || currentUser?.uid || 'self';
+            if (setSelectedUserId) setSelectedUserId(selfId);
+            store.setSelectedUserId?.(selfId);
+            setView('user_profile');
+          }}
+          staffAvatar={formData.avatar || currentUser?.avatar}
+          staffName={currentUser?.name || 'Kariyer Geliştirme Merkezi'}
+        />
+      ) : effectiveBranch === 'student' ? (
+        <SubPanelFloatingDock
+          currentUser={currentUser}
+          setView={(target) => {
+            if (hasChanges) handleSave(false);
+            setView(target);
+          }}
+          setSelectedUserId={setSelectedUserId}
+          userRole="student"
+        />
       ) : null}
 
       {/* MODALS - Redesigned to look like macOS Dialogs */}
