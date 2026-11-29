@@ -1270,7 +1270,7 @@ export default function StudentKGBPanel({ setView, currentUser, userRole, previo
         </div>
       )}
       {/* ── 5. FLOATING DOCK (ORTAK KURUMSAL ÖĞRENCİ DOCK'U) ─────────── */}
-      {(isAdmin || userRole === 'admin' || activePortalBranch === 'admin') ? null : (
+      {(userRole === 'admin' || activePortalBranch === 'admin') ? null : (
         <div className="print:hidden">
           <SubPanelFloatingDock
             currentUser={effectiveCurrentUser}

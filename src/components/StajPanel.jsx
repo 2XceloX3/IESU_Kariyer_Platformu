@@ -259,15 +259,35 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
   ];
 
   const activePortalBranch = useAppStore(state => state.activePortalBranch);
+  const effectiveRole = (() => {
+    if (userRole && ['student', 'alumni', 'company', 'employer', 'staff', 'admin'].includes(userRole)) {
+      return userRole === 'employer' ? 'company' : userRole;
+    }
+    if (activePortalBranch && ['student', 'alumni', 'company', 'staff', 'admin'].includes(activePortalBranch)) {
+      return activePortalBranch;
+    }
+    return effectiveCurrentUser?.role || 'student';
+  })();
+
   const backTarget = (previousView && ['student', 'alumni', 'company', 'staff', 'admin'].includes(previousView)) ? previousView : (
     activePortalBranch === 'student' ? 'student' :
     activePortalBranch === 'alumni' ? 'alumni' :
     activePortalBranch === 'staff' ? 'staff' :
     activePortalBranch === 'company' ? 'company' :
-    (userRole === 'admin' ? 'admin' : userRole === 'staff' ? 'staff' : 'student')
+    (effectiveRole === 'admin' ? 'admin' : effectiveRole === 'staff' ? 'staff' : 'student')
   );
 
-  const isStaffOrAdmin = userRole === 'admin' || userRole === 'staff' || effectiveCurrentUser?.role === 'admin' || effectiveCurrentUser?.role === 'staff';
+  // Sıkı Portal İzolasyonu: Öğrenci/Mezun/Firma dalındayken Yönetici/Personel komisyon & SGK masaları kesinlikle açılmaz
+  const isStaffOrAdmin = effectiveRole === 'admin' || effectiveRole === 'staff';
+  const isAdminOnly = effectiveRole === 'admin';
+
+  useEffect(() => {
+    if (activeTab === 'komisyon' && !isStaffOrAdmin) {
+      setActiveTab('surec');
+    } else if (activeTab === 'sgk_export' && !isAdminOnly) {
+      setActiveTab('surec');
+    }
+  }, [activeTab, isStaffOrAdmin, isAdminOnly]);
 
   return (
     <div className="min-h-screen bg-[#f8f9fc] font-sans flex flex-col justify-between">
@@ -376,7 +396,7 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                   { id: 'takip', label: 'Staj & Komisyon Takibi' },
                   { id: 'defter', label: 'Dijital Staj Defteri' },
                   ...(isStaffOrAdmin ? [{ id: 'komisyon', label: 'Staj Komisyonu Masası', highlight: 'text-amber-200' }] : []),
-                  ...(userRole === 'admin' ? [{ id: 'sgk_export', label: 'SGK Bildirge Masası', highlight: 'text-emerald-200' }] : [])
+                  ...(isAdminOnly ? [{ id: 'sgk_export', label: 'SGK Bildirge Masası', highlight: 'text-emerald-200' }] : [])
                 ].map(tab => (
                   <button
                     key={tab.id}
@@ -869,7 +889,7 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
           )}
 
           {/* TAB: SGK BİLDİRGE MASASI (Admin) */}
-          {activeTab === 'sgk_export' && userRole === 'admin' && (
+          {activeTab === 'sgk_export' && isAdminOnly && (
             <SGKExportPanel 
               internships={internshipsList}
               onUpdateInternship={handleUpdateInternship}

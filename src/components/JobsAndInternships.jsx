@@ -2,7 +2,7 @@ import { collection, addDoc, setDoc, doc, serverTimestamp } from 'firebase/fires
 import { auth, db } from '../utils/firebase';
 import useAppStore from '../store/useAppStore';
 import React, { useState, useEffect } from 'react';
-import { ExternalLink, Calendar, MapPin, Building2, Search, Briefcase, FileText, CheckCircle2, Download, Home, MessageCircle, Bell, Heart, X, Flame, Star, ArrowRight, Sparkles, Target, Users, TrendingUp, Clock, Crown, LayoutDashboard, ChevronRight, Scale, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Calendar, MapPin, Building2, Search, Briefcase, FileText, CheckCircle2, Download, Home, MessageCircle, Bell, Heart, X, Flame, Star, ArrowRight, Target, Users, TrendingUp, Clock, Crown, LayoutDashboard, ChevronRight, Scale, ShieldCheck } from 'lucide-react';
 import Logo from './Logo';
 import TopProfileMenu from './TopProfileMenu';
 import JobCreator from './JobCreator';
@@ -228,7 +228,22 @@ export default function JobsAndInternships({
       setJobs(prev => (prev || []).map(j => j.id === jobId ? { ...j, status: newStatus } : j));
     }
   };
-  if (isCreatingJob) return <JobCreator setView={() => setIsCreatingJob(false)} currentUser={effectiveCurrentUser} userRole={effectiveRole} jobs={jobs} setJobs={setJobs} addNotification={addNotification} />;
+  const isAlumniOnly = effectiveRole === 'alumni';
+  const isStaffOrAdmin = effectiveRole === 'admin' || effectiveRole === 'staff';
+  const isCompanyBranch = effectiveRole === 'company' || effectiveRole === 'employer';
+  const isStudentBranch = effectiveRole === 'student';
+
+  useEffect(() => {
+    if (activeTab === 'onay_bekleyen' && !isStaffOrAdmin) {
+      setActiveTab('ilanlar');
+    } else if ((activeTab === 'ulusal' || activeTab === 'gonullu') && !isStudentBranch) {
+      setActiveTab('ilanlar');
+    }
+  }, [activeTab, isStaffOrAdmin, isStudentBranch]);
+
+  if (isCreatingJob && (isStaffOrAdmin || isCompanyBranch)) {
+    return <JobCreator setView={() => setIsCreatingJob(false)} currentUser={effectiveCurrentUser} userRole={effectiveRole} jobs={jobs} setJobs={setJobs} addNotification={addNotification} />;
+  }
   
   const handleCompleteApplication = async (e) => {
     e.preventDefault();
@@ -349,8 +364,6 @@ export default function JobsAndInternships({
     // Post-apply next step: offer CV builder refresh + applications list
     setPostApplyHint(true);
   };
-  const isAlumniOnly = effectiveRole === 'alumni' && !isAdminUser && effectiveRole !== 'staff';
-  const isStaffOrAdmin = isAdminUser || effectiveRole === 'staff';
   const isInternshipListing = (job) => {
     const t = String(job?.type || job?.jobType || job?.category || '').toLocaleLowerCase('tr-TR');
     const title = String(job?.title || '').toLocaleLowerCase('tr-TR');
@@ -393,7 +406,7 @@ export default function JobsAndInternships({
   });
 
 
-  const pendingJobs = (jobs||[]).filter(j => j.status === 'Onay Bekliyor' || j.status === 'Pending');
+  const pendingJobs = (jobs||[]).filter(j => j.status === 'Onay Bekliyor' || j.status === 'Beklemede' || j.status === 'Pending');
   const myApplicationsCount = applications.filter(a => a.applicantId === branchTargetId || a.applicantId === currentUser?.id).length;
   const unreadNotifCount = notifications.filter(n => (n.userId === branchTargetId || n.userId === currentUser?.id) && !n.read).length;
   const roleTheme = {
@@ -433,6 +446,18 @@ export default function JobsAndInternships({
       detailHover: 'hover:text-purple-700',
       applyBtn: 'bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 text-white hover:shadow-md hover:shadow-purple-950/30 hover:-translate-y-0.5 active:scale-95'
     },
+    staff: {
+      accentLine: 'from-indigo-950 via-indigo-800 to-blue-800',
+      iconBox: 'bg-gradient-to-tr from-indigo-800 to-blue-800 shadow-indigo-950/20 text-white',
+      activeTab: 'bg-gradient-to-r from-indigo-800 to-blue-800 text-white shadow-md shadow-indigo-950/20',
+      trendingIcon: 'text-indigo-700',
+      matchText: 'text-indigo-700',
+      matchBar: 'from-indigo-600 to-blue-700',
+      hoverBorder: 'hover:border-indigo-200',
+      titleHover: 'group-hover:text-indigo-700',
+      detailHover: 'hover:text-indigo-700',
+      applyBtn: 'bg-gradient-to-r from-indigo-800 to-blue-800 text-white hover:shadow-md hover:shadow-indigo-950/30 hover:-translate-y-0.5 active:scale-95'
+    },
     company: {
       accentLine: 'from-blue-950 via-indigo-900 to-sky-900',
       iconBox: 'bg-gradient-to-tr from-blue-900 to-sky-800 shadow-blue-950/20 text-white',
@@ -459,7 +484,7 @@ export default function JobsAndInternships({
     }
   };
 
-  const theme = roleTheme[effectiveRole === 'admin' ? 'admin' : effectiveRole === 'alumni' ? 'alumni' : effectiveRole === 'academic' ? 'academic' : (effectiveRole === 'employer' || effectiveRole === 'company') ? 'company' : 'student'];
+  const theme = roleTheme[effectiveRole === 'admin' ? 'admin' : effectiveRole === 'staff' ? 'staff' : effectiveRole === 'alumni' ? 'alumni' : effectiveRole === 'academic' ? 'academic' : (effectiveRole === 'employer' || effectiveRole === 'company') ? 'company' : 'student'];
   const typeColors = { 'TAM ZAMANLI':'bg-blue-50 text-blue-700', 'STAJ':'bg-purple-50 text-purple-700', 'YARI ZAMANLI':'bg-amber-50 text-amber-700', 'UZAKTAN':'bg-emerald-50 text-emerald-700', 'SERBEST':'bg-rose-50 text-rose-700' };
   return (
     <div className="min-h-screen bg-[#f3f2ee] font-sans">
@@ -478,12 +503,12 @@ export default function JobsAndInternships({
       <nav className="fixed top-0 w-full bg-white/90 backdrop-blur-xl border-b border-gray-100 z-50">
         <div className="w-full max-w-[1400px] mx-auto px-4 h-16 flex items-center justify-between">
           <div role="button" tabIndex={0} onKeyDown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.click();}}} className="flex items-center gap-3 cursor-pointer" onClick={()=>setView(getFeedView())}>
-            <Logo color={effectiveRole === 'admin' ? 'amber' : effectiveRole === 'alumni' ? 'emerald' : effectiveRole === 'academic' ? 'indigo' : (effectiveRole === 'employer' || effectiveRole === 'company') ? 'blue' : 'red'} className="h-10 w-auto hover:scale-105 transition-transform shrink-0" />
+            <Logo color={effectiveRole === 'admin' ? 'amber' : effectiveRole === 'alumni' ? 'emerald' : (effectiveRole === 'academic' || effectiveRole === 'staff') ? 'indigo' : (effectiveRole === 'employer' || effectiveRole === 'company') ? 'blue' : 'red'} className="h-10 w-auto hover:scale-105 transition-transform shrink-0" />
             <div className="hidden sm:block text-left">
               <h1 className={`text-[13px] font-black tracking-tight leading-none mb-0.5 ${
                 effectiveRole === 'admin' ? 'text-amber-800' :
                 effectiveRole === 'alumni' ? 'text-emerald-800' :
-                effectiveRole === 'academic' ? 'text-indigo-900' :
+                (effectiveRole === 'academic' || effectiveRole === 'staff') ? 'text-indigo-900' :
                 (effectiveRole === 'company' || effectiveRole === 'employer') ? 'text-blue-900' : 'text-[#990000]'
               }`}>
                 İstanbul Esenyurt Üniversitesi
@@ -498,7 +523,13 @@ export default function JobsAndInternships({
           <div className="hidden md:flex items-center justify-center pointer-events-none z-20">
             <div className={`px-4 py-1.5 rounded-full text-white font-black text-xs shadow-md border border-white/50 flex items-center gap-2 tracking-wider uppercase whitespace-nowrap shrink-0 bg-gradient-to-r ${theme.accentLine}`}>
               <span className="w-2 h-2 rounded-full animate-pulse shrink-0 bg-white"></span>
-              {effectiveRole === 'admin' ? '👑 KGM MASTER İLAN & STAJ YÖNETİMİ' : '💼 İŞ & STAJ OLANAKLARI HAVUZU'}
+              {isStaffOrAdmin
+                ? 'KGM İLAN & STAJ DENETİM MASASI'
+                : isCompanyBranch
+                  ? 'KURUMSAL İLAN & ADAY HAVUZU'
+                  : isAlumniOnly
+                    ? 'MEZUN KARİYER FIRSATLARI'
+                    : 'ÖĞRENCİ İŞ & STAJ OLANAKLARI'}
             </div>
           </div>
 
@@ -592,21 +623,27 @@ export default function JobsAndInternships({
                   <h2 className="text-lg font-black text-gray-900 tracking-tight leading-none">
                     {isStaffOrAdmin
                       ? 'İlan & Staj Denetim Masası'
-                      : isAlumniOnly
-                        ? 'Mezun İş & Kariyer Fırsatları'
-                        : 'İş, Staj & Ulusal Staj Olanakları'}
+                      : isCompanyBranch
+                        ? 'Kurumsal İlan & Yetenek Havuzu'
+                        : isAlumniOnly
+                          ? 'Mezun İş & Kariyer Fırsatları'
+                          : 'İş, Staj & Ulusal Staj Olanakları'}
                   </h2>
                   <p className="text-[12px] text-gray-500 font-medium mt-0.5">
-                    {isStaffOrAdmin ? `${activeJobs.length} aktif ilan • ${pendingJobs.length} onay bekleyen` : `${activeJobs.length} aktif ilan • ${myApplicationsCount} başvurum`}
+                    {isStaffOrAdmin
+                      ? `${activeJobs.length} aktif ilan • ${pendingJobs.length} onay bekleyen`
+                      : isCompanyBranch
+                        ? `${activeJobs.length} aktif kurumsal ilan`
+                        : `${activeJobs.length} aktif ilan • ${myApplicationsCount} başvurum`}
                   </p>
                 </div>
               </div>
-              {(effectiveRole === 'employer' || effectiveRole === 'company' || isStaffOrAdmin) && (
+              {(isCompanyBranch || isStaffOrAdmin) && (
                 <button onClick={()=>setIsCreatingJob(true)} className={`text-white px-4 py-2 rounded-xl font-black text-[13px] shadow-md hover:shadow-lg flex items-center gap-1.5 shrink-0 hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer ${isStaffOrAdmin ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700' : 'bg-blue-950 hover:bg-slate-900'}`}>
                   <span className="text-lg leading-none">+</span> <span className="hidden sm:inline">Yeni İlan Oluştur</span>
                 </button>
               )}
-              {(effectiveRole === 'student' || effectiveRole === 'alumni') && (
+              {(isStudentBranch || isAlumniOnly) && (
                 <button
                   type="button"
                   onClick={() => setView?.('applications')}
@@ -620,11 +657,11 @@ export default function JobsAndInternships({
                 </button>
               )}
             </div>
-            <div className="px-5 pb-4 flex items-center gap-2 overflow-x-auto">
+            <div className="px-5 pb-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
               {[
                 {id:'ilanlar',label: isAlumniOnly ? 'Aktif Kariyer İlanları' : 'Aktif İlanlar',icon:<Briefcase size={14}/>},
                 ...(isStaffOrAdmin ? [{id:'onay_bekleyen',label:`Onay Bekleyenler (${pendingJobs.length})`,icon:<Clock size={14}/>}] : []),
-                ...(!isAlumniOnly ? [
+                ...(isStudentBranch ? [
                   {id:'ulusal',label:'Ulusal Staj (USP)',icon:<Target size={14}/>},
                   {id:'gonullu',label:'İsteğe Bağlı Staj',icon:<Heart size={14}/>}
                 ] : [])
@@ -634,7 +671,7 @@ export default function JobsAndInternships({
                 </button>
               ))}
 
-              {!isAlumniOnly && (
+              {isStudentBranch && (
                 <button 
                   onClick={() => setShowDocSubmitModal(true)} 
                   className={`px-4 py-2 bg-gradient-to-r ${theme.accentLine} text-white rounded-full text-[12px] font-black shadow-md hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ml-auto border border-white/30`}
@@ -884,7 +921,7 @@ export default function JobsAndInternships({
               )}
             </div>
           )}
-          {activeTab==='ulusal' && !isAlumniOnly && (
+          {activeTab==='ulusal' && isStudentBranch && (
             <div className="animate-fade-in space-y-4">
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -940,7 +977,7 @@ export default function JobsAndInternships({
             </div>
           )}
 
-          {activeTab==='gonullu' && !isAlumniOnly && (
+          {activeTab==='gonullu' && isStudentBranch && (
             <div className="animate-fade-in space-y-4">
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -987,8 +1024,15 @@ export default function JobsAndInternships({
                     ? [{label:'Tam Zamanlı / Uzman',value:activeJobs.length,color:'text-emerald-700 bg-emerald-50',icon:<Target size={16}/>}]
                     : [{label:'Staj Fırsatı',value:activeJobs.filter(j=>isInternshipListing(j)).length,color:'text-[#990000] bg-red-50',icon:<Target size={16}/>}]
                   ),
-                  {label:'Toplam Başvuru',value:applications.length,color:'text-emerald-700 bg-emerald-50',icon:<Users size={16}/>},
-                  {label:'Başvurularım',value:myApplicationsCount,color:'text-amber-700 bg-amber-50',icon:<CheckCircle2 size={16}/>}
+                  ...(isStaffOrAdmin
+                    ? [
+                        {label:'Onay Bekleyen',value:pendingJobs.length,color:'text-amber-700 bg-amber-50',icon:<Clock size={16}/>},
+                        {label:'Toplam Başvuru',value:applications.length,color:'text-emerald-700 bg-emerald-50',icon:<Users size={16}/>}
+                      ]
+                    : isCompanyBranch
+                      ? [{label:'Kurum İlanlarım',value:(jobs||[]).filter(j=>j.companyId && j.companyId===(auth?.currentUser?.uid || effectiveCurrentUser?.id || effectiveCurrentUser?.uid)).length,color:'text-blue-700 bg-blue-50',icon:<Building2 size={16}/>}]
+                      : [{label:'Başvurularım',value:myApplicationsCount,color:'text-amber-700 bg-amber-50',icon:<CheckCircle2 size={16}/>}]
+                  )
                 ].map((item,i)=>(
                   <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100">
                     <div className="flex items-center gap-2"><span className={`w-8 h-8 rounded-lg flex items-center justify-center ${item.color}`}>{item.icon}</span><span className="text-[12px] font-semibold text-gray-700">{item.label}</span></div>
@@ -1000,8 +1044,8 @@ export default function JobsAndInternships({
             <div className="bg-white rounded-xl border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] p-5">
               <h3 className="font-black text-gray-900 text-[14px] mb-4 flex items-center gap-2"><Star size={15} className="text-amber-500 fill-current" /> İşveren Partnerler</h3>
               <div className="space-y-3">
-                {[...new Map((jobs||[]).map(j=>[j.company,j])).values()].slice(0,4).map((job,i)=>(
-                  <div key={i} className="flex items-center gap-3"><div className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"><SafeAvatar src={job.logo} name={job.company || 'Firma'} size="sm" className="w-full h-full rounded-xl" /></div><div className="flex-1 min-w-0"><p className="text-[12px] font-bold text-gray-900 truncate">{job.company}</p><p className="text-[10px] text-gray-500">{(jobs||[]).filter(j=>j.company===job.company).length} açık pozisyon</p></div></div>
+                {[...new Map((activeJobs||[]).map(j=>[j.company,j])).values()].slice(0,4).map((job,i)=>(
+                  <div key={i} className="flex items-center gap-3"><div className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center"><SafeAvatar src={job.logo} name={job.company || 'Firma'} size="sm" className="w-full h-full rounded-xl" /></div><div className="flex-1 min-w-0"><p className="text-[12px] font-bold text-gray-900 truncate">{job.company}</p><p className="text-[10px] text-gray-500">{(activeJobs||[]).filter(j=>j.company===job.company).length} açık pozisyon</p></div></div>
                 ))}
               </div>
               <div className="mt-5 pt-4 border-t border-gray-50 text-[11px] text-gray-400 flex flex-wrap gap-x-2 gap-y-1">
@@ -1046,7 +1090,7 @@ export default function JobsAndInternships({
                 )}
               </div>
 
-              {/* Handshake-Style AI Job Matchmaker Score Card */}
+              {/* İlan Yetkinlik & Profil Uyum Kartı */}
               <div className="mb-6">
                 <JobMatchScoreCard studentProfile={currentUser} job={selectedJob} />
               </div>
@@ -1192,7 +1236,7 @@ export default function JobsAndInternships({
                     className="text-[11px] font-black text-[#990000] hover:text-red-900 flex items-center gap-1.5 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg transition border border-red-200 cursor-pointer shadow-xs"
                     title="Hazır kurumsal ön yazı taslağı ekle"
                   >
-                    <Sparkles size={13} className="text-[#990000]" /> Hazır Taslak Ekle
+                    <FileText size={13} className="text-[#990000]" /> Hazır Taslak Ekle
                   </button>
                 </div>
                 <textarea 

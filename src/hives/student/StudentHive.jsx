@@ -11,6 +11,11 @@ const PORTAL_ROUTES = new Set([
   'landing', 'forgot_password'
 ]);
 
+const FORBIDDEN_STUDENT_VIEWS = new Set([
+  'company_ats', 'create_job', 'job_creator', 'post_job', 'protocols',
+  'company_events', 'company_projects', 'company_talent', 'sgk_export', 'komisyon'
+]);
+
 // Lazy-loaded feed and subviews (Kulüpler Portalı ve Mezun-Özel modüller öğrenci kovanından çıkarıldı)
 const StudentFeed = lazy(() => import('../../components/StudentFeed'));
 const StudentOnboarding = lazy(() => import('../../components/StudentOnboarding'));
@@ -111,6 +116,13 @@ export default function StudentHive({ currentUser, setView }) {
         return;
       }
 
+      if (FORBIDDEN_STUDENT_VIEWS.has(clean)) {
+        window.toast?.info?.('Bu modül yalnızca Firma veya Kariyer Geliştirme Koordinatörlüğü portalından açılabilir.');
+        setActiveView('feed');
+        navigate('/student');
+        return;
+      }
+
       const target = (clean === 'student' || clean === '' || clean === 'feed') ? 'feed' : clean;
       if (target === 'user_profile') {
         const selfId = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || effectiveCurrentUser?.studentNo || 'self';
@@ -130,14 +142,17 @@ export default function StudentHive({ currentUser, setView }) {
   }, [setView, navigate, setActiveView, effectiveCurrentUser, setSelectedUserId]);
 
   useEffect(() => {
-    if (pathView && pathView !== 'student' && pathView !== 'feed') {
+    if (FORBIDDEN_STUDENT_VIEWS.has(pathView)) {
+      setActiveView('feed');
+      navigate('/student', { replace: true });
+    } else if (pathView && pathView !== 'student' && pathView !== 'feed') {
       setActiveView(pathView);
     } else if (pathView === 'student' || pathView === 'feed') {
       setActiveView('feed');
     }
-  }, [pathView, setActiveView]);
+  }, [pathView, setActiveView, navigate]);
 
-  const currentView = (pathView && pathView !== 'student' && pathView !== 'feed') ? pathView : (activeView || 'feed');
+  const currentView = (pathView && pathView !== 'student' && pathView !== 'feed' && !FORBIDDEN_STUDENT_VIEWS.has(pathView)) ? pathView : (FORBIDDEN_STUDENT_VIEWS.has(activeView) ? 'feed' : (activeView || 'feed'));
 
 
 

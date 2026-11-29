@@ -10,6 +10,11 @@ const PORTAL_ROUTES = new Set([
   'landing', 'forgot_password'
 ]);
 
+const FORBIDDEN_ALUMNI_VIEWS = new Set([
+  'company_ats', 'create_job', 'job_creator', 'post_job', 'protocols',
+  'company_events', 'company_projects', 'company_talent', 'sgk_export', 'komisyon'
+]);
+
 // Lazy-loaded feed and subviews
 const AlumniFeed = lazy(() => import('../../components/AlumniFeed'));
 const AlumniInformationSystem = lazy(() => import('../../components/AlumniInformationSystem'));
@@ -20,6 +25,7 @@ const AlumniDAO = lazy(() => import('../../components/AlumniDAO'));
 const GlobalAlumniMap = lazy(() => import('../../components/GlobalAlumniMap'));
 const AICVBuilder = lazy(() => import('../../components/AICVBuilder'));
 const JobsAndInternships = lazy(() => import('../../components/JobsAndInternships'));
+const ApplicationsPanel = lazy(() => import('../../components/ApplicationsPanel'));
 const UserProfile = lazy(() => import('../../components/UserProfile'));
 const PublicUserProfile = lazy(() => import('../../components/PublicUserProfile'));
 const ProfileUpdate = lazy(() => import('../../components/ProfileUpdate'));
@@ -90,6 +96,12 @@ export default function AlumniHive({ currentUser, setView }) {
         else navigate(clean === 'landing' ? '/' : '/' + clean);
         return;
       }
+      if (FORBIDDEN_ALUMNI_VIEWS.has(clean)) {
+        window.toast?.info?.('Bu modül yalnızca Firma veya Kariyer Geliştirme Koordinatörlüğü portalından açılabilir.');
+        setActiveView('feed');
+        navigate('/alumni');
+        return;
+      }
       const target = (clean === 'alumni' || clean === '' || clean === 'feed') ? 'feed' : clean;
       if (target === 'user_profile') {
         const selfId = effectiveCurrentUser?.id || effectiveCurrentUser?.uid || 'self';
@@ -109,14 +121,17 @@ export default function AlumniHive({ currentUser, setView }) {
   }, [setView, navigate, setActiveView, effectiveCurrentUser, setSelectedUserId]);
 
   useEffect(() => {
-    if (pathView && pathView !== 'alumni' && pathView !== 'feed') {
+    if (FORBIDDEN_ALUMNI_VIEWS.has(pathView)) {
+      setActiveView('feed');
+      navigate('/alumni', { replace: true });
+    } else if (pathView && pathView !== 'alumni' && pathView !== 'feed') {
       setActiveView(pathView);
     } else if (pathView === 'alumni' || pathView === 'feed') {
       setActiveView('feed');
     }
-  }, [pathView, setActiveView]);
+  }, [pathView, setActiveView, navigate]);
 
-  const currentView = (pathView && pathView !== 'alumni' && pathView !== 'feed') ? pathView : (activeView || 'feed');
+  const currentView = (pathView && pathView !== 'alumni' && pathView !== 'feed' && !FORBIDDEN_ALUMNI_VIEWS.has(pathView)) ? pathView : (FORBIDDEN_ALUMNI_VIEWS.has(activeView) ? 'feed' : (activeView || 'feed'));
 
   const renderActiveView = () => {
     switch (currentView) {
@@ -135,6 +150,8 @@ export default function AlumniHive({ currentUser, setView }) {
         return <GlobalAlumniMap setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" setSelectedUserId={setSelectedUserId} previousView={previousView} />;
       case 'jobs':
         return <JobsAndInternships setView={handleSetView} previousView={previousView || 'alumni'} currentUser={effectiveCurrentUser} userRole="alumni" setSelectedUserId={setSelectedUserId} />;
+      case 'applications':
+        return <ApplicationsPanel setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" setSelectedUserId={setSelectedUserId} previousView="alumni" />;
       case 'user_profile': {
         const ownId = effectiveCurrentUser?.role === 'admin'
           ? 'admin_1513'

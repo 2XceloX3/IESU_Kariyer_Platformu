@@ -37,20 +37,31 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
   const effectiveCurrentUser = currentUser || storeCurrentUser;
   const { applications, setApplications } = useAppStore();
   const activePortalBranch = useAppStore(state => state.activePortalBranch);
-  const effectiveRole = activePortalBranch === 'student' ? 'student' :
-    activePortalBranch === 'alumni' ? 'alumni' :
-    activePortalBranch === 'academic' ? 'academic' :
-    activePortalBranch === 'company' ? 'company' :
-    activePortalBranch === 'admin' ? 'admin' :
-    (userRole || 'student');
+  const effectiveRole = (() => {
+    if (userRole && userRole !== 'admin' && ['student', 'alumni', 'academic', 'company', 'employer', 'staff'].includes(userRole)) {
+      return userRole === 'employer' ? 'company' : userRole;
+    }
+    if (activePortalBranch === 'student') return 'student';
+    if (activePortalBranch === 'alumni') return 'alumni';
+    if (activePortalBranch === 'academic') return 'academic';
+    if (activePortalBranch === 'staff') return 'staff';
+    if (activePortalBranch === 'company') return 'company';
+    if (activePortalBranch === 'admin') return 'admin';
+    return userRole === 'employer' ? 'company' : (userRole || 'student');
+  })();
+
+  const isApplicantBranch = effectiveRole === 'student' || effectiveRole === 'alumni';
+  const isCompanyBranch = effectiveRole === 'company' || effectiveRole === 'employer';
+  const isAdminBranch = effectiveRole === 'admin' || effectiveRole === 'staff';
 
   const backTarget = (
-    activePortalBranch === 'student' ? 'student' :
-    activePortalBranch === 'alumni' ? 'alumni' :
-    activePortalBranch === 'academic' ? 'academic' :
-    activePortalBranch === 'company' ? 'company' :
-    activePortalBranch === 'admin' ? 'admin' :
-    (userRole === 'admin' ? 'admin' : (userRole === 'employer' || userRole === 'company') ? 'company' : userRole === 'alumni' ? 'alumni' : userRole === 'academic' ? 'academic' : 'student')
+    effectiveRole === 'student' ? 'student' :
+    effectiveRole === 'alumni' ? 'alumni' :
+    effectiveRole === 'academic' ? 'academic' :
+    effectiveRole === 'staff' ? 'staff' :
+    effectiveRole === 'company' ? 'company' :
+    effectiveRole === 'admin' ? 'admin' :
+    'student'
   );
 
   // Clockwork cross-hive synchronizer: Listen to real-time status updates from CompanyATSBoard or Admin
@@ -108,17 +119,17 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
 
   const myApplications = useMemo(() => {
     const uid = auth?.currentUser?.uid || effectiveCurrentUser?.uid || effectiveCurrentUser?.id;
-    if (effectiveRole === 'student' || effectiveRole === 'alumni') {
+    if (isApplicantBranch) {
       return (applications || []).filter(app =>
         uid && (app.applicantId === uid || app.userId === uid)
       );
     }
-    if (userRole === 'admin' || effectiveCurrentUser?.role === 'admin' || effectiveRole === 'admin') {
+    if (isAdminBranch) {
       return applications || [];
     }
     // Company: companyId only (F-ATS-008 — no name filter)
     return (applications || []).filter(app => uid && app.companyId === uid && app.kvkkConsentAccepted === true);
-  }, [applications, effectiveRole, userRole, effectiveCurrentUser]);
+  }, [applications, isApplicantBranch, isAdminBranch, effectiveCurrentUser]);
 
   const handleStatusChange = async (appId, newStatus) => {
     try {
@@ -171,9 +182,9 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
               <ChevronLeft size={20} />
             </button>
             <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }} className="flex items-center gap-3 cursor-pointer shrink-0" onClick={() => setView(backTarget)}>
-              <Logo className="h-10 w-auto hover:scale-105 transition-transform" color={effectiveRole === 'admin' ? 'amber' : 'red'} />
+              <Logo className="h-10 w-auto hover:scale-105 transition-transform" color={effectiveRole === 'admin' ? 'amber' : effectiveRole === 'alumni' ? 'emerald' : isCompanyBranch ? 'blue' : 'red'} />
               <div className="hidden lg:block">
-                <h1 className={`text-[13px] font-black tracking-tight leading-none mb-0.5 ${effectiveRole === 'admin' ? 'text-amber-800' : 'text-[#990000]'}`}>İstanbul Esenyurt Üniversitesi</h1>
+                <h1 className={`text-[13px] font-black tracking-tight leading-none mb-0.5 ${effectiveRole === 'admin' ? 'text-amber-800' : effectiveRole === 'alumni' ? 'text-emerald-800' : isCompanyBranch ? 'text-blue-900' : 'text-[#990000]'}`}>İstanbul Esenyurt Üniversitesi</h1>
                 <p className="text-[10px] font-bold text-gray-500 tracking-wider">Kariyer Geliştirme Koordinatörlüğü</p>
               </div>
             </div>
@@ -184,7 +195,7 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
             <NavIcon icon={<Compass />} label="Kariyer Ağı" onClick={() => setView('network')} />
             <NavIcon icon={<Briefcase />} label="İş ve Staj" active={true} onClick={() => setView('jobs')} />
             <div className="ml-2">
-              <TopProfileMenu currentUser={currentUser} userRole={userRole} setView={setView} setSelectedUserId={setSelectedUserId} />
+              <TopProfileMenu currentUser={currentUser} userRole={effectiveRole} setView={setView} setSelectedUserId={setSelectedUserId} />
             </div>
           </div>
         </div>
@@ -192,15 +203,21 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
       <main className="max-w-[1000px] mx-auto px-4 lg:px-8 pt-24">
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 min-h-[500px]">
       <div className="flex items-center gap-3 mb-8 pb-4 border-b border-gray-100">
-        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${userRole === 'admin' ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600'}`}>
+        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isAdminBranch ? 'bg-amber-50 text-amber-600' : effectiveRole === 'alumni' ? 'bg-emerald-50 text-emerald-700' : isCompanyBranch ? 'bg-blue-50 text-blue-700' : 'bg-red-50 text-red-600'}`}>
           <Briefcase size={24} />
         </div>
         <div>
           <h2 className="text-xl font-black text-gray-900">
-            {userRole === 'admin' ? 'Tüm Üniversite Başvuru & Aday Havuzu (Süper Yönetici)' : userRole === 'student' ? 'Başvurularım' : 'Gelen Başvurular'}
+            {isAdminBranch ? 'Tüm Üniversite Başvuru & Aday Havuzu' : isApplicantBranch ? 'Başvurularım' : 'Gelen Başvurular'}
           </h2>
           <p className="text-sm text-gray-500 font-medium">
-            {userRole === 'admin' ? 'Öğrenci ve mezunların kurumsal firmalara yaptığı tüm başvuruları inceleyin ve durumlarını denetleyin.' : userRole === 'student' ? 'İş ve staj başvurularınızın durumunu takip edin.' : 'İlanlarınıza gelen başvuruları inceleyin ve yönetin.'}
+            {isAdminBranch
+              ? 'Öğrenci ve mezunların kurumsal firmalara yaptığı tüm başvuruları inceleyin ve durumlarını denetleyin.'
+              : effectiveRole === 'alumni'
+                ? 'Kariyer ilanlarına yaptığınız başvuruların durumunu takip edin.'
+                : effectiveRole === 'student'
+                  ? 'İş ve staj başvurularınızın durumunu takip edin.'
+                  : 'İlanlarınıza gelen başvuruları inceleyin ve yönetin.'}
           </p>
         </div>
       </div>
@@ -211,7 +228,7 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
             <Briefcase size={48} className="mx-auto text-gray-400 mb-4" />
             <h3 className="text-lg font-bold text-gray-900 mb-2">Henüz Başvuru Yok</h3>
             <p className="text-gray-500">
-              {userRole === 'student' ? 'Henüz hiçbir ilana başvurmadınız. İlanlar sekmesinden fırsatları inceleyebilirsiniz.' : 'Henüz ilanlarınıza başvuru yapılmadı.'}
+              {isApplicantBranch ? 'Henüz hiçbir ilana başvurmadınız. İlanlar sekmesinden fırsatları inceleyebilirsiniz.' : 'Henüz ilanlarınıza başvuru yapılmadı.'}
             </p>
           </div>
         ) : (
@@ -226,7 +243,7 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
                     <span className="text-xs text-gray-500 font-medium">{app.date}</span>
                   </div>
                   
-                  {userRole === 'company' && (
+                  {(isCompanyBranch || isAdminBranch) && (
                     <div className="flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded-xl">
                       <SafeAvatar name={app.applicantName} size="md" className="shrink-0" />
                       <div>
@@ -240,7 +257,7 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
                   <p className="text-sm text-gray-600 mb-4">{app.company}</p>
                 </div>
 
-                {userRole === 'company' && (
+                {isCompanyBranch && (
                   <div className="pt-4 mt-2 border-t border-gray-100 grid grid-cols-3 gap-2">
                     <button 
                       onClick={() => handleStatusChange(app.id, 'Mülakat')}
@@ -263,11 +280,11 @@ export default function ApplicationsPanel({ currentUser, userRole, setView, setS
                   </div>
                 )}
                 
-                {effectiveRole === 'student' && (
+                {isApplicantBranch && (
                   <div className="pt-4 mt-2 border-t border-gray-100 flex justify-end">
                     <button 
                       onClick={() => setView('jobs')} 
-                      className="text-sm font-bold text-red-600 hover:text-red-800 flex items-center gap-1 transition cursor-pointer"
+                      className={`text-sm font-bold flex items-center gap-1 transition cursor-pointer ${effectiveRole === 'alumni' ? 'text-emerald-700 hover:text-emerald-900' : 'text-red-600 hover:text-red-800'}`}
                     >
                       İlan Detayı <ChevronRight size={16} />
                     </button>

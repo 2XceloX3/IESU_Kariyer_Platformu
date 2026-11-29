@@ -1,8 +1,8 @@
 import React from 'react';
-import { Sparkles, CheckCircle2, AlertTriangle, TrendingUp, BookOpen, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, TrendingUp, ShieldCheck } from 'lucide-react';
 
 /**
- * Handshake-Style AI Job Matchmaker Score Calculator & Visual Bar
+ * Kariyer Merkezi İlan Yetkinlik ve Profil Uyum Kartı
  */
 export function calculateJobMatchScore(studentProfile, jobRequirements) {
   if (!studentProfile || !jobRequirements) return { score: 75, matchLevel: 'İyi Uyum', missingSkills: [], matchingSkills: [] };
@@ -43,7 +43,7 @@ export default function JobMatchScoreCard({ studentProfile, job }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="p-2 bg-indigo-500/20 rounded-xl text-amber-300 border border-indigo-400/30">
-            <Sparkles size={18} />
+            <ShieldCheck size={18} />
           </div>
           <div>
             <h4 className="font-black text-sm text-white leading-tight">İlan Uyum & Yetkinlik Analizi</h4>
