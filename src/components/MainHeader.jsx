@@ -21,10 +21,17 @@ export default function MainHeader({ setView, currentUser, userRole }) {
     event?.preventDefault?.();
     const query = searchQuery.trim();
     if (!query) return;
-    try {
-      sessionStorage.setItem('iesu_jobs_search_query', query);
-    } catch (_) {}
-    setView?.('jobs');
+    if (currentUser) {
+      try {
+        sessionStorage.setItem('iesu_jobs_search_query', query);
+      } catch (_) {}
+      setView?.('jobs');
+    } else {
+      try {
+        sessionStorage.setItem('iesu_public_news_search', query);
+      } catch (_) {}
+      setView?.('haberler');
+    }
     setIsMobileMenuOpen(false);
   };
 
@@ -91,8 +98,8 @@ export default function MainHeader({ setView, currentUser, userRole }) {
                 type="search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder={t('common.searchPlaceholder')}
-                aria-label={t('common.searchPlaceholder')}
+                placeholder={currentUser ? t('common.searchPlaceholder') : 'Haber, duyuru veya etkinlik ara...'}
+                aria-label={currentUser ? t('common.searchPlaceholder') : 'Haber, duyuru veya etkinlik ara...'}
                 className="w-full bg-white/10 text-white placeholder-white/60 text-xs font-medium pl-9 pr-3 py-2 rounded-xl border border-white/20 focus:outline-none focus:bg-white/20 focus-visible:ring-2 focus-visible:ring-white transition shadow-inner"
               />
             </form>
@@ -156,7 +163,7 @@ export default function MainHeader({ setView, currentUser, userRole }) {
                   type="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder={t('common.searchPlaceholder')}
+                  placeholder={currentUser ? t('common.searchPlaceholder') : 'Haber, duyuru veya etkinlik ara...'}
                   className="w-full rounded-xl border border-white/20 bg-white/10 py-2.5 pl-9 pr-3 text-sm text-white placeholder-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 />
               </label>

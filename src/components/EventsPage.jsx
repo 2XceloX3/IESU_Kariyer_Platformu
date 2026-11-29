@@ -1,12 +1,13 @@
-import React, { useState, useMemo } from 'react';
-import { Calendar, MapPin, Clock, Search, Building2, X, Eye } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Calendar, MapPin, Clock, Search, Building2, X, Eye, ExternalLink, Download } from 'lucide-react';
 import MainHeader from './MainHeader';
 import SubPanelFooter from './SubPanelFooter';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
 import useAppStore from '../store/useAppStore';
 import { liveEventData } from '../utils/liveData';
-import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl, deduplicateFeedItems } from '../services/scraper';
+import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl, deduplicateFeedItems, fetchIesuArticleDetail } from '../services/scraper';
 import SafeEventImage from './shared/SafeEventImage';
+import RichContentRenderer from './RichContentRenderer';
 
 function inferEventCategory(title = '', rawCategory = '') {
   const text = `${title} ${rawCategory}`.toLowerCase();
@@ -32,6 +33,41 @@ export default function EventsPage({ setView, currentUser, userRole, setSelected
   const [filter, setFilter] = useState('Tümü');
   const [search, setSearch] = useState('');
   const [selectedEventModal, setSelectedEventModal] = useState(null);
+  const [isLoadingEventDetail, setIsLoadingEventDetail] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const targetUrl = selectedEventModal?.url || selectedEventModal?.link || '';
+    if (!selectedEventModal || selectedEventModal.fullContentLoaded || !targetUrl) {
+      setIsLoadingEventDetail(false);
+      return () => { cancelled = true; };
+    }
+    if (!/^https?:\/\/(www\.)?esenyurt\.edu\.tr\/(haber|etkinlik|duyuru|icerik)\//i.test(targetUrl)) {
+      setIsLoadingEventDetail(false);
+      return () => { cancelled = true; };
+    }
+    setIsLoadingEventDetail(true);
+    fetchIesuArticleDetail(targetUrl)
+      .then((detail) => {
+        if (cancelled || !detail?.ok) return;
+        setSelectedEventModal((prev) => prev ? ({
+          ...prev,
+          title: detail.title || prev.title,
+          desc: detail.summary || prev.desc,
+          content: detail.content || prev.content,
+          imageUrl: detail.imageUrl || prev.imageUrl,
+          location: detail.location || prev.location,
+          date: detail.date || prev.date,
+          time: detail.time || prev.time,
+          attachments: detail.attachments || prev.attachments || [],
+          fullContentLoaded: true
+        }) : prev);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingEventDetail(false);
+      });
+    return () => { cancelled = true; };
+  }, [selectedEventModal?.url, selectedEventModal?.link, selectedEventModal?.fullContentLoaded]);
 
   const storeEvents = useAppStore((state) => state.events) || [];
 
@@ -219,68 +255,104 @@ export default function EventsPage({ setView, currentUser, userRole, setSelected
         </div>
       </main>
 
-      {/* Modal */}
+      {/* Modal (Full Uncropped Poster + Complete Official Details) */}
       {selectedEventModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 w-full max-w-xl rounded-3xl p-6 md:p-8 shadow-2xl text-slate-800 relative animate-in fade-in zoom-in-95 duration-200">
-            <button
-              onClick={() => setSelectedEventModal(null)}
-              className="absolute top-6 right-6 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="mb-4">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#990000] bg-red-50 px-3 py-1 rounded-full border border-red-100 inline-block mb-2">
-                {selectedEventModal.category}
-              </span>
-              <h3 className="text-xl font-black text-slate-900 leading-tight">
-                {selectedEventModal.title}
-              </h3>
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5"
+          onClick={() => setSelectedEventModal(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-3xl max-h-[92vh] rounded-3xl shadow-2xl text-slate-800 dark:text-slate-100 relative overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
+          >
+            <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
+              <div className="min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#990000] dark:text-red-400 bg-red-50 dark:bg-red-950/50 px-3 py-0.5 rounded-full border border-red-100 dark:border-red-900/50 inline-block mb-1.5">
+                  {selectedEventModal.category}
+                </span>
+                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug">
+                  {selectedEventModal.title}
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedEventModal(null)}
+                className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition shrink-0 cursor-pointer"
+                title="Kapat"
+              >
+                <X size={18} />
+              </button>
             </div>
 
-            {selectedEventModal.imageUrl && (
-              <div className="h-80 w-full rounded-2xl overflow-hidden mb-5 bg-slate-900 relative">
-                <SafeEventImage
-                  src={selectedEventModal.imageUrl}
-                  alt={selectedEventModal.title}
-                  fallbackType="event"
-                  mode="contain"
-                  className="w-full h-full bg-slate-900"
-                  imgClassName="p-2"
-                />
-              </div>
-            )}
+            <div className="p-5 sm:p-6 overflow-y-auto no-scrollbar space-y-5 flex-1">
+              {selectedEventModal.imageUrl && (
+                <div className="w-full rounded-2xl overflow-hidden bg-slate-950/95 p-2 sm:p-3 flex items-center justify-center">
+                  <img
+                    src={normalizeScrapedImageUrl(selectedEventModal.imageUrl, 'event')}
+                    alt={selectedEventModal.title}
+                    className="w-auto max-w-full max-h-[65vh] object-contain rounded-xl mx-auto"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                </div>
+              )}
 
-            <div className="grid grid-cols-2 gap-3 mb-5 text-xs font-bold bg-slate-50 p-4 rounded-2xl border border-slate-200">
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-black">Tarih / Saat</span>
-                <span className="text-[#990000]">{selectedEventModal.date} - {selectedEventModal.time}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold bg-slate-50 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-black">Tarih / Saat</span>
+                  <span className="text-[#990000] dark:text-red-400">{selectedEventModal.date}{selectedEventModal.time ? ` • ${selectedEventModal.time}` : ''}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-black">Konum / Salon</span>
+                  <span className="text-slate-800 dark:text-slate-200">{selectedEventModal.location}</span>
+                </div>
               </div>
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-black">Konum / Salon</span>
-                <span className="text-slate-800">{selectedEventModal.location}</span>
-              </div>
-            </div>
 
-            <div className="space-y-3 mb-6 max-h-60 overflow-y-auto pr-2">
-              <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">Etkinlik Açıklaması & Program Detayı:</h4>
-              <p className="text-xs font-medium text-slate-700 leading-relaxed whitespace-pre-line">
-                {selectedEventModal.desc}
-              </p>
-              {selectedEventModal.content && selectedEventModal.content !== selectedEventModal.desc && (
-                <p className="text-xs font-medium text-slate-600 leading-relaxed whitespace-pre-line pt-2 border-t border-slate-100">
-                  {selectedEventModal.content}
-                </p>
+              {isLoadingEventDetail && (
+                <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <span className="w-4 h-4 border-2 border-[#990000] border-t-transparent rounded-full animate-spin shrink-0" />
+                  <span>Etkinlik detayları esenyurt.edu.tr üzerinden tam olarak yükleniyor...</span>
+                </div>
+              )}
+
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">Etkinlik Açıklaması &amp; Program Detayı</h4>
+                <RichContentRenderer content={selectedEventModal.content || selectedEventModal.desc} />
+              </div>
+
+              {Array.isArray(selectedEventModal.attachments) && selectedEventModal.attachments.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  {selectedEventModal.attachments.map((att, idx) => (
+                    <a
+                      key={idx}
+                      href={att.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 text-[#990000] border border-red-200 text-xs font-bold hover:bg-red-100 transition"
+                    >
+                      <Download size={13} /> {att.label}
+                    </a>
+                  ))}
+                </div>
               )}
             </div>
 
-            <button
-              onClick={() => setSelectedEventModal(null)}
-              className="w-full py-3.5 bg-slate-900 hover:bg-black text-white font-black rounded-2xl text-xs uppercase tracking-widest transition shadow-md cursor-pointer"
-            >
-              Kapat
-            </button>
+            <div className="p-4 sm:px-6 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+              {selectedEventModal.url && (
+                <a
+                  href={selectedEventModal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-black text-[#990000] dark:text-red-400 hover:underline"
+                >
+                  Orijinal Sayfayı Aç <ExternalLink size={14} />
+                </a>
+              )}
+              <button
+                onClick={() => setSelectedEventModal(null)}
+                className="ml-auto px-5 py-2.5 bg-slate-900 hover:bg-black text-white font-black rounded-xl text-xs uppercase tracking-wider transition shadow-sm cursor-pointer"
+              >
+                Kapat
+              </button>
+            </div>
           </div>
         </div>
       )}

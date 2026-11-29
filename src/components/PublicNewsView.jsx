@@ -1,18 +1,64 @@
-import React, { useState } from 'react';
-import { Sparkles, Calendar, ArrowRight, Megaphone, Search, X, ShieldCheck } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Calendar, ArrowRight, Megaphone, Search, X, ShieldCheck, ExternalLink, Download, MapPin } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
 import MainHeader from './MainHeader';
 import MainFooter from './MainFooter';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
 import SafeEventImage from './shared/SafeEventImage';
-import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl } from '../services/scraper';
+import RichContentRenderer from './RichContentRenderer';
+import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl, fetchIesuArticleDetail } from '../services/scraper';
 
 export default function PublicNewsView({ setView, currentUser, userRole }) {
   const news = useAppStore(state => state.news) || [];
   const announcements = useAppStore(state => state.announcements) || [];
   const [selectedItem, setSelectedItem] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
+  const [searchQuery, setSearchQuery] = useState(() => {
+    try {
+      const q = sessionStorage.getItem('iesu_public_news_search') || '';
+      if (q) sessionStorage.removeItem('iesu_public_news_search');
+      return q;
+    } catch {
+      return '';
+    }
+  });
   const [activeTab, setActiveTab] = useState('all');
+
+  useEffect(() => {
+    let cancelled = false;
+    const targetUrl = selectedItem?.url || selectedItem?.link || '';
+    if (!selectedItem || selectedItem.fullContentLoaded || !targetUrl) {
+      setIsLoadingDetail(false);
+      return () => { cancelled = true; };
+    }
+    if (!/^https?:\/\/(www\.)?esenyurt\.edu\.tr\/(haber|etkinlik|duyuru|icerik)\//i.test(targetUrl)) {
+      setIsLoadingDetail(false);
+      return () => { cancelled = true; };
+    }
+    setIsLoadingDetail(true);
+    fetchIesuArticleDetail(targetUrl)
+      .then((detail) => {
+        if (cancelled || !detail?.ok) return;
+        setSelectedItem((prev) => prev ? ({
+          ...prev,
+          title: detail.title || prev.title,
+          content: detail.content || prev.content,
+          description: detail.summary || prev.description,
+          summary: detail.summary || prev.summary,
+          imageUrl: detail.imageUrl || prev.imageUrl,
+          galleryImages: detail.galleryImages || prev.galleryImages || [],
+          location: detail.location || prev.location || '',
+          date: detail.date || prev.date,
+          time: detail.time || prev.time || '',
+          attachments: detail.attachments || prev.attachments || [],
+          fullContentLoaded: true
+        }) : prev);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingDetail(false);
+      });
+    return () => { cancelled = true; };
+  }, [selectedItem?.url, selectedItem?.link, selectedItem?.fullContentLoaded]);
 
   const combinedItems = React.useMemo(() => {
     const rawList = [
@@ -66,19 +112,17 @@ export default function PublicNewsView({ setView, currentUser, userRole }) {
       {/* ─── ANA GİRİŞ HEADER'I ─── */}
       <MainHeader setView={setView} currentUser={currentUser} userRole={userRole} />
 
-      {/* ─── AÇIK RENK MODERN HERO BANNER ─── */}
+      {/* ─── KOMPAKT MODERN BAŞLIK ─── */}
       <main className="flex-1">
-        <section className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto text-center relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-red-100/60 rounded-full blur-[100px] pointer-events-none"></div>
-          
-          <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#990000] bg-red-50 px-4 py-2 rounded-full border border-red-200/80 mb-4 shadow-sm">
-            <Sparkles size={16} className="text-[#990000] animate-pulse" /> Resmî Basın & Duyuru Portalı
+        <section className="py-6 sm:py-8 px-4 sm:px-8 max-w-7xl mx-auto text-center relative overflow-hidden">
+          <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#990000] bg-red-50 px-3.5 py-1 rounded-full border border-red-200/80 mb-2.5">
+            <Megaphone size={13} className="text-[#990000]" /> Resmî Basın &amp; Duyuru Portalı
           </span>
           
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 mb-3">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-1.5">
             Kampüste Neler Oluyor?
           </h1>
-          <p className="text-slate-600 font-semibold text-sm sm:text-base max-w-2xl mx-auto">
+          <p className="text-slate-600 dark:text-slate-400 font-medium text-xs sm:text-sm max-w-2xl mx-auto">
             İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Merkezi en güncel resmî duyuruları, başarı haberleri ve kampüs etkinlikleri.
           </p>
 
@@ -182,47 +226,111 @@ export default function PublicNewsView({ setView, currentUser, userRole }) {
         </section>
       </main>
 
-      {/* ─── DETAY MODALI (AÇIK TEMALI) ─── */}
+      {/* ─── DETAY MODALI (TAM GÖRSEL & TAM RESMÎ İÇERİK) ─── */}
       {selectedItem && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl relative max-h-[90vh] flex flex-col animate-fade-in dark:bg-slate-900 dark:border-slate-800">
-            <button 
-              onClick={() => setSelectedItem(null)}
-              className="absolute top-4 right-4 z-30 w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full flex items-center justify-center transition"
-            >
-              <X size={18} />
-            </button>
-
-            {(selectedItem.imageUrl || selectedItem.image) && (
-              <div className="w-full h-72 shrink-0 bg-slate-900 relative overflow-hidden">
-                <SafeEventImage
-                  src={selectedItem.imageUrl || selectedItem.image}
-                  alt={selectedItem.title}
-                  fallbackType={selectedItem.itemType === 'Duyuru' ? 'announcement' : 'news'}
-                  mode="poster"
-                  imgClassName="p-2"
-                />
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+          onClick={() => setSelectedItem(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl relative max-h-[92vh] flex flex-col animate-fade-in"
+          >
+            {/* Header Bar */}
+            <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="bg-[#990000] text-white font-black text-[10px] px-3 py-0.5 rounded-full uppercase">
+                    {selectedItem.itemType}
+                  </span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1">
+                    <Calendar size={13} /> {selectedItem.date || 'Güncel'}
+                    {selectedItem.time ? ` • ${selectedItem.time}` : ''}
+                  </span>
+                  {selectedItem.location && (
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1">
+                      <MapPin size={13} className="text-[#990000]" /> {selectedItem.location}
+                    </span>
+                  )}
+                </div>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug">
+                  {selectedItem.title}
+                </h2>
               </div>
-            )}
+              <button 
+                onClick={() => setSelectedItem(null)}
+                className="w-9 h-9 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full flex items-center justify-center transition shrink-0 cursor-pointer"
+                title="Kapat"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-4 text-slate-800 relative z-10 flex-1 bg-white dark:bg-slate-900 dark:text-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#990000] text-white font-black text-[10px] px-3 py-1 rounded-full uppercase">
-                  {selectedItem.itemType}
+            {/* Scrollable Body: Full Uncropped Image + Complete Content + Attachments */}
+            <div className="p-5 sm:p-8 overflow-y-auto no-scrollbar space-y-6 text-slate-800 dark:text-slate-100 flex-1">
+              {(selectedItem.imageUrl || selectedItem.image) && (
+                <div className="w-full rounded-2xl bg-slate-950/95 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={normalizeScrapedImageUrl(selectedItem.imageUrl || selectedItem.image, selectedItem.itemType === 'Duyuru' ? 'announcement' : 'news')}
+                    alt={selectedItem.title}
+                    className="w-auto max-w-full max-h-[65vh] object-contain rounded-xl mx-auto"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                </div>
+              )}
+
+              {isLoadingDetail && (
+                <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <span className="w-4 h-4 border-2 border-[#990000] border-t-transparent rounded-full animate-spin shrink-0" />
+                  <span>Resmî içerik esenyurt.edu.tr üzerinden tam olarak yükleniyor...</span>
+                </div>
+              )}
+
+              <RichContentRenderer content={selectedItem.content || selectedItem.description || selectedItem.summary} />
+
+              {Array.isArray(selectedItem.attachments) && selectedItem.attachments.length > 0 && (
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                  <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Resmî Ekler &amp; Dosyalar</p>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedItem.attachments.map((att, idx) => (
+                      <a
+                        key={idx}
+                        href={att.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/50 text-[#990000] dark:text-red-300 border border-red-200 dark:border-red-900/50 text-xs font-bold hover:bg-red-100 transition"
+                      >
+                        <Download size={13} /> {att.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {Array.isArray(selectedItem.galleryImages) && selectedItem.galleryImages.length > 1 && (
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {selectedItem.galleryImages.slice(1, 7).map((imgUrl, idx) => (
+                    <div key={idx} className="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                      <img src={imgUrl} alt={`${selectedItem.title} - ${idx + 2}`} className="w-full max-h-60 object-contain mx-auto" loading="lazy" />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-3 text-xs text-slate-500 dark:text-slate-400 font-bold">
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck size={16} className="text-emerald-600" /> İESÜ Kariyer Geliştirme Merkezi Resmî Bildirimidir.
                 </span>
-                <span className="text-xs text-slate-500 font-bold">{selectedItem.date}</span>
-              </div>
-
-              <h2 className="text-2xl font-black text-slate-900 leading-tight">
-                {selectedItem.title}
-              </h2>
-
-              <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line font-medium">
-                {selectedItem.description || selectedItem.summary}
-              </p>
-
-              <div className="pt-6 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500 font-bold">
-                <span className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-emerald-600" /> İESÜ Kariyer Geliştirme Merkezi Resmî Bildirimidir.</span>
+                {(selectedItem.url || selectedItem.link) && (
+                  <a
+                    href={selectedItem.url || selectedItem.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[#990000] dark:text-red-400 hover:underline font-black"
+                  >
+                    Orijinal Sayfayı Aç <ExternalLink size={14} />
+                  </a>
+                )}
               </div>
             </div>
           </div>

@@ -5,6 +5,7 @@ import {
   MOCK_IESU_KARIYER_DATA,
   parseIesuRssXml,
   parseIesuHtmlPayload,
+  parseIesuDetailHtml,
   deduplicateFeedItems,
   OFFICIAL_IESU_INSTAGRAM_POSTS,
   deduplicateSocialMediaPosts,
@@ -81,15 +82,63 @@ function iesuRssScraperPlugin() {
       ? igSettled.value.posts
       : OFFICIAL_IESU_INSTAGRAM_POSTS;
 
-    const cleanNews = liveNews.length > 0
+    const enrichDevItems = async (items = [], maxEnrich = 6) => {
+      const head = items.slice(0, maxEnrich);
+      const tail = items.slice(maxEnrich);
+      const enriched = await Promise.all(
+        head.map(async (item) => {
+          const targetUrl = String(item?.url || item?.link || '').trim();
+          if (!/^https:\/\/(?:www\.)?esenyurt\.edu\.tr\/(?:haber|etkinlik|duyuru)\/\d+/i.test(targetUrl)) return item;
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 4500);
+          try {
+            const resp = await fetch(encodeURI(decodeURI(targetUrl)), {
+              signal: ctrl.signal,
+              headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IESU-Kariyer-RSS-Scraper/2.0; +https://www.esenyurt.edu.tr)' }
+            });
+            if (!resp.ok) return item;
+            const dHtml = await resp.text();
+            const detail = parseIesuDetailHtml(dHtml, targetUrl);
+            if (!detail?.ok) return item;
+            return {
+              ...item,
+              title: detail.title || item.title,
+              summary: detail.summary || item.summary,
+              description: detail.summary || item.description,
+              content: detail.content || item.content,
+              imageUrl: detail.imageUrl || item.imageUrl,
+              galleryImages: detail.galleryImages || [],
+              location: detail.location || item.location || '',
+              date: detail.date || item.date,
+              time: detail.time || item.time || '',
+              attachments: detail.attachments || [],
+              fullContentLoaded: true
+            };
+          } catch {
+            return item;
+          } finally {
+            clearTimeout(tmr);
+          }
+        })
+      );
+      return [...enriched, ...tail];
+    };
+
+    const rawCleanNews = liveNews.length > 0
       ? deduplicateFeedItems([], liveNews, 20)
       : deduplicateFeedItems([], MOCK_IESU_KARIYER_DATA.news, 20);
-    const cleanEvents = liveEvents.length > 0
+    const rawCleanEvents = liveEvents.length > 0
       ? deduplicateFeedItems([], liveEvents, 20)
       : deduplicateFeedItems([], MOCK_IESU_KARIYER_DATA.events, 20);
-    const cleanAnnouncements = liveAnnouncements.length > 0
+    const rawCleanAnnouncements = liveAnnouncements.length > 0
       ? deduplicateFeedItems([], liveAnnouncements, 20)
       : deduplicateFeedItems([], MOCK_IESU_KARIYER_DATA.announcements, 20);
+
+    const [cleanNews, cleanEvents, cleanAnnouncements] = await Promise.all([
+      enrichDevItems(rawCleanNews, 6),
+      enrichDevItems(rawCleanEvents, 6),
+      enrichDevItems(rawCleanAnnouncements, 6)
+    ]);
     const cleanSocialMedia = deduplicateSocialMediaPosts([], igPosts, 20);
 
     cachedPayload = {
@@ -278,12 +327,50 @@ function iesuRssScraperPlugin() {
     }
   };
 
+  const handleArticleDetailRequest = async (req, res) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const parsedUrl = new URL(req.url || '/', 'http://localhost');
+      const targetUrl = String(parsedUrl.searchParams.get('url') || '').trim();
+      if (!/^https:\/\/(?:www\.)?esenyurt\.edu\.tr\/(?:haber|etkinlik|duyuru|icerik)\/[^\s"'<>]+$/i.test(targetUrl)) {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ ok: false, error: 'Geçersiz kaynak adresi.' }));
+        return;
+      }
+      const ctrl = new AbortController();
+      const tmr = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const upstream = await fetch(encodeURI(decodeURI(targetUrl)), {
+          signal: ctrl.signal,
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IESU-Kariyer-Detail-Fetcher/2.0; +https://www.esenyurt.edu.tr)' }
+        });
+        if (!upstream.ok) {
+          res.statusCode = 502;
+          res.end(JSON.stringify({ ok: false, error: `Upstream HTTP ${upstream.status}` }));
+          return;
+        }
+        const html = await upstream.text();
+        res.statusCode = 200;
+        res.end(JSON.stringify({ ...parseIesuDetailHtml(html, targetUrl), fetchedAt: new Date().toISOString() }));
+      } finally {
+        clearTimeout(tmr);
+      }
+    } catch (err) {
+      res.statusCode = 500;
+      res.end(JSON.stringify({ ok: false, error: err?.message || 'Detay çekilemedi.' }));
+    }
+  };
+
   return {
     name: 'iesu-rss-scraper-middleware',
     configureServer(server) {
       startBackgroundWorker();
       server.middlewares.use('/api/iesu-rss-scraper', (req, res) => {
         handleScrapeRequest(req, res);
+      });
+      server.middlewares.use('/api/iesu-article-detail', (req, res) => {
+        handleArticleDetailRequest(req, res);
       });
       server.middlewares.use('/api/iesu-instagram-feed', (req, res) => {
         handleInstagramFeedRequest(req, res);
@@ -296,6 +383,9 @@ function iesuRssScraperPlugin() {
       startBackgroundWorker();
       server.middlewares.use('/api/iesu-rss-scraper', (req, res) => {
         handleScrapeRequest(req, res);
+      });
+      server.middlewares.use('/api/iesu-article-detail', (req, res) => {
+        handleArticleDetailRequest(req, res);
       });
       server.middlewares.use('/api/iesu-instagram-feed', (req, res) => {
         handleInstagramFeedRequest(req, res);

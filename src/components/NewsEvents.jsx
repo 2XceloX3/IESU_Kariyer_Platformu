@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
-  Newspaper, Bell, Calendar, Sparkles, Search, Filter, 
+  Newspaper, Bell, Calendar, Search, Filter, 
   ArrowRight, Clock, Users, MapPin, Tag, ChevronRight, 
   ShieldCheck, Share2, Bookmark, CheckCircle2, Megaphone,
-  ArrowLeft, Flame, Award, Building2, UserCheck, MessageCircle, Heart, X, Home
+  ArrowLeft, Flame, Award, Building2, UserCheck, MessageCircle, Heart, X, Home, ExternalLink, Download
 } from 'lucide-react';
 import useAppStore from '../store/useAppStore';
 import Logo from './Logo';
@@ -12,7 +12,8 @@ import ConnectionSuggestions from './ConnectionSuggestions';
 import SafeAvatar from './shared/SafeAvatar';
 import SafeEventImage from './shared/SafeEventImage';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
-import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl } from '../services/scraper';
+import RichContentRenderer from './RichContentRenderer';
+import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl, fetchIesuArticleDetail } from '../services/scraper';
 
 export default function NewsEvents({ 
   setView, 
@@ -93,7 +94,44 @@ export default function NewsEvents({
   const [activeCategory, setActiveCategory] = useState(initialCat); // all, news, announcement, event
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNewsItem, setSelectedNewsItem] = useState(null);
+  const [isLoadingNewsDetail, setIsLoadingNewsDetail] = useState(false);
   const [likedNews, setLikedNews] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const targetUrl = selectedNewsItem?.url || selectedNewsItem?.link || '';
+    if (!selectedNewsItem || selectedNewsItem.fullContentLoaded || !targetUrl) {
+      setIsLoadingNewsDetail(false);
+      return () => { cancelled = true; };
+    }
+    if (!/^https?:\/\/(www\.)?esenyurt\.edu\.tr\/(haber|etkinlik|duyuru|icerik)\//i.test(targetUrl)) {
+      setIsLoadingNewsDetail(false);
+      return () => { cancelled = true; };
+    }
+    setIsLoadingNewsDetail(true);
+    fetchIesuArticleDetail(targetUrl)
+      .then((detail) => {
+        if (cancelled || !detail?.ok) return;
+        setSelectedNewsItem((prev) => prev ? ({
+          ...prev,
+          title: detail.title || prev.title,
+          content: detail.content || prev.content,
+          description: detail.summary || prev.description,
+          summary: detail.summary || prev.summary,
+          imageUrl: detail.imageUrl || prev.imageUrl,
+          galleryImages: detail.galleryImages || prev.galleryImages || [],
+          location: detail.location || prev.location || '',
+          date: detail.date || prev.date,
+          time: detail.time || prev.time || '',
+          attachments: detail.attachments || prev.attachments || [],
+          fullContentLoaded: true
+        }) : prev);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingNewsDetail(false);
+      });
+    return () => { cancelled = true; };
+  }, [selectedNewsItem?.url, selectedNewsItem?.link, selectedNewsItem?.fullContentLoaded]);
 
   // Unified Store Automation Data Fetching with strict cross-category deduplication
   const allItems = useMemo(() => {
@@ -262,7 +300,7 @@ export default function NewsEvents({
           <div className={`text-white rounded-3xl p-6 shadow-xl relative overflow-hidden ${bannerGradient}`}>
             <div className="flex items-center justify-between mb-2">
               <span className="bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                <Sparkles size={11} /> KGM Basın & Duyuru Portalı
+                <Megaphone size={11} /> KGM Basın &amp; Duyuru Portalı
               </span>
               <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
             </div>
@@ -382,13 +420,19 @@ export default function NewsEvents({
 
       </div>
 
-      {/* IN-APP DETAIL MODAL (Z-200 PERFECT OVERLAY & HEADER CLEARANCE) */}
+      {/* IN-APP DETAIL MODAL (FULL UNCROPPED IMAGE + COMPLETE OFFICIAL CONTENT) */}
       {selectedNewsItem && (
-        <div className="fixed inset-0 z-[200] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 pt-16 pb-24 animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[70vh] relative">
-            <div className="p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-[#990000] text-white flex items-center justify-between">
+        <div
+          className="fixed inset-0 z-[200] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-fade-in"
+          onClick={() => setSelectedNewsItem(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh] relative"
+          >
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-[#990000] text-white flex items-center justify-between shrink-0">
               <h3 className="font-black text-sm text-white flex items-center gap-2">
-                <Newspaper size={18} className="text-amber-400" /> KGM Duyuru Detayı
+                <Newspaper size={17} className="text-amber-400" /> KGM Resmî İçerik Detayı
               </h3>
               <button 
                 onClick={() => setSelectedNewsItem(null)} 
@@ -398,20 +442,68 @@ export default function NewsEvents({
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-4 flex-1 text-slate-700 custom-scrollbar">
-              <h2 className="text-base font-black text-slate-900 leading-snug">{selectedNewsItem.title}</h2>
-              <p className="text-xs text-slate-400 font-semibold flex items-center gap-1.5">
-                <Clock size={12} /> {selectedNewsItem.time || selectedNewsItem.date}
-              </p>
-              <p className="text-xs font-medium text-slate-600 leading-relaxed whitespace-pre-line border-t border-slate-100 pt-3">
-                {selectedNewsItem.description || selectedNewsItem.summary || selectedNewsItem.content}
-              </p>
+            <div className="p-5 sm:p-7 overflow-y-auto space-y-5 flex-1 text-slate-700 dark:text-slate-200 no-scrollbar">
+              <div className="space-y-1.5">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-snug">{selectedNewsItem.title}</h2>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                  <span className="flex items-center gap-1"><Clock size={12} /> {selectedNewsItem.date || selectedNewsItem.time || 'Güncel'}{selectedNewsItem.time && selectedNewsItem.date ? ` • ${selectedNewsItem.time}` : ''}</span>
+                  {selectedNewsItem.location && <span className="flex items-center gap-1"><MapPin size={12} className="text-[#990000]" /> {selectedNewsItem.location}</span>}
+                </div>
+              </div>
+
+              {(selectedNewsItem.imageUrl || selectedNewsItem.image) && (
+                <div className="w-full rounded-2xl bg-slate-950/95 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={normalizeScrapedImageUrl(selectedNewsItem.imageUrl || selectedNewsItem.image, selectedNewsItem.itemType === 'event' ? 'event' : selectedNewsItem.itemType === 'announcement' ? 'announcement' : 'news')}
+                    alt={selectedNewsItem.title}
+                    className="w-auto max-w-full max-h-[60vh] object-contain rounded-xl mx-auto"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                </div>
+              )}
+
+              {isLoadingNewsDetail && (
+                <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <span className="w-4 h-4 border-2 border-[#990000] border-t-transparent rounded-full animate-spin shrink-0" />
+                  <span>Resmî içerik esenyurt.edu.tr üzerinden tam olarak yükleniyor...</span>
+                </div>
+              )}
+
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
+                <RichContentRenderer content={selectedNewsItem.content || selectedNewsItem.description || selectedNewsItem.summary} />
+              </div>
+
+              {Array.isArray(selectedNewsItem.attachments) && selectedNewsItem.attachments.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  {selectedNewsItem.attachments.map((att, idx) => (
+                    <a
+                      key={idx}
+                      href={att.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 text-[#990000] border border-red-200 text-xs font-bold hover:bg-red-100 transition"
+                    >
+                      <Download size={13} /> {att.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+            <div className="p-4 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+              {(selectedNewsItem.url || selectedNewsItem.link) && (
+                <a
+                  href={selectedNewsItem.url || selectedNewsItem.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-black text-[#990000] dark:text-red-400 hover:underline"
+                >
+                  Orijinal Sayfayı Aç <ExternalLink size={14} />
+                </a>
+              )}
               <button 
                 onClick={() => setSelectedNewsItem(null)}
-                className={`px-5 py-2 text-white rounded-xl text-xs font-bold transition cursor-pointer ${primaryBtnClass}`}
+                className={`ml-auto px-5 py-2 text-white rounded-xl text-xs font-bold transition cursor-pointer ${primaryBtnClass}`}
               >
                 Kapat
               </button>

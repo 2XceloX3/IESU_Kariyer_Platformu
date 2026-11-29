@@ -559,7 +559,6 @@ if (p && p.role !== 'admin') {
           : (pathView === 'events_list' || pathView === 'etkinliklerimiz') ? <EventsPage setView={setView} currentUser={null} userRole={null} />
           : (pathView === 'register') ? <Register setView={setView} setCurrentUser={setCurrentUser} setStudents={store.setStudents} setAlumni={store.setAlumni} setAcademicStaff={store.setAcademicStaff} setCompanies={store.setCompanies} setUserRole={setUserRole} />
           : (pathView === 'forgot_password') ? <ForgotPassword setView={setView} />
-          : (pathView === 'jobs') ? <JobsAndInternships setView={setView} currentUser={null} userRole={null} />
           : PUBLIC_NEWS.has(pathView) ? <PublicNewsView setView={setView} currentUser={null} userRole={null} />
           : (pathView === '' || pathView === 'landing') ? <LandingPage setView={setView} currentUser={null} userRole={userRole} setUserRole={setUserRole} />
           : resolveLegalContentId(pathView) ? <DynamicContentPage contentId={resolveLegalContentId(pathView)} setView={setView} previousView="landing" currentUser={null} userRole={null} />

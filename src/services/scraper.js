@@ -367,35 +367,78 @@ export function normalizeScrapedImageUrl(rawUrl = '', fallbackType = 'event') {
     return fallback;
   }
 
+  const encodeSafeUrl = (u) => {
+    try {
+      return encodeURI(decodeURI(u));
+    } catch {
+      try {
+        return encodeURI(u);
+      } catch {
+        return u;
+      }
+    }
+  };
+
   if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
-    return decoded;
+    return encodeSafeUrl(decoded);
   }
   if (decoded.startsWith('/')) {
-    return `https://www.esenyurt.edu.tr${decoded}`;
+    return encodeSafeUrl(`https://www.esenyurt.edu.tr${decoded}`);
   }
-  return `https://www.esenyurt.edu.tr/${decoded}`;
+  return encodeSafeUrl(`https://www.esenyurt.edu.tr/${decoded}`);
+}
+
+const NAMED_HTML_ENTITIES = {
+  nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>',
+  ldquo: '"', rdquo: '"', lsquo: "'", rsquo: "'", laquo: '"', raquo: '"',
+  ndash: '–', mdash: '—', hellip: '...', bull: '•', middot: '·',
+  Uuml: 'Ü', uuml: 'ü', Ouml: 'Ö', ouml: 'ö', Ccedil: 'Ç', ccedil: 'ç',
+  Acirc: 'Â', acirc: 'â', Icirc: 'Î', icirc: 'î', Ucirc: 'Û', ucirc: 'û',
+  Gbreve: 'Ğ', gbreve: 'ğ', Scedil: 'Ş', scedil: 'ş', Idot: 'İ', inodot: 'ı',
+  copy: '©', reg: '®', trade: '™', euro: '€', deg: '°'
+};
+
+export function decodeHtmlEntities(str = '') {
+  if (!str || typeof str !== 'string') return '';
+  return str
+    .replace(/&([a-zA-Z]+);/g, (full, name) => (name in NAMED_HTML_ENTITIES ? NAMED_HTML_ENTITIES[name] : full))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }
 
 /**
- * Cleans HTML entities and tags from scraped or RSS strings.
+ * Cleans HTML entities and tags from single-line scraped or RSS strings.
  */
 export function cleanScrapedText(raw = '') {
   if (!raw || typeof raw !== 'string') return '';
-  return raw
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#0*39;|&apos;|&rsquo;|&lsquo;/gi, "'")
-    .replace(/&ldquo;|&rdquo;/gi, '"')
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
+  return decodeHtmlEntities(
+    raw
+      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1')
+      .replace(/<[^>]+>/g, ' ')
+  )
     .replace(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b(?!\s*(?:tarihli|günü|sayılı)\b)\s*[-–—:]?\s*/gi, '')
     .replace(/(?:\.{2,}|…|!|\s)*(?:devamını\s+oku|detaylı\s+bilgi\s+için\s+tıklayınız|detaylar\s+için\s+tıklayınız)\s*$/gi, '')
     .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Cleans HTML entities while preserving intentional paragraph breaks, bullets, and Markdown tables.
+ */
+export function cleanScrapedMultilineText(raw = '') {
+  if (!raw || typeof raw !== 'string') return '';
+  const decoded = decodeHtmlEntities(
+    raw
+      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+  );
+  return decoded
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
@@ -517,7 +560,7 @@ export function deduplicateFeedItems(existingItems = [], incomingItems = [], max
 
     const cleanedSummary = item.summary ? cleanScrapedText(item.summary) : cleanedTitle;
     const cleanedDesc = item.description ? cleanScrapedText(item.description) : cleanedSummary;
-    const cleanedContent = item.content ? cleanScrapedText(item.content) : cleanedDesc;
+    const cleanedContent = item.content ? cleanScrapedMultilineText(item.content) : cleanedDesc;
 
     result.push({
       ...item,
@@ -1205,4 +1248,243 @@ export function extractOfficeInfo(doc, html = '') {
     workingHours: MOCK_IESU_KARIYER_DATA.officeInfo.workingHours,
     coordinators: MOCK_IESU_KARIYER_DATA.officeInfo.coordinators
   };
+}
+
+/**
+ * Parses full official detail pages from esenyurt.edu.tr (/haber/..., /etkinlik/..., /duyuru/..., /icerik/...).
+ * Extracts complete untruncated paragraphs, Markdown tables, bullet lists, attachments,
+ * high-resolution poster/cover images, gallery photos, and exact event location/date/time.
+ */
+export function parseIesuDetailHtml(html = '', sourceUrl = '') {
+  if (!html || typeof html !== 'string') {
+    return { ok: false, sourceUrl };
+  }
+
+  const resolveUrl = (raw) => {
+    if (!raw) return '';
+    const trimmed = decodeHtmlEntities(String(raw)).trim();
+    if (!trimmed || trimmed === '#' || trimmed.startsWith('javascript:')) return '';
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+    if (trimmed.startsWith('/')) return `https://www.esenyurt.edu.tr${trimmed}`;
+    return `https://www.esenyurt.edu.tr/${trimmed}`;
+  };
+
+  const fallbackType = /\/etkinlik\//i.test(sourceUrl)
+    ? 'event'
+    : /\/duyuru\//i.test(sourceUrl)
+    ? 'announcement'
+    : 'news';
+
+  // Extract main content section used by esenyurt.edu.tr (<section class="content bg-white">)
+  const sectionMatch =
+    html.match(/<section[^>]*class=["'][^"']*\bcontent\b[^"']*["'][^>]*>([\s\S]*?)<\/section>/i) ||
+    html.match(/<main[^>]*>([\s\S]*?)<\/main>/i) ||
+    html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
+
+  let sectionHtml = sectionMatch ? sectionMatch[1] : html;
+  sectionHtml = sectionHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '');
+
+  // Title from <h1> inside content section or page <title>
+  const h1Match = sectionHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const ogTitleMatch = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i);
+  const title = cleanScrapedText(h1Match ? h1Match[1] : (ogTitleMatch ? ogTitleMatch[1] : ''));
+
+  // Event metadata fields (<p class="location">, <p class="time">, <p class="clock">)
+  const locMatch = sectionHtml.match(/<p[^>]*class=["'][^"']*\blocation\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
+  const dateMatch = sectionHtml.match(/<p[^>]*class=["'][^"']*\btime\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
+  const clockMatch = sectionHtml.match(/<p[^>]*class=["'][^"']*\bclock\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
+  const updatedMatch = sectionHtml.match(/Bu\s+içerik\s+(\d{1,2}[./-]\d{1,2}[./-]\d{4})\s+tarihinde/i);
+
+  const location = locMatch ? cleanScrapedText(locMatch[1]).replace(/^Yer\s*:\s*/i, '').trim() : '';
+  const date = dateMatch
+    ? cleanScrapedText(dateMatch[1]).replace(/^Tarih\s*:\s*/i, '').trim()
+    : (updatedMatch ? updatedMatch[1].replace(/-/g, '.') : '');
+  const time = clockMatch ? cleanScrapedText(clockMatch[1]).replace(/^Saat\s*:\s*/i, '').trim() : '';
+
+  // Primary cover/poster image + gallery images
+  const coverMatch =
+    sectionHtml.match(/<div[^>]*class=["'][^"']*(?:cover|cover-mobile)[^"']*["'][^>]*>[\s\S]*?<img[^>]+(?:src|data-src)=["']([^"']+)["']/i) ||
+    html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+
+  const rawCover = coverMatch && coverMatch[1] ? resolveUrl(coverMatch[1]) : '';
+  const imageUrl = rawCover ? normalizeScrapedImageUrl(rawCover, fallbackType) : '';
+
+  const gallerySet = new Set();
+  const imgRegex = /<img[^>]+(?:src|data-src)=["']([^"']+)["'][^>]*>/gi;
+  let imgM;
+  while ((imgM = imgRegex.exec(sectionHtml)) !== null) {
+    const resolved = resolveUrl(imgM[1]);
+    if (!resolved || /logo|icon|favicon|avatar|placeholder/i.test(resolved)) continue;
+    const norm = normalizeScrapedImageUrl(resolved, fallbackType);
+    if (norm && norm.includes('/uploads/')) {
+      gallerySet.add(norm);
+    }
+  }
+  const galleryImages = Array.from(gallerySet);
+  const finalImageUrl = imageUrl || galleryImages[0] || '';
+
+  // Attachments (PDF / DOC / XLS links inside content)
+  const attachments = [];
+  const seenAtt = new Set();
+  const attRegex = /<a[^>]+href=["']([^"']+\.(?:pdf|docx?|xlsx?|pptx?|zip)(?:\?[^"']*)?)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let attM;
+  while ((attM = attRegex.exec(sectionHtml)) !== null) {
+    const href = resolveUrl(attM[1]);
+    if (!href || seenAtt.has(href)) continue;
+    seenAtt.add(href);
+    const label = cleanScrapedText(attM[2]) || 'Resmî Belge / Ek Dosya';
+    attachments.push({ label, url: href });
+  }
+
+  // Convert HTML tables inside content into Markdown pipe tables
+  const convertTableToMarkdown = (tableHtml) => {
+    const rows = [];
+    const trRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
+    let trM;
+    while ((trM = trRegex.exec(tableHtml)) !== null) {
+      const cells = [];
+      const cellRegex = /<(?:th|td)[^>]*>([\s\S]*?)<\/(?:th|td)>/gi;
+      let cM;
+      while ((cM = cellRegex.exec(trM[1])) !== null) {
+        const cellText = cleanScrapedText(cM[1]).replace(/\|/g, '/');
+        cells.push(cellText || '—');
+      }
+      if (cells.length > 0 && cells.some((c) => c !== '—')) {
+        rows.push(cells);
+      }
+    }
+    if (rows.length === 0) return '';
+    const colCount = Math.max(...rows.map((r) => r.length));
+    const padRow = (r) => {
+      const padded = [...r];
+      while (padded.length < colCount) padded.push('—');
+      return `| ${padded.join(' | ')} |`;
+    };
+    const header = padRow(rows[0]);
+    const sep = `| ${Array(colCount).fill('---').join(' | ')} |`;
+    const body = rows.slice(1).map(padRow);
+    return [header, sep, ...body].join('\n');
+  };
+
+  // Strip title & event metadata blocks before extracting body flow
+  let bodyHtml = sectionHtml
+    .replace(/<div[^>]*class=["'][^"']*(?:cover|cover-mobile)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '')
+    .replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, '')
+    .replace(/<p[^>]*class=["'][^"']*(?:\blocation\b|\btime\b|\bclock\b|\btext-secondary\b)[^"']*["'][^>]*>[\s\S]*?<\/p>/gi, '');
+
+  // Replace tables with placeholders so paragraph extraction doesn't duplicate table cells
+  const tableBlocks = [];
+  bodyHtml = bodyHtml.replace(/<table[^>]*>[\s\S]*?<\/table>/gi, (tableTag) => {
+    const md = convertTableToMarkdown(tableTag);
+    if (!md) return '';
+    const idx = tableBlocks.push(md) - 1;
+    return `\n<p>__IESU_TABLE_${idx}__</p>\n`;
+  });
+
+  // Extract structured blocks in exact document order: headings, paragraphs, list items, tables
+  const blocks = [];
+  const blockRegex = /<(h[2-4]|p|li)[^>]*>([\s\S]*?)<\/\1>/gi;
+  let bM;
+  while ((bM = blockRegex.exec(bodyHtml)) !== null) {
+    const tag = bM[1].toLowerCase();
+    const rawInner = bM[2];
+    const tablePlaceholder = rawInner.trim().match(/^__IESU_TABLE_(\d+)__$/);
+    if (tablePlaceholder) {
+      const mdTable = tableBlocks[Number(tablePlaceholder[1])];
+      if (mdTable) blocks.push(mdTable);
+      continue;
+    }
+
+    // Preserve bold markers & links cleanly
+    const withBold = rawInner
+      .replace(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi, (_, inner) => {
+        const t = cleanScrapedText(inner);
+        return t ? `**${t}**` : '';
+      })
+      .replace(/<br\s*\/?>/gi, '\n');
+
+    const text = cleanScrapedMultilineText(withBold);
+    if (!text || text.length < 2) continue;
+    if (/^Bu\s+içerik\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}\s+tarihinde\s+güncellenmiştir\.?$/i.test(text)) continue;
+
+    if (tag === 'h2' || tag === 'h3') {
+      blocks.push(`### ${text.replace(/\*\*/g, '')}`);
+    } else if (tag === 'h4') {
+      blocks.push(`#### ${text.replace(/\*\*/g, '')}`);
+    } else if (tag === 'li') {
+      blocks.push(`• ${text}`);
+    } else {
+      blocks.push(text);
+    }
+  }
+
+  // Deduplicate adjacent identical blocks
+  const dedupedBlocks = [];
+  for (const blk of blocks) {
+    if (dedupedBlocks[dedupedBlocks.length - 1] !== blk) {
+      dedupedBlocks.push(blk);
+    }
+  }
+
+  const content = dedupedBlocks.join('\n\n').trim();
+  const firstTextBlock = dedupedBlocks.find((b) => !b.startsWith('|') && !b.startsWith('#')) || '';
+  const summary = cleanScrapedText(firstTextBlock.replace(/\*\*/g, '')) || title;
+
+  return {
+    ok: Boolean(content || title || finalImageUrl),
+    title,
+    summary,
+    description: summary,
+    content: content || summary || title,
+    imageUrl: finalImageUrl,
+    galleryImages,
+    location,
+    date,
+    time,
+    attachments,
+    sourceUrl,
+    fullContentLoaded: true
+  };
+}
+
+const articleDetailCache = new Map();
+
+/**
+ * Fetches full, untruncated detail content for any esenyurt.edu.tr news/event/announcement URL
+ * via our serverless endpoint (/api/iesu-article-detail) with client-side memory caching.
+ */
+export async function fetchIesuArticleDetail(url = '', options = {}) {
+  const { timeoutMs = 7000 } = options;
+  const cleanUrl = String(url || '').trim();
+  if (!cleanUrl || !/^https?:\/\/(www\.)?esenyurt\.edu\.tr\/(haber|etkinlik|duyuru|icerik)\//i.test(cleanUrl)) {
+    return null;
+  }
+
+  if (articleDetailCache.has(cleanUrl)) {
+    return articleDetailCache.get(cleanUrl);
+  }
+
+  try {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    const endpoint = `/api/iesu-article-detail?url=${encodeURIComponent(cleanUrl)}`;
+    const response = await fetch(endpoint, { signal: controller ? controller.signal : undefined });
+    if (timer) clearTimeout(timer);
+
+    if (!response || !response.ok) return null;
+    const contentType = response.headers?.get?.('content-type') || '';
+    if (!contentType.includes('application/json')) return null;
+
+    const payload = await response.json();
+    if (payload && payload.ok) {
+      articleDetailCache.set(cleanUrl, payload);
+      return payload;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }

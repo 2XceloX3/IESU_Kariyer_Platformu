@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, ArrowRight, ArrowLeft, Printer, Mail, MapPin, Download, FileText, ExternalLink, X, LogIn, Briefcase, Search, Users, Handshake, TrendingUp, Target, Sparkles, Zap, GraduationCap, Building, ChevronRight, ShieldCheck, Heart, MessageSquare, Send, Bookmark } from 'lucide-react';
+import { Calendar, ArrowRight, ArrowLeft, Printer, Mail, MapPin, Download, FileText, ExternalLink, X, LogIn, Briefcase, Search, Users, Handshake, TrendingUp, Target, Zap, GraduationCap, Building, ChevronRight, ShieldCheck, Heart, MessageSquare, Send, Bookmark } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import useAppStore from '../store/useAppStore';
 import { liveSliderData, liveNewsData, liveEventData, liveAnnouncementData } from '../utils/liveData';
@@ -14,11 +14,12 @@ import TuitionAccordion from './TuitionAccordion';
 import SafeAvatar from './shared/SafeAvatar';
 import SafeEventImage from './shared/SafeEventImage';
 import { getTenantConfig } from '../config/tenantConfig';
-import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl } from '../services/scraper';
+import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl, fetchIesuArticleDetail } from '../services/scraper';
 
 export default function LandingPage({ setView, currentUser, userRole }) {
   const tenant = getTenantConfig();
   const [selectedItem, setSelectedItemState] = useState(null);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
   const setSelectedItem = React.useCallback((item) => {
     setSelectedItemState(item);
@@ -30,6 +31,47 @@ export default function LandingPage({ setView, currentUser, userRole }) {
       }
     } catch (_) {}
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const targetUrl = selectedItem?.url || selectedItem?.link || selectedItem?.actionLink || '';
+    if (!selectedItem || selectedItem.fullContentLoaded || !targetUrl) {
+      setIsLoadingDetail(false);
+      return () => { cancelled = true; };
+    }
+    if (!/^https?:\/\/(www\.)?esenyurt\.edu\.tr\/(haber|etkinlik|duyuru|icerik)\//i.test(targetUrl)) {
+      setIsLoadingDetail(false);
+      return () => { cancelled = true; };
+    }
+
+    setIsLoadingDetail(true);
+    fetchIesuArticleDetail(targetUrl)
+      .then((detail) => {
+        if (cancelled || !detail || !detail.ok) return;
+        setSelectedItemState((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            title: detail.title || prev.title,
+            content: detail.content || prev.content,
+            description: detail.summary || prev.description,
+            summary: detail.summary || prev.summary,
+            imageUrl: detail.imageUrl || prev.imageUrl,
+            galleryImages: detail.galleryImages || prev.galleryImages || [],
+            location: detail.location || prev.location || '',
+            date: detail.date || prev.date,
+            time: detail.time || prev.time || '',
+            attachments: detail.attachments || prev.attachments || [],
+            fullContentLoaded: true
+          };
+        });
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingDetail(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [selectedItem?.url, selectedItem?.link, selectedItem?.actionLink, selectedItem?.fullContentLoaded]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -51,12 +93,6 @@ export default function LandingPage({ setView, currentUser, userRole }) {
   const rawNews = useAppStore(state => state.news) || [];
   const rawAnnouncements = useAppStore(state => state.announcements) || [];
   const rawEvents = useAppStore(state => state.events) || [];
-  const rawJobs = useAppStore(state => state.jobs) || [];
-  const featuredLiveJobs = React.useMemo(() => {
-    return (Array.isArray(rawJobs) ? rawJobs : [])
-      .filter((j) => j && j.status !== 'Pasif' && j.status !== 'Reddedildi' && j.status !== 'Onay Bekliyor' && j.status !== 'Beklemede')
-      .slice(0, 4);
-  }, [rawJobs]);
   const showInstitutionalStats = useAppStore(state => state.showInstitutionalStats);
   const institutionalStatsData = useAppStore(state => state.institutionalStatsData);
   const siteConfig = useAppStore(state => state.siteConfig);
@@ -568,112 +604,6 @@ export default function LandingPage({ setView, currentUser, userRole }) {
         </div>
       </section>
 
-      {/* 3.5 ÖĞRENCİLER İÇİN CANLI STAJ & KARİYER VİTRİNİ */}
-      <section className="py-16 sm:py-24 bg-white dark:bg-slate-950 border-t border-slate-100 dark:border-slate-900 relative transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-[#990000] dark:text-rose-400 bg-red-50 dark:bg-red-950/40 px-3 py-1 rounded-full mb-3">
-                <Sparkles size={13} /> Öğrenci & Mezun Kariyer Vitrini
-              </span>
-              <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                İlk Stajından Hayalindeki İşe <span className="text-[#990000] dark:text-rose-400">Tek Merkezden</span>
-              </h2>
-              <p className="text-slate-500 dark:text-slate-400 font-medium mt-2 max-w-2xl text-sm sm:text-base">
-                SGK 5510/5-b güvenceli staj ilanları, Ulusal Staj Programı rehberliği, 2 dakikada ATS uyumlu CV ve sektördeki İESÜ mezunlarıyla 15 dakikalık kahve sohbetleri seni bekliyor.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setView?.('jobs')}
-                className="px-5 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-black dark:hover:bg-slate-700 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2 cursor-pointer"
-              >
-                Tüm Açık İlanları Gör <ArrowRight size={15} />
-              </button>
-              {!currentUser && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    try { sessionStorage.setItem('iesu_register_role', 'student'); } catch (_) {}
-                    setView?.('register');
-                  }}
-                  className="px-5 py-3 rounded-2xl bg-[#990000] hover:bg-red-800 text-white font-black text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2 cursor-pointer"
-                >
-                  Ücretsiz Öğrenci Hesabı Aç <GraduationCap size={16} />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* 3 Student Value Pillars */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <div className="p-5 rounded-2xl bg-red-50/60 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-[#990000] text-white flex items-center justify-center shrink-0 shadow-xs">
-                <ShieldCheck size={20} />
-              </div>
-              <div>
-                <h3 className="font-black text-sm text-slate-900 dark:text-white">3308 Ücret & SGK Güvencesi</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Üniversite onaylı stajlarda SGK giriş bildirgen ve Form-1 sürecin tek ekrandan takip edilir.</p>
-              </div>
-            </div>
-            <div className="p-5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <FileText size={20} />
-              </div>
-              <div>
-                <h3 className="font-black text-sm text-slate-900 dark:text-white">2 Dakikada ATS & EuroPass CV</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Bölümün, projelerin ve yetkinliklerinden anında profesyonel PDF özgeçmiş oluştur ve başvur.</p>
-              </div>
-            </div>
-            <div className="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/30 flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Users size={20} />
-              </div>
-              <div>
-                <h3 className="font-black text-sm text-slate-900 dark:text-white">Mezunla 15 Dk Kahve Sohbeti</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Trendyol, Baykar, Google gibi şirketlerdeki İESÜ mezunlarından doğrudan mülakat ve portfolyo tavsiyesi al.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Live Open Positions Grid */}
-          {featuredLiveJobs.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {featuredLiveJobs.map((job) => {
-                const isStaj = (job.type || '').toLocaleLowerCase('tr-TR').includes('staj') || (job.title || '').toLocaleLowerCase('tr-TR').includes('staj');
-                return (
-                  <div
-                    key={job.id}
-                    onClick={() => setView?.('jobs')}
-                    className="group p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-[#990000] dark:hover:border-rose-500/60 hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2 mb-3">
-                        <div className="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
-                          <SafeAvatar src={job.logo} name={job.company || 'Firma'} size="sm" className="w-full h-full rounded-xl" />
-                        </div>
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide ${isStaj ? 'bg-red-100 dark:bg-red-950/60 text-[#990000] dark:text-rose-300' : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'}`}>
-                          {job.type || 'İlan'}
-                        </span>
-                      </div>
-                      <h4 className="font-black text-sm text-slate-900 dark:text-white group-hover:text-[#990000] dark:group-hover:text-rose-400 transition-colors line-clamp-2 leading-snug">
-                        {job.title}
-                      </h4>
-                      <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1 truncate">{job.company}</p>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      <span className="flex items-center gap-1 truncate"><MapPin size={12} /> {job.location || 'İstanbul'}</span>
-                      <span className="text-[#990000] dark:text-rose-400 font-black flex items-center gap-0.5 shrink-0">İncele <ChevronRight size={13} /></span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* 4. ETKİNLİKLER VE HABERLER */}
       <section
         id="etkinlikler-ve-haberler"
@@ -861,70 +791,100 @@ export default function LandingPage({ setView, currentUser, userRole }) {
               </button>
             </div>
 
-            {/* Full Width Dedicated Content Layout */}
-            <div className="w-full space-y-6">
-              <div className="w-full space-y-6">
-                {/* Hero Banner Image */}
-                {selectedItem.imageUrl && (
-                  <div className="w-full h-80 md:h-[460px] rounded-3xl overflow-hidden shadow-xl relative bg-slate-950">
-                    <SafeEventImage
-                      src={selectedItem.imageUrl}
-                      alt={selectedItem.title}
-                      fallbackType="event"
-                      mode="contain"
-                      className="absolute inset-0 w-full h-full bg-slate-950"
-                      imgClassName="p-3"
-                    />
-                    <div className="absolute inset-0 z-20 bg-gradient-to-t from-gray-950/90 via-gray-950/20 to-transparent pointer-events-none"></div>
-                    <div className="absolute bottom-6 left-6 right-6 text-white z-30">
-                      <span className="bg-[#990000] text-white text-xs font-black px-3.5 py-1.5 rounded-lg uppercase tracking-wider mb-3 inline-block">
-                        {selectedItem.category || selectedItem.badge || 'Resmi Duyuru'}
-                      </span>
-                      <h1 className="text-2xl md:text-3xl lg:text-4xl font-black leading-tight drop-shadow-md">{selectedItem.title}</h1>
-                    </div>
-                  </div>
-                )}
-
-                {!selectedItem.imageUrl && (
-                  <div className="bg-[#0A2342] text-white p-8 rounded-3xl shadow-xl">
-                    <span className="bg-[#990000] text-white text-xs font-black px-3.5 py-1.5 rounded-lg uppercase tracking-wider mb-3 inline-block">
-                      {selectedItem.category || selectedItem.badge || 'Resmi Duyuru'}
-                    </span>
-                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-black leading-tight">{selectedItem.title}</h1>
-                  </div>
-                )}
-
-                {/* Metadata Bar */}
-                <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 text-xs font-bold text-gray-600 dark:text-slate-300">
-                    <div className="flex items-center gap-1.5 bg-gray-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
-                      <Calendar size={16} className="text-[#990000] dark:text-red-400" /> {selectedItem.date || 'Güncel'}
-                    </div>
-                    {selectedItem.location && (
-                      <div className="flex items-center gap-1.5 bg-gray-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
-                        <MapPin size={16} className="text-[#990000] dark:text-red-400" /> {selectedItem.location}
-                      </div>
-                    )}
-                    <div className="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 px-3 py-1.5 rounded-xl">
-                      <ShieldCheck size={16} /> Doğrulanmış Yayın Verisi
-                    </div>
-                  </div>
-
-                  {selectedItem.url && (
+            {/* Full Width Dedicated Content Layout (Uncropped Poster + Complete Official Content) */}
+            <div className="max-w-5xl mx-auto w-full space-y-6">
+              {/* Clean Header Block ABOVE Image — Never overlaps poster text */}
+              <div className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-gray-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="bg-[#990000] text-white text-[11px] font-black px-3.5 py-1 rounded-full uppercase tracking-wider">
+                    {selectedItem.category || selectedItem.badge || 'Resmî Duyuru'}
+                  </span>
+                  {(selectedItem.url || selectedItem.link || selectedItem.actionLink) && (
                     <a
-                      href={selectedItem.url}
+                      href={selectedItem.url || selectedItem.link || selectedItem.actionLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#990000] dark:text-red-400 hover:underline"
                     >
-                      Orijinal Bağlantı <ExternalLink size={14} />
+                      Orijinal Sayfada Görüntüle <ExternalLink size={14} />
                     </a>
                   )}
                 </div>
 
-                {/* Main Rich Content & Full Width Tables */}
-                <div className="bg-white dark:bg-slate-900 p-6 md:p-10 rounded-3xl border border-gray-200 dark:border-slate-800 shadow-sm">
-                  <RichContentRenderer content={selectedItem.content || selectedItem.description} />
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight">
+                  {selectedItem.title}
+                </h1>
+
+                <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-gray-600 dark:text-slate-300 pt-1">
+                  <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
+                    <Calendar size={14} className="text-[#990000] dark:text-red-400" /> {selectedItem.date || 'Güncel'}
+                    {selectedItem.time ? ` • ${selectedItem.time}` : ''}
+                  </div>
+                  {selectedItem.location && (
+                    <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
+                      <MapPin size={14} className="text-[#990000] dark:text-red-400" /> {selectedItem.location}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 px-3 py-1.5 rounded-xl">
+                    <ShieldCheck size={14} /> esenyurt.edu.tr Doğrulanmış İçerik
+                  </div>
+                </div>
+              </div>
+
+              {/* Full Uncropped Poster / Cover Visual */}
+              {(selectedItem.imageUrl || selectedItem.image) && (
+                <div className="w-full rounded-3xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-800 bg-slate-950/95 flex items-center justify-center p-2 sm:p-4">
+                  <img
+                    src={normalizeScrapedImageUrl(selectedItem.imageUrl || selectedItem.image, 'event')}
+                    alt={selectedItem.title}
+                    className="w-auto max-w-full max-h-[75vh] object-contain rounded-2xl mx-auto"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                </div>
+              )}
+
+              {/* Main Rich Content, Tables, Attachments & Gallery */}
+              <div className="bg-white dark:bg-slate-900 p-6 md:p-10 rounded-3xl border border-gray-200 dark:border-slate-800 shadow-sm space-y-6">
+                {isLoadingDetail && (
+                  <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 rounded-xl border border-slate-200/70 dark:border-slate-700">
+                    <span className="w-4 h-4 border-2 border-[#990000] border-t-transparent rounded-full animate-spin shrink-0" />
+                    <span>Resmî içerik ve detaylar esenyurt.edu.tr üzerinden tam olarak yükleniyor...</span>
+                  </div>
+                )}
+
+                <RichContentRenderer content={selectedItem.content || selectedItem.description || selectedItem.summary} />
+
+                {Array.isArray(selectedItem.attachments) && selectedItem.attachments.length > 0 && (
+                  <div className="pt-5 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Resmî Ekler &amp; Belgeler</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedItem.attachments.map((att, idx) => (
+                        <a
+                          key={idx}
+                          href={att.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-950/50 text-[#990000] dark:text-red-300 border border-red-200 dark:border-red-900/50 text-xs font-bold hover:bg-red-100 transition"
+                        >
+                          <Download size={14} /> {att.label}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {Array.isArray(selectedItem.galleryImages) && selectedItem.galleryImages.length > 1 && (
+                  <div className="pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Haber / Etkinlik Fotoğraf Galerisi</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {selectedItem.galleryImages.slice(1, 7).map((imgUrl, idx) => (
+                        <div key={idx} className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
+                          <img src={imgUrl} alt={`${selectedItem.title} - ${idx + 2}`} className="w-full max-h-72 object-contain mx-auto" loading="lazy" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                   {/* Full Width Tuition Accordion */}
                   {(selectedItem.title?.includes('Ücret') || selectedItem.title?.includes('Tercih') || selectedItem.title?.includes('İndirim') || selectedItem.category?.includes('Burs')) && (
@@ -962,7 +922,6 @@ export default function LandingPage({ setView, currentUser, userRole }) {
                 </div>
               </div>
             </div>
-          </div>
 
           {/* Full Width SubPanelFooter without horizontal overflow hack */}
           <SubPanelFooter setView={(v) => {
@@ -1050,11 +1009,11 @@ export default function LandingPage({ setView, currentUser, userRole }) {
                   <button
                     onClick={() => {
                       setSelectedPillModal(null);
-                      if (setView) setView('jobs');
+                      if (setView) setView('register');
                     }}
                     className="flex-1 py-3.5 bg-slate-900 dark:bg-slate-700 hover:bg-black dark:hover:bg-slate-600 text-white font-black rounded-2xl text-xs uppercase tracking-widest transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    Açık İlanları İncele <ArrowRight size={15} />
+                    Kayıt Ol <ArrowRight size={15} />
                   </button>
                   <button
                     onClick={() => {
