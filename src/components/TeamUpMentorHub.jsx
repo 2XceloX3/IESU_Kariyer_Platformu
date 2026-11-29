@@ -17,7 +17,7 @@ const mockTeams = [
     title: 'FinTech Girişimi (TÜBİTAK 1512)',
     role: 'Ortak (Co-founder) & Backend Geliştirici',
     author: { name: 'Zeynep Kaya', avatar: 'https://ui-avatars.com/api/?name=Zeynep+Kaya&background=random', department: 'İşletme' },
-    description: 'Yapay zeka tabanlı kişisel finans asistanı projemiz için teknik kurucu ortak (Node.js/Python) arıyorum.',
+    description: 'Kişisel finans yönetimi ve bütçe takip platformu projemiz için teknik kurucu ortak (Node.js/Python) arıyorum.',
     tags: ['FinTech', 'Girişim', 'Node.js'],
     time: '5 saat önce'
   }

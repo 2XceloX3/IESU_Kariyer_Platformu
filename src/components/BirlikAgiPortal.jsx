@@ -108,7 +108,7 @@ export default function BirlikAgiPortal({ currentUser, setView, previousView, se
   ];
 
   const SECTORAL_COMMITTEES = [
-    { id: 'kom-1', title: 'Yazılım, Yapay Zeka ve Teknoloji Komitesi', count: '1.850 Mezun', lead: 'Kariyer Geliştirme Koordinatörlüğü', desc: 'Avrupa, ABD ve Türkiye teknoloji ekosistemindeki mezun mühendis ve ürün liderleri çalışma ağı.' },
+    { id: 'kom-1', title: 'Yazılım, Veri ve Teknoloji Komitesi', count: '1.850 Mezun', lead: 'Kariyer Geliştirme Koordinatörlüğü', desc: 'Avrupa, ABD ve Türkiye teknoloji ekosistemindeki mezun mühendis ve ürün liderleri çalışma ağı.' },
     { id: 'kom-2', title: 'Sağlık Bilimleri ve Hastaneler Ağı', count: '2.400 Mezun', lead: 'Sağlık Bilimleri Mezun Temsilciliği', desc: 'Fizyoterapi, beslenme, hemşirelik ve sağlık yönetimi mezunlarımızın mesleki gelişim komitesi.' },
     { id: 'kom-3', title: 'Uluslararası Ticaret & Lojistik Komitesi', count: '1.200 Mezun', lead: 'İİBF Mezun Koordinasyonu', desc: 'İthalat, ihracat, tedarik zinciri ve finans sektöründe görev yapan mezunlar dayanışması.' },
     { id: 'kom-4', title: 'Sosyal Bilimler ve Psikoloji Platformu', count: '980 Mezun', lead: 'Sosyal Bilimler Temsilciliği', desc: 'Psikologlar, klinik uzmanlar ve kamu/özel sektör insan kaynakları liderleri komitesi.' },

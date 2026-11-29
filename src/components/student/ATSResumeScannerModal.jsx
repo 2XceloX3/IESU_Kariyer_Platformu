@@ -209,7 +209,7 @@ ${Array.isArray(currentUser?.skills) ? currentUser.skills.join(', ') : (currentU
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black tracking-tight">
-                  Yapay Zekâ ATS Uyum Tarayıcısı & CV Optimizasyonu
+                  ATS Özgeçmiş Uyum Tarayıcısı & İK Kontrolü
                 </h2>
                 <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/30 text-red-200 border border-red-400/40">
                   Global Standard
@@ -496,7 +496,7 @@ ${Array.isArray(currentUser?.skills) ? currentUser.skills.join(', ') : (currentU
                 <div className="flex items-center gap-2">
                   <Sparkles size={18} className="text-red-700" />
                   <h4 className="text-xs font-black text-gray-900 uppercase tracking-wider">
-                    Yapay Zekâ CV Optimizasyon & İlan Uyarlama Önerisi
+                    Özgeçmiş İyileştirme & İlan Uyum Önerisi
                   </h4>
                 </div>
                 <button

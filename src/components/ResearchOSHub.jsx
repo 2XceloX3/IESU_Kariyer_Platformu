@@ -12,12 +12,12 @@ import useAppStore from '../store/useAppStore';
 const PAPERS_DATA = [
   {
     id: 'PUB-2026-01',
-    title: 'Akıllı Şehirlerde Yapay Zeka Tabanlı Trafik ve Enerji Optimizasyonu',
+    title: 'Akıllı Şehirlerde Trafik ve Enerji Optimizasyonu',
     authors: 'Prof. Dr. Bahri Şahin, Dr. Öğr. Üyesi Ahmet Yılmaz',
     department: 'Bilgisayar Mühendisliği',
     year: '2026',
     journal: 'IEEE Transactions on Smart Grid (Q1)',
-    category: 'Yapay Zeka',
+    category: 'Veri Bilimi',
     citations: 42,
     abstract: 'Bu çalışmada derin öğrenme modelleri kullanılarak kentsel altyapı enerji tüketimi %28 oranında azaltılmıştır.'
   },
@@ -48,7 +48,7 @@ const PAPERS_DATA = [
 const LABS_DATA = [
   {
     id: 'LAB-01',
-    name: 'Yapay Zeka & Derin Öğrenme Ar-Ge Lab',
+    name: 'Veri Bilimi & Akıllı Sistemler Ar-Ge Lab',
     location: 'J Blok 4. Kat / Lab 402',
     equipment: '8x NVIDIA H100 Tensor Core GPU Sunucu',
     capacity: '25 Araştırmacı',
@@ -423,7 +423,7 @@ export default function ResearchOSHub({ setView, currentUser, userRole, setSelec
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {['Tümü', 'Yapay Zeka', 'Biyomedikal', 'Sürdürülebilirlik'].map(cat => (
+                {['Tümü', 'Veri Bilimi', 'Biyomedikal', 'Sürdürülebilirlik'].map(cat => (
                   <button 
                     key={cat}
                     onClick={() => setCategoryFilter(cat)}

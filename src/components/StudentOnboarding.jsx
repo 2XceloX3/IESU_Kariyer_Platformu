@@ -218,7 +218,7 @@ export default function StudentOnboarding({ onComplete, currentUser, setView, is
           <div className="animate-fade-in space-y-4">
             <div>
               <h3 className="text-xl font-black text-slate-900 mb-1">Kariyer Hedefiniz</h3>
-              <p className="text-xs text-slate-500 font-medium mb-3">Hedeflediğiniz alanları yazın — yapay zeka kariyer asistanı size uygun fırsatları öne çıkarsın.</p>
+              <p className="text-xs text-slate-500 font-medium mb-3">Hedeflediğiniz alanları yazın — bölümünüze ve tercihlerinize uygun kariyer fırsatları öne çıksın.</p>
             </div>
 
             <textarea

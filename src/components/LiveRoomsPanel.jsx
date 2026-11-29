@@ -8,7 +8,6 @@ import SafeAvatar from './shared/SafeAvatar';
 import useAppStore from '../store/useAppStore';
 import useAdminStore from '../brain/useAdminStore';
 import { getTenantConfig } from '../config/tenantConfig';
-import { generateAIResponse } from '../services/aiService';
 
 const getInitialRooms = (tenant) => [
   {
@@ -22,7 +21,7 @@ const getInitialRooms = (tenant) => [
       { name: 'Kariyer Danışmanı', avatar: tenant.logoUrl || '/iesu-logo.svg', role: 'Moderatör' }
     ],
     listenersCount: 145,
-    tags: ['Yapay Zeka', 'Mülakat', 'Kariyer']
+    tags: ['Mülakat', 'Kariyer', 'STAR Tekniği']
   },
   {
     id: 'room_2',
@@ -256,23 +255,16 @@ export default function LiveRoomsPanel({ setView, currentUser, userRole, setSele
                       Sessizce Ayrıl
                     </button>
                     <button 
-                      onClick={async (e) => {
+                      onClick={(e) => {
                         e.preventDefault();
-                        window.toast?.info?.("Yapay zekâ oda akışını analiz ediyor...");
-                        try {
-                          const prompt = `"${activeRoom?.title}" başlıklı canlı kariyer odasında şu ana kadar konuşulan konuları özetle. Konuşmacılar: ${(activeRoom?.speakers || []).map(s => s.name).join(', ')}. Katılımcı: ${currentUser?.name || 'Öğrenci'}. 2 cümlelik net, ilham verici ve profesyonel bir özet çıkar.`;
-                          const summary = await generateAIResponse(prompt, "Sen canlı kariyer odası yapay zekâ moderatörüsün. Kısa ve net özet çıkar.");
-                          if (summary) {
-                            window.toast?.success?.(`🎙️ Canlı Oda Özeti: ${summary.slice(0, 180)}`);
-                            return;
-                          }
-                        } catch {}
-                        window.toast?.success?.("✅ Canlı Oda Özeti: 'Kariyer mülakatlarında stres yönetimi, STAR tekniği ve sektörel fırsatlar üzerine konuşuluyor...'");
+                        const speakersText = (activeRoom?.speakers || []).map(s => s.name).join(', ');
+                        const tagsText = (activeRoom?.tags || []).join(', ');
+                        window.toast?.success?.(`🎙️ Oturum Özeti (${activeRoom?.title}): ${speakersText || 'Konuşmacılar'} ile ${tagsText || 'kariyer ve sektör deneyimleri'} üzerine soru-cevap akışı sürüyor.`);
                       }}
                       className="text-[#990000] font-bold text-sm px-6 py-3 rounded-full bg-red-50 hover:bg-red-100 transition flex items-center gap-2 cursor-pointer border border-red-200"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M13 8H7"></path><path d="M17 12H7"></path></svg>
-                      Kaçırdıklarımı Özetle
+                      Oturum Gündemi
                     </button>
                   </div>
                   <div className="flex gap-4">
@@ -347,7 +339,7 @@ export default function LiveRoomsPanel({ setView, currentUser, userRole, setSele
                   type="text" 
                   value={newRoomTitle}
                   onChange={(e) => setNewRoomTitle(e.target.value)}
-                  placeholder="Örn: Yapay Zeka ile Mülakat Hazırlığı"
+                  placeholder="Örn: Staj ve Teknik Mülakat Hazırlığı"
                   required
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#990000] focus:ring-2 focus:ring-red-100 outline-none text-sm text-slate-800 font-semibold"
                 />
@@ -376,7 +368,7 @@ export default function LiveRoomsPanel({ setView, currentUser, userRole, setSele
                   type="text" 
                   value={newRoomTags}
                   onChange={(e) => setNewRoomTags(e.target.value)}
-                  placeholder="Kariyer, Yapay Zeka, Mülakat"
+                  placeholder="Kariyer, Staj, Mülakat"
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#990000] focus:ring-2 focus:ring-red-100 outline-none text-sm text-slate-800"
                 />
               </div>

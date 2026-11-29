@@ -10,7 +10,6 @@ import Logo from './Logo';
 import SafeAvatar from './shared/SafeAvatar';
 import AdminOmniDock from './AdminOmniDock';
 import { getTenantConfig } from '../config/tenantConfig';
-import { generateAIResponse } from '../lib/gemini';
 import { auth, db } from '../utils/firebase';
 
 export default function JobCreator({ setView, currentUser: propsCurrentUser, addNotification: propsAddNotification, userRole: propsUserRole }) {
@@ -84,8 +83,8 @@ export default function JobCreator({ setView, currentUser: propsCurrentUser, add
     setPreviewImage(null);
   };
 
-  // 🤖 AI Career Wingman — Akıllı İlan Metni Üretici
-  const handleGenerateAIDescription = async (e) => {
+  // Kurumsal İlan Taslak Şablonu Oluşturucu
+  const handleGenerateAIDescription = (e) => {
     e.preventDefault();
     if (!formData.title.trim()) {
       setError("Lütfen önce bir İlan Başlığı girin (örn: Frontend Developer Stajyeri).");
@@ -93,24 +92,9 @@ export default function JobCreator({ setView, currentUser: propsCurrentUser, add
     }
 
     setIsGeneratingAI(true);
-    (window.toast?.info || console.log)("İlan taslak metni AI ile hazırlanıyor...");
-
     const position = formData.title.trim();
     const isIntern = formData.type === 'STAJ' || formData.type === 'CO-OP';
     const companyName = currentUser?.name || 'Kurumsal Şirketimiz';
-
-    try {
-      const prompt = `Şirket: ${companyName}, Pozisyon: ${position}, Lokasyon: ${formData.location || 'İstanbul'}, Model: ${formData.workModel || 'Hibrit'}, Tür: ${formData.type || 'Tam Zamanlı'}.
-Bu pozisyon için profesyonel bir iş/staj ilanı metni üret. Görev Tanımı, Aranan Nitelikler ve Sunduğumuz Olanaklar başlıklarını içersin.`;
-      const systemInstruction = "Sen üniversite kariyer merkezi için profesyonel iş ilanı yazarı bir yapay zekasın. Türkçe, kurumsal ve detaylı ilan metni üret.";
-      const res = await generateAIResponse(prompt, systemInstruction);
-      if (res && res.length > 60 && !res.includes("ulaşılamıyor") && !res.includes("yapılandırılmadı")) {
-        setFormData(prev => ({ ...prev, description: res }));
-        setIsGeneratingAI(false);
-        (window.toast?.success || console.log)("İlan Taslak Metni AI ile başarıyla oluşturuldu!");
-        return;
-      }
-    } catch { /* fallback to template */ }
 
     const fallbackText = `${companyName} bünyesinde ${formData.location || 'İstanbul'} lokasyonunda görev alacak, motivasyonu yüksek ve gelişime açık "${position}" takım arkadaşları arıyoruz.
 

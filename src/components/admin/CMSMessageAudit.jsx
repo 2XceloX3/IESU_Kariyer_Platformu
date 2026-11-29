@@ -24,7 +24,7 @@ const DEFAULT_CONVERSATIONS = [
     user1: { id: 'STU-001', name: 'Alperen Yılmaz', role: 'student', dept: 'Yazılım Mühendisliği', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150', email: 'alperen@ogr.esenyurt.edu.tr' },
     user2: { id: 'ACAD-001', name: 'Doç. Dr. Zeynep Çelik', role: 'academic', dept: 'Yazılım Mühendisliği Bölüm Bşk.', avatar: 'https://ui-avatars.com/api/?name=Zeynep+Celik&background=4C1D95&color=fff', email: 'zeynep.celik@esenyurt.edu.tr' },
     messages: [
-      { id: 'm5', senderId: 'STU-001', senderName: 'Alperen Yılmaz', text: 'Hocam merhaba, bitirme projesi kapsamında yapay zeka tabanlı kariyer asistanı projesi üzerine danışmanlık talep ediyorum.', time: '22 Eyl 11:20' },
+      { id: 'm5', senderId: 'STU-001', senderName: 'Alperen Yılmaz', text: 'Hocam merhaba, bitirme projesi kapsamında kurumsal kariyer bilgi sistemi projesi üzerine danışmanlık talep ediyorum.', time: '22 Eyl 11:20' },
       { id: 'm6', senderId: 'ACAD-001', senderName: 'Doç. Dr. Zeynep Çelik', text: 'Merhaba Alperen, projenin konusu oldukça güncel. Çarşamba günü saat 14:00 için ofis randevusu oluşturalım.', time: '22 Eyl 12:05' },
       { id: 'm7', senderId: 'STU-001', senderName: 'Alperen Yılmaz', text: 'Harika hocam, randevu sisteminden onayladım, teşekkür ederim.', time: '22 Eyl 12:15' }
     ]

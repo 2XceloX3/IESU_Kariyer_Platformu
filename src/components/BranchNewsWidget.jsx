@@ -10,7 +10,7 @@ const DEFAULT_NEWS = [
     id: 'h1',
     title: 'Yeni Kariyer Fuarı & Sanayi İşbirliği Zirvesi Duyuruldu',
     time: '12 saat önce',
-    readers: '4.2B okuyucu',
+    readers: 'Fuar & Sanayi',
     category: 'Fuar & Sanayi',
     summary: 'İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Merkezi tarafından düzenlenen 2026 Ulusal Kariyer Fuarı ve Üniversite-Sanayi İşbirliği protokolleri kapsamında 50+ lider savunma, bilişim, lojistik ve üretim firması Mavi Yaka (MYO) ve Beyaz Yaka (Fakülte) adaylarla buluşuyor.',
     location: 'Ana Kampüs Konferans Salonu',
@@ -21,7 +21,7 @@ const DEFAULT_NEWS = [
     id: 'h2',
     title: 'YÖK Akreditasyon ve Akademik Sempozyum Takvimi Açıklandı',
     time: '1 gün önce',
-    readers: '3.1B okuyucu',
+    readers: 'YÖK & Akademi',
     category: 'YÖK & Akademi',
     summary: 'İESÜ Araştırma OS Merkezi ve YÖK Kalite Kurulu (YÖKAK) süreçleri kapsamında 2026 Uluslararası Uygulamalı Bilimler, Mühendislik ve Mesleki Eğitim Sempozyumu bildiri çağrısı yayımlandı.',
     location: 'İESÜ Ar-Ge OS Merkezi',
@@ -32,7 +32,7 @@ const DEFAULT_NEWS = [
     id: 'h3',
     title: 'Mezunlar Zirvesi ve Mavi-Beyaz Yaka İstihdam Köprüsü',
     time: '2 gün önce',
-    readers: '8.4B okuyucu',
+    readers: 'Kurumsal Zirve',
     category: 'Zirve',
     summary: 'Geleneksel İESÜ Mezunlar ve Sektör Zirvesi bu yıl hibrit katılım modeliyle kapılarını açıyor. Türkiye ve dünyadaki mezunlarımız hem teknik saha (Mavi Yaka) hem kurumsal yönetim (Beyaz Yaka) deneyimlerini aktif öğrencilerimizle paylaşacak.',
     location: 'İESÜ Kültür Merkezi & Online Stream',
@@ -148,8 +148,8 @@ export default function BranchNewsWidget({ branch, currentUser }) {
         id: item.id || `news_${idx}`,
         title: item.title,
         time: item.date ? `${item.date}` : 'Yeni',
-        readers: item.views ? `${item.views} okuyucu` : '3.5B okuyucu',
-        category: item.category || 'Haber',
+        readers: item.views ? `${item.views} görüntülenme` : (item.category || 'Resmî Haber'),
+        category: item.category || 'Kurumsal Haber',
         summary: item.summary || item.content || item.description || '',
         location: item.location || 'İESÜ Kampüs',
         date: item.date || 'Nisan 2026',
@@ -243,7 +243,7 @@ export default function BranchNewsWidget({ branch, currentUser }) {
           onClick={() => setSelectedNewsItem(null)}
         >
           <div 
-            className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-in fade-in zoom-in duration-200"
+            className="bg-white dark:bg-[#131c31] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col animate-in fade-in zoom-in duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}

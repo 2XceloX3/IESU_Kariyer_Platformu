@@ -66,7 +66,7 @@ export default function StudentKGBPanel({ setView, currentUser, userRole, previo
         {
           id: 'INT-01',
           company: 'Baykar Teknoloji',
-          position: 'Yapay Zekâ & Gömülü Yazılım Stajyeri',
+          position: 'Gömülü Yazılım & Aviyonik Stajyeri',
           duration: '20 İş Günü (Zorunlu Staj)',
           date: 'Temmuz 2025 - Ağustos 2025',
           mentor: 'Mehmet Yılmaz (Kıdemli Ar-Ge Mühendisi)',
@@ -74,7 +74,7 @@ export default function StudentKGBPanel({ setView, currentUser, userRole, previo
           ects: '5 AKTS',
           score: '100 / 100 (Pekiyi)',
           skills: ['C++', 'ROS2', 'Gömülü Linux', 'Python'],
-          summary: 'İHA telemetri ve yapay zeka nesne tespit algoritmaları optimizasyonunda aktif görev alındı.'
+          summary: 'İHA telemetri ve gerçek zamanlı sensör veri işleme algoritmalarının optimizasyonunda aktif görev alındı.'
         },
         {
           id: 'INT-02',
@@ -358,7 +358,7 @@ export default function StudentKGBPanel({ setView, currentUser, userRole, previo
   }, [studentData, internships, certifications]);
 
   const [workshops] = useState([
-    { id: 'W1', title: 'Sektör Liderleriyle Yapay Zekâ Zirvesi 2026', category: 'Konferans', hours: 8, date: '15 Şubat 2026', speaker: 'Prof. Dr. Hakan Demir' },
+    { id: 'W1', title: 'Sektör Liderleriyle Yazılım & Kariyer Zirvesi 2026', category: 'Konferans', hours: 8, date: '15 Şubat 2026', speaker: 'Prof. Dr. Hakan Demir' },
     { id: 'W2', title: 'TÜBİTAK 2209-A Proje Hazırlama & Ar-Ge Metodolojisi', category: 'Araştırma', hours: 6, date: '22 Ocak 2026', speaker: 'Dr. Öğr. Üyesi Caner Kurt' },
     { id: 'W3', title: 'Teknik Mülakat Simülasyonu & Canlı Kodlama Atölyesi', category: 'Kariyer Becerisi', hours: 4, date: '10 Mart 2026', speaker: 'Trendyol Tech İK Ekibi' },
     { id: 'W4', title: 'Siber Güvenlik Farkındalığı & KVKK Veri Güvenliği', category: 'Hukuk & Bilişim', hours: 4, date: '05 Aralık 2025', speaker: 'Av. Mert Şahin' },
@@ -1220,7 +1220,7 @@ export default function StudentKGBPanel({ setView, currentUser, userRole, previo
                 <label className="block font-bold text-slate-800 mb-1">Faaliyet / Belge Başlığı</label>
                 <input
                   type="text"
-                  placeholder="Örn: Yapay Zekâ Eğitimi, Gönüllü Staj..."
+                  placeholder="Örn: Veri Analitiği Eğitimi, Gönüllü Staj..."
                   value={newRequestTitle}
                   onChange={e => setNewRequestTitle(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#990000] text-slate-900 placeholder:text-slate-400 bg-slate-50 focus:bg-white transition"

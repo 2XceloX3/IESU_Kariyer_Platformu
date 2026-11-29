@@ -134,7 +134,7 @@ export default function AlumniHive({ currentUser, setView }) {
       case 'global_map':
         return <GlobalAlumniMap setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" setSelectedUserId={setSelectedUserId} previousView={previousView} />;
       case 'jobs':
-        return <JobsAndInternships setView={handleSetView} previousView={previousView || 'alumni'} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <JobsAndInternships setView={handleSetView} previousView={previousView || 'alumni'} currentUser={effectiveCurrentUser} userRole="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'user_profile': {
         const ownId = effectiveCurrentUser?.role === 'admin'
           ? 'admin_1513'
@@ -144,9 +144,9 @@ export default function AlumniHive({ currentUser, setView }) {
       case 'public_profile':
         return <PublicUserProfile userId={selectedUserId} viewerHive="alumni" setView={handleSetView} previousView={previousView || 'alumni'} currentUser={effectiveCurrentUser} setSelectedUserId={setSelectedUserId} />;
       case 'profile_update':
-        return <ProfileUpdate setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <ProfileUpdate setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'cvbuilder':
-        return <AICVBuilder setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <AICVBuilder setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'explore':
         return (
           <AlumniFeed
@@ -182,32 +182,32 @@ export default function AlumniHive({ currentUser, setView }) {
       case 'messaging':
         return <MessagingInterface setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} selectedGroupId={useAppStore.getState().selectedGroupId} setSelectedGroupId={setSelectedGroupId} />;
       case 'live_rooms':
-        return <LiveRoomsPanel setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <LiveRoomsPanel setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'mentor_booking':
-        return <MentorBooking setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <MentorBooking setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       // case 'endowment' | 'burs_fonu' | 'alumni_endowment': Bağış modülü askıya alındı.
       // Yeniden etkinleştirme: Valilik izni + iyzico/PayTR + Firestore backend hazırlandıktan sonra.
       case 'virtual_fair':
-        return <VirtualCareerFair setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <VirtualCareerFair setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'wallet':
-        return <IesuWallet setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <IesuWallet setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'campus_map':
-        return <CampusMap setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <CampusMap setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'news':
       case 'haberler':
       case 'duyurular':
-        return <NewsEvents setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <NewsEvents setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'events':
       case 'events_list':
       case 'etkinlikler':
-        return <EventsPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <EventsPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'contact':
       case 'contact_us':
-        return <ContactPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <ContactPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'about_us':
-        return <AboutUsPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <AboutUsPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
       case 'services':
-        return <ServicesPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" />;
+        return <ServicesPage setView={handleSetView} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" setSelectedUserId={setSelectedUserId} />;
             case 'gizlilik':
       case 'kvkk':
       case 'kullanim':
@@ -221,11 +221,11 @@ export default function AlumniHive({ currentUser, setView }) {
           currentView === 'cerez-politikasi' || currentView === 'cerez-politikası' ? 'cerez' :
           currentView
         );
-        return <DynamicContentPage contentId={legalId} setView={handleSetView} previousView="alumni" />;
+        return <DynamicContentPage contentId={legalId} setView={handleSetView} previousView="alumni" currentUser={effectiveCurrentUser} userRole="alumni" setSelectedUserId={setSelectedUserId} />;
       }
       default:
         if (typeof currentView === 'string' && currentView.startsWith('inner_page_')) {
-          return <DynamicContentPage contentId={currentView.replace('inner_page_', '')} setView={handleSetView} previousView="alumni" />;
+          return <DynamicContentPage contentId={currentView.replace('inner_page_', '')} setView={handleSetView} previousView="alumni" currentUser={effectiveCurrentUser} userRole="alumni" setSelectedUserId={setSelectedUserId} />;
         }
         return (
           <AlumniFeed
@@ -242,7 +242,7 @@ export default function AlumniHive({ currentUser, setView }) {
 
   return (
     <HiveProvider>
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-gray-50"><div className="w-10 h-10 border-4 border-[#059669] border-t-transparent rounded-full animate-spin" /></div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0b1120]"><div className="w-10 h-10 border-4 border-[#059669] border-t-transparent rounded-full animate-spin" /></div>}>
         {renderActiveView()}
       </Suspense>
     </HiveProvider>

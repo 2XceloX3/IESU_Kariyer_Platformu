@@ -104,11 +104,11 @@ const ALUMNI_MENTORS = [
 const CAMPUS_CLUBS = [
   {
     id: "club-ai",
-    name: "İESÜ Yazılım ve Yapay Zeka Kulübü",
+    name: "İESÜ Yazılım ve Bilişim Topluluğu",
     nextEvent: "Prompt Mühendisliği & CV Atölyesi",
     eventTime: "Yarın 15:00 • B-Blok Amfi",
     xp: 25,
-    badgeName: "Yapay Zeka Atölyesi Katılım Sertifikası",
+    badgeName: "Yazılım Atölyesi Katılım Sertifikası",
   },
   {
     id: "club-ent",

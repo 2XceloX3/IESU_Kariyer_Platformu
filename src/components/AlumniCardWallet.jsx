@@ -499,13 +499,13 @@ export default function AlumniCardWallet({ setView, currentUser, userRole = 'alu
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2 max-w-2xl text-left">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-400/30">
-                <Sparkles size={12} className="text-emerald-400" /> ANKA AI Mezun Fırsat Radarı
+                <Sparkles size={12} className="text-emerald-400" /> İESÜ Mezun Fırsat Radarı
               </div>
               <h3 className="text-lg sm:text-xl font-black text-white">
                 {alumniDept} Bölümüne Özel Mezun Avantajları
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Yapay zekâ destekli analiz motoru, mezun olduğunuz disiplin ve sanayi protokollerimiz arasındaki güncel anlaşmaları tarayarak size özel indirimleri tanımlar.
+                Mezun olduğunuz bölüm ve üniversitemizin güncel kurumsal protokolleri kapsamındaki size özel indirim ve avantajları tarayarak listeler.
               </p>
             </div>
 

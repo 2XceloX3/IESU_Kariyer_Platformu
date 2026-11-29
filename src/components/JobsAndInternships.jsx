@@ -12,7 +12,6 @@ import SubPanelFloatingDock from './SubPanelFloatingDock';
 import AdminOmniDock from './AdminOmniDock';
 import JobMatchScoreCard from './JobMatchScoreCard';
 import SafeAvatar from './shared/SafeAvatar';
-import AnkaCoverLetterModal from './AnkaCoverLetterModal';
 import eventBus from '../brain/eventBus';
 import useAdminStore from '../brain/useAdminStore';
 import { getTenantConfig } from '../config/tenantConfig';
@@ -129,7 +128,6 @@ export default function JobsAndInternships({
   const [applyModalJob, setApplyModalJob] = useState(null);
   const [postApplyHint, setPostApplyHint] = useState(false);
   const [appForm, setAppForm] = useState({ coverLetter: '', phone: '', email: '', cvType: 'profile', kvkkConsentAccepted: false });
-  const [showAnkaModal, setShowAnkaModal] = useState(false);
   const addNotification = (notif) => { setNotifications(prev => [notif, ...prev]); };
 
   useEffect(() => {
@@ -1175,11 +1173,16 @@ export default function JobsAndInternships({
                   <label className="block text-xs font-black text-slate-800">Ön Yazı / Firmaya Mesajınız *</label>
                   <button
                     type="button"
-                    onClick={() => setShowAnkaModal(true)}
-                    className="text-[11px] font-black text-purple-700 hover:text-purple-900 flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg transition border border-purple-200 cursor-pointer shadow-xs"
-                    title="Kişiselleştirilmiş profesyonel ön yazı taslağı oluştur"
+                    onClick={() => {
+                      const dept = effectiveCurrentUser?.department || 'İstanbul Esenyurt Üniversitesi';
+                      const draft = `Sayın ${applyModalJob?.company || 'İnsan Kaynakları'} Yetkilisi,\n\nİstanbul Esenyurt Üniversitesi ${dept} bünyesinde edindiğim akademik ve uygulamalı yetkinliklerle "${applyModalJob?.title || 'ilgili'}" pozisyonunuzda katkı sağlamak istiyorum. Özgeçmişimi değerlendirmenize sunar, görüşme fırsatı için teşekkür ederim.\n\nSaygılarımla,\n${effectiveCurrentUser?.name || ''}`;
+                      setAppForm(prev => ({ ...prev, coverLetter: draft }));
+                      window.toast?.success?.('Hazır ön yazı taslağı forma eklendi.');
+                    }}
+                    className="text-[11px] font-black text-[#990000] hover:text-red-900 flex items-center gap-1.5 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg transition border border-red-200 cursor-pointer shadow-xs"
+                    title="Hazır kurumsal ön yazı taslağı ekle"
                   >
-                    <Sparkles size={13} className="text-purple-600" /> Ön Yazı Taslağı Oluştur
+                    <Sparkles size={13} className="text-[#990000]" /> Hazır Taslak Ekle
                   </button>
                 </div>
                 <textarea 
@@ -1235,20 +1238,6 @@ export default function JobsAndInternships({
         onClose={() => setShowDocSubmitModal(false)}
         currentUser={currentUser}
       />
-
-      {/* ANKA AI COVER LETTER MODAL */}
-      {showAnkaModal && applyModalJob && (
-        <AnkaCoverLetterModal
-          job={applyModalJob}
-          currentUser={currentUser}
-          onClose={() => setShowAnkaModal(false)}
-          onConfirm={(generatedLetter) => {
-            setAppForm(prev => ({ ...prev, coverLetter: generatedLetter }));
-            setShowAnkaModal(false);
-            window.toast?.success?.("✅ Ön yazı taslağınız başvuru formuna aktarıldı.");
-          }}
-        />
-      )}
 
       {footerModal&&<FooterModals activeModal={footerModal} onClose={()=>setFooterModal(null)}/>}
 

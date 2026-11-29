@@ -210,7 +210,7 @@ export default function UserProfile({
     } catch(e) {}
     return {
       courses: [
-        { id: 1, code: 'BM301', name: 'Yapay Zekaya Giriş', type: 'Lisans' },
+        { id: 1, code: 'BM301', name: 'Yazılım Mühendisliği ve Mimari', type: 'Lisans' },
         { id: 2, code: 'BM402', name: 'Yazılım Mühendisliği Mimarileri', type: 'Lisans' },
         { id: 3, code: 'YL505', name: 'İleri Derin Öğrenme Yöntemleri', type: 'Yüksek Lisans' }
       ],
@@ -1026,7 +1026,7 @@ export default function UserProfile({
                 <FileText size={16} className="text-[#990000]" /> Biyografi & Hakkında
               </h3>
               <p className="text-xs text-gray-600 leading-relaxed font-medium">
-                {user?.bio || 'İstanbul Esenyurt Üniversitesi Bilgisayar Mühendisliği 3. sınıf öğrencisiyim. Yazılım mimarileri, yapay zeka ve web teknolojileri alanında kendimi geliştiriyorum.'}
+                {user?.bio || 'İstanbul Esenyurt Üniversitesi Bilgisayar Mühendisliği 3. sınıf öğrencisiyim. Yazılım mimarileri, veri analitiği ve web teknolojileri alanında kendimi geliştiriyorum.'}
               </p>
             </div>
 
@@ -2343,7 +2343,7 @@ export default function UserProfile({
                 <BookOpen size={18} className="text-[#4C1D95]" /> Akademik Özgeçmiş & Biyografi
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50/70 p-4 rounded-2xl border border-slate-100">
-                {user?.bio || 'İstanbul Esenyurt Üniversitesi Bilgisayar Mühendisliği Bölüm Başkanı. Yapay Zeka, Veri Madenciliği, Makine Öğrenmesi ve Yazılım Mimarileri alanında lisans ve lisansüstü düzeyinde dersler vermekte ve sanayi iş birliği projelerini yürütmektedir.'}
+                {user?.bio || 'İstanbul Esenyurt Üniversitesi Bilgisayar Mühendisliği Bölüm Başkanı. Veri Madenciliği, Dağıtık Sistemler ve Yazılım Mimarileri alanında lisans ve lisansüstü düzeyinde dersler vermekte ve sanayi iş birliği projelerini yürütmektedir.'}
               </p>
             </div>
 
@@ -2354,7 +2354,7 @@ export default function UserProfile({
               </h4>
               <div className="flex flex-wrap gap-2">
                 {[
-                  'Yapay Zeka & Derin Öğrenme', 
+                  'Veri Bilimi & Dağıtık Sistemler', 
                   'Veri Madenciliği', 
                   'Yazılım Mimarisi', 
                   'Bulut Bilişim', 
@@ -3406,7 +3406,7 @@ export default function UserProfile({
                       />
                       <input 
                         type="text" 
-                        placeholder="Ders Adı (Örn: Yapay Zekaya Giriş)" 
+                        placeholder="Ders Adı (Örn: Yazılım Mimarisi)" 
                         value={newCourseForm.name}
                         onChange={e => setNewCourseForm({ ...newCourseForm, name: e.target.value })}
                         className="p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-[#990000]"

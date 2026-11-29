@@ -56,7 +56,7 @@ const INITIAL_DATA = {
 
     // Ön Eleme (8 candidates)
     { id: 'cand-13', name: 'Kaan Tekin', department: 'Yazılım Mühendisliği', gpa: '3.88', company: 'Trendyol', date: '20.07.2026', stage: 'Ön Eleme', matchScore: 95, experience: 'Fullstack Dev, Go', lang: 'İngilizce (C1)', phone: '0544 456 7890', email: 'kaan.t@iesu.edu.tr' },
-    { id: 'cand-14', name: 'Gamze Ulusoy', department: 'Bilgisayar Mühendisliği', gpa: '3.80', company: 'Aselsan', date: '19.07.2026', stage: 'Ön Eleme', matchScore: 93, experience: 'Yapay Zeka, PyTorch', lang: 'İngilizce (C1)', phone: '0545 567 8901', email: 'gamze.u@iesu.edu.tr' },
+    { id: 'cand-14', name: 'Gamze Ulusoy', department: 'Bilgisayar Mühendisliği', gpa: '3.80', company: 'Aselsan', date: '19.07.2026', stage: 'Ön Eleme', matchScore: 93, experience: 'Veri Analitiği, Python', lang: 'İngilizce (C1)', phone: '0545 567 8901', email: 'gamze.u@iesu.edu.tr' },
     { id: 'cand-15', name: 'Serkan Kurt', department: 'Elektrik-Elektronik Müh.', gpa: '3.55', company: 'Turkcell', date: '18.07.2026', stage: 'Ön Eleme', matchScore: 86, experience: '5G Ağları, RF Tasarım', lang: 'İngilizce (B2)', phone: '0546 678 9012', email: 'serkan.k@iesu.edu.tr' },
     { id: 'cand-16', name: 'Buse Solmaz', department: 'Yazılım Mühendisliği', gpa: '3.70', company: 'Logo Yazılım', date: '17.07.2026', stage: 'Ön Eleme', matchScore: 90, experience: 'C# .NET Core, Microservices', lang: 'İngilizce (B2)', phone: '0547 789 0123', email: 'buse.s@iesu.edu.tr' },
     { id: 'cand-17', name: 'Tarkan Öz', department: 'Yazılım Mühendisliği', gpa: '3.65', company: 'Trendyol', date: '16.07.2026', stage: 'Ön Eleme', matchScore: 89, experience: 'Frontend, React, Next.js', lang: 'İngilizce (B2)', phone: '0548 890 1234', email: 'tarkan.o@iesu.edu.tr' },

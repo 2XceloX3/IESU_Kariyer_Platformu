@@ -101,19 +101,46 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
   const EMPTY_ARRAY = useMemo(() => [], []);
 
   const allFeedItems = useMemo(() => {
+    const isInternshipText = (text) => {
+      const s = String(text || '').toLocaleLowerCase('tr-TR');
+      return (
+        s.includes('stajyer') ||
+        s.includes('staj alımı') ||
+        s.includes('staj ilanı') ||
+        s.includes('#staj') ||
+        s.includes('zorunlu staj') ||
+        s.includes('yaz stajı') ||
+        s.includes('ulusal staj')
+      );
+    };
+    const alumniPosts = (posts || []).filter(p => {
+      const targetAudience = String(p?.targetAudience || p?.audience || '').toLocaleLowerCase('tr-TR');
+      if (targetAudience === 'student' || targetAudience === 'ogrenci') return false;
+      const itemType = String(p?.type || p?.jobType || p?.badge || '').toLocaleLowerCase('tr-TR');
+      if (itemType.includes('staj')) return false;
+      if (isInternshipText(p?.content) || isInternshipText(p?.title) || isInternshipText(p?.jobTitle)) return false;
+      return true;
+    });
     const alumniJobs = (jobs || []).filter(j => {
       const t = String(j?.type || j?.jobType || j?.category || '').toLocaleLowerCase('tr-TR');
-      return !t.includes('staj');
+      if (t.includes('staj')) return false;
+      if (isInternshipText(j?.title)) return false;
+      return true;
+    });
+    const alumniOpportunities = (careerOpportunities || []).filter(o => {
+      const t = String(o?.type || o?.category || '').toLocaleLowerCase('tr-TR');
+      if (t.includes('staj') || isInternshipText(o?.title)) return false;
+      return true;
     });
     return combineFeedItems({
-      posts,
+      posts: alumniPosts,
       clubs: EMPTY_ARRAY,
       events,
       news,
       announcements,
       jobs: alumniJobs,
       generalEvents,
-      careerOpportunities,
+      careerOpportunities: alumniOpportunities,
       user: effectiveCurrentUser,
       followedUserIds,
     });
@@ -126,6 +153,12 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
         const c = (post.content || '').toLocaleLowerCase('tr-TR');
         const a = (post.author?.name || '').toLocaleLowerCase('tr-TR');
         if (!c.includes(q) && !a.includes(q)) return false;
+      }
+      if (feedFilter === 'jobs') {
+        return post.sourceType === 'job' || post.sourceType === 'opportunity' || post.type === 'job' || post.isJob;
+      }
+      if (feedFilter === 'events') {
+        return post.sourceType === 'event' || post.sourceType === 'announcement' || post.sourceType === 'news' || post.type === 'event';
       }
       if (feedFilter === 'following') {
         if (followedUserIds.length === 0) return true;
@@ -191,19 +224,19 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
   return (
     <div className="min-h-screen bg-transparent font-sans">
       {/* Hyper-Modern Navbar (Glassmorphism) */}
-      <nav className="fixed top-0 w-full bg-white/90 backdrop-blur-xl border-b border-gray-100 z-50">
+      <nav className="fixed top-0 w-full bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-gray-100 dark:border-slate-800 z-50 transition-colors">
         <div className="w-full max-w-[1400px] mx-auto px-4 h-16 flex items-center justify-between relative">
           {/* LEFT: Logo & University Title */}
           <div className="flex items-center gap-3">
-            <button onClick={() => setActiveTab('create_post')} className={`p-2 rounded-full transition-all flex items-center justify-center hover:bg-gray-100 ${activeTab === 'create_post' ? 'text-orange-500 bg-orange-50' : 'text-gray-600'}`} title="Gönderi Düzenle/Paylaş">
-              <Star size={22} strokeWidth={activeTab === 'create_post' ? 2.5 : 2} className={activeTab === 'create_post' ? 'fill-current text-orange-500/10' : ''} />
+            <button onClick={() => setActiveTab('create_post')} className={`p-2 rounded-full transition-all flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer ${activeTab === 'create_post' ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400' : 'text-gray-600 dark:text-slate-300'}`} title="Gönderi Düzenle/Paylaş">
+              <Star size={22} strokeWidth={activeTab === 'create_post' ? 2.5 : 2} className={activeTab === 'create_post' ? 'fill-current text-emerald-500/20' : ''} />
             </button>
             
             <div role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }}  className="flex items-center gap-3 cursor-pointer" onClick={() => { setActiveTab('feed'); setView('alumni'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
               <Logo color="emerald" className="h-10 w-auto hover:scale-105 transition-transform shrink-0" />
               <div className="hidden sm:block text-left">
-                <h1 className="text-[13px] font-black text-emerald-800 tracking-tight leading-none mb-0.5">İstanbul Esenyurt Üniversitesi</h1>
-                <p className="text-[10px] font-bold text-gray-500 tracking-wider">Kariyer Geliştirme Koordinatörlüğü</p>
+                <h1 className="text-[13px] font-black text-emerald-800 dark:text-emerald-300 tracking-tight leading-none mb-0.5">İstanbul Esenyurt Üniversitesi</h1>
+                <p className="text-[10px] font-bold text-gray-500 dark:text-slate-400 tracking-wider">Kariyer Geliştirme Koordinatörlüğü</p>
               </div>
             </div>
           </div>
@@ -219,11 +252,11 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
           
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <button onClick={() => setView('notifications')} className={`p-2 rounded-full transition-all flex items-center justify-center hover:bg-emerald-50 text-emerald-700`} title="Bildirimler">
+            <button onClick={() => setView('notifications')} className={`p-2 rounded-full transition-all flex items-center justify-center hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 cursor-pointer`} title="Bildirimler">
               <div className="relative">
                 <Bell size={24} strokeWidth={2.5} className="fill-current text-emerald-700/10" />
                 {((notifications || []).filter(n => n.userId === effectiveCurrentUser?.id && !n.read).length > 0) && (
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></span>
+                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900"></span>
                 )}
               </div>
             </button>
@@ -233,11 +266,11 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
       </nav>
 
       <div className="pt-24 max-w-6xl mx-auto px-4 flex justify-center gap-6 pb-28 sm:pb-20">
-        <div className="hidden lg:block w-[300px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain custom-scrollbar pr-1.5 pb-24 z-20">
-          <div className="bg-white rounded-2xl border border-gray-100 p-0 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden text-center">
+        <div className="hidden lg:block w-[300px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar pb-24 z-20">
+          <div className="bg-white dark:bg-[#131c31] rounded-2xl border border-gray-100 dark:border-slate-800 p-0 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden text-center">
             <div className="h-24 bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-900 relative">
               <div className="absolute -bottom-10 left-1/2 -translate-x-1/2">
-                <div className="w-20 h-20 rounded-full border-4 border-white overflow-hidden bg-white shadow-md flex items-center justify-center">
+                <div className="w-20 h-20 rounded-full border-4 border-white dark:border-[#131c31] overflow-hidden bg-white shadow-md flex items-center justify-center">
                   <SafeAvatar 
                     src={alumniAvatar} 
                     name={alumniName} 
@@ -255,13 +288,13 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
                       useAppStore.getState().setSelectedUserId?.(alumniId);
                       setView('user_profile');
                     }}
-                    className="text-[17px] font-black text-gray-900 leading-tight mb-1 cursor-pointer hover:text-emerald-700 transition flex items-center justify-center gap-1.5"
+                    className="text-[17px] font-black text-gray-900 dark:text-slate-100 leading-tight mb-1 cursor-pointer hover:text-emerald-700 dark:hover:text-emerald-400 transition flex items-center justify-center gap-1.5"
                     title="Mezun Profilini Aç"
                   >
                     {alumniName}
                     <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Mezun Durumu Aktif"></span>
                   </h2>
-                  <p className="text-[12px] font-bold text-gray-500 mb-4">
+                  <p className="text-[12px] font-bold text-gray-500 dark:text-slate-400 mb-4">
                     {isAdmin
                       ? 'Süper Yönetici & Koordinatör'
                       : isStaff
@@ -269,23 +302,23 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
                         : (alumniGradYear ? `${alumniDept} • Mezuniyet: ${alumniGradYear}` : alumniDept)}
                   </p>
                   
-                  <div className="flex justify-center gap-6 border-y border-gray-100 py-3 mb-4">
+                  <div className="flex justify-center gap-6 border-y border-gray-100 dark:border-slate-800 py-3 mb-4">
                     <button
                       type="button"
                       onClick={() => setView('network')}
                       className="text-center cursor-pointer group"
                     >
-                      <p className="text-slate-600 text-[10px] font-black uppercase tracking-wider mb-0.5">Mezun Ağı</p>
-                      <p className="text-[15px] font-black text-gray-900 group-hover:text-emerald-700 transition">{(followedUserIds || []).length} Bağlantı</p>
+                      <p className="text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider mb-0.5">Mezun Ağı</p>
+                      <p className="text-[15px] font-black text-gray-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">{(followedUserIds || []).length} Bağlantı</p>
                     </button>
-                    <div className="w-px bg-gray-100"></div>
+                    <div className="w-px bg-gray-100 dark:bg-slate-800"></div>
                     <button
                       type="button"
                       onClick={() => { setActiveTab('feed'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                       className="text-center cursor-pointer group"
                     >
-                      <p className="text-slate-600 text-[10px] font-black uppercase tracking-wider mb-0.5">Paylaşım</p>
-                      <p className="text-[15px] font-black text-gray-900 group-hover:text-emerald-700 transition">{(posts || []).filter(p => p?.author?.id === alumniId).length} Gönderi</p>
+                      <p className="text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider mb-0.5">Paylaşım</p>
+                      <p className="text-[15px] font-black text-gray-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">{(posts || []).filter(p => p?.author?.id === alumniId).length} Gönderi</p>
                     </button>
                   </div>
 
@@ -419,101 +452,113 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
           <div className="w-full shrink-0 flex flex-col gap-6 animate-fade-in">
           <PostComposer currentUser={effectiveCurrentUser} userRole={userRole} posts={posts} setPosts={setPosts} />
           {/* Mezun Hızlı Erişim & Ekosistem Araçları */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-xs">
-            <div className="flex items-center justify-between mb-3 px-1">
+          <div className="bg-white dark:bg-[#131c31] rounded-2xl p-4 sm:p-5 border border-emerald-100 dark:border-slate-800 shadow-xs">
+            <div className="flex items-center justify-between mb-3.5 px-1">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#059669] inline-block animate-pulse"></span>
-                <h3 className="text-sm font-bold text-gray-900 tracking-tight">Mezun Ekosistem Araçları</h3>
+                <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
+                <h3 className="text-sm font-black text-gray-900 dark:text-slate-100 tracking-tight">Mezun Ekosistem Araçları</h3>
               </div>
-              <span className="text-xs font-medium text-emerald-600 font-semibold">İESÜ Ağı</span>
+              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-900/50">İESÜ Mezunlar Portalı</span>
             </div>
             
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <button
+                type="button"
                 onClick={() => {
                   const store = useAppStore.getState();
                   if (store.setActivePortalBranch) store.setActivePortalBranch('alumni');
                   setView('global_map');
                 }}
-                className="group flex flex-col items-start p-3 rounded-xl border border-gray-100 bg-gradient-to-b from-emerald-50/40 to-white hover:border-emerald-200 hover:shadow-xs transition-all text-left cursor-pointer"
+                className="group flex flex-col items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-gradient-to-b from-emerald-50/50 to-white dark:from-emerald-950/30 dark:to-[#131c31] hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-sm transition-all text-left cursor-pointer min-h-[104px]"
               >
-                <div className="w-8 h-8 rounded-lg bg-emerald-100/70 text-[#059669] flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-lg bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <Globe size={16} />
                 </div>
-                <span className="text-xs font-bold text-gray-800 group-hover:text-[#059669] transition-colors leading-tight">Küresel Harita</span>
-                <span className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">Dünya geneli mezunlar</span>
+                <div>
+                  <span className="block text-[12px] font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors leading-snug">Küresel Harita</span>
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Dünya mezun ağı</span>
+                </div>
               </button>
 
               <button
+                type="button"
                 onClick={() => {
-                  if (setShowCardModal) setShowCardModal(true);
-                  else setView('alumni_card');
+                  const store = useAppStore.getState();
+                  if (store.setActivePortalBranch) store.setActivePortalBranch('alumni');
+                  setView('alumni_card');
                 }}
-                className="group flex flex-col items-start p-3 rounded-xl border border-gray-100 bg-gradient-to-b from-teal-50/40 to-white hover:border-teal-200 hover:shadow-xs transition-all text-left cursor-pointer"
+                className="group flex flex-col items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-gradient-to-b from-teal-50/50 to-white dark:from-teal-950/30 dark:to-[#131c31] hover:border-teal-300 dark:hover:border-teal-700 hover:shadow-sm transition-all text-left cursor-pointer min-h-[104px]"
               >
-                <div className="w-8 h-8 rounded-lg bg-teal-100/70 text-teal-600 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-lg bg-teal-100/80 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <CreditCard size={16} />
                 </div>
-                <span className="text-xs font-bold text-gray-800 group-hover:text-teal-600 transition-colors leading-tight">Mezun Kartı</span>
-                <span className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">Dijital kimlik & haklar</span>
+                <div>
+                  <span className="block text-[12px] font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors leading-snug">Mezun Kartı</span>
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Dijital kimlik</span>
+                </div>
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   const store = useAppStore.getState();
                   if (store.setActivePortalBranch) store.setActivePortalBranch('alumni');
                   setView('birlik_agi');
                 }}
-                className="group flex flex-col items-start p-3 rounded-xl border border-gray-100 bg-gradient-to-b from-cyan-50/40 to-white hover:border-cyan-200 hover:shadow-xs transition-all text-left cursor-pointer"
+                className="group flex flex-col items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-gradient-to-b from-cyan-50/50 to-white dark:from-cyan-950/30 dark:to-[#131c31] hover:border-cyan-300 dark:hover:border-cyan-700 hover:shadow-sm transition-all text-left cursor-pointer min-h-[104px]"
               >
-                <div className="w-8 h-8 rounded-lg bg-cyan-100/70 text-cyan-600 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-lg bg-cyan-100/80 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <GraduationCap size={16} />
                 </div>
-                <span className="text-xs font-bold text-gray-800 group-hover:text-cyan-600 transition-colors leading-tight">İESÜ Mezunlar Portalı</span>
-                <span className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">Topluluk & komiteler</span>
+                <div>
+                  <span className="block text-[12px] font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-cyan-700 dark:group-hover:text-cyan-400 transition-colors leading-snug">Mezun Ağı</span>
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Komite & birlik</span>
+                </div>
               </button>
 
               <button
-                onClick={() => setView('cvbuilder')}
-                className="group flex flex-col items-start p-3 rounded-xl border border-gray-100 bg-gradient-to-b from-slate-50/60 to-white hover:border-slate-300 hover:shadow-xs transition-all text-left cursor-pointer"
+                type="button"
+                onClick={() => {
+                  const store = useAppStore.getState();
+                  if (store.setActivePortalBranch) store.setActivePortalBranch('alumni');
+                  setView('cvbuilder');
+                }}
+                className="group flex flex-col items-start justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 to-white dark:from-slate-800/40 dark:to-[#131c31] hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-sm transition-all text-left cursor-pointer min-h-[104px]"
               >
-                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                   <FileText size={16} />
                 </div>
-                <span className="text-xs font-bold text-gray-800 group-hover:text-slate-900 transition-colors leading-tight">Özgeçmiş Hazırlayıcı</span>
-                <span className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">Kariyer CV oluşturucu</span>
+                <div>
+                  <span className="block text-[12px] font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors leading-snug">Özgeçmiş (CV)</span>
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Kariyer belgesi</span>
+                </div>
               </button>
-
-              {/* Burs & Bağış Fonu butonu kaldırıldı (2026-10-25).
-                  2860 Sayılı Yardım Toplama Kanunu kapsamında Valilik izni ve gerçek
-                  ödeme altyapısı (iyzico/PayTR) hazırlanana kadar askıya alındı. */}
             </div>
           </div>
-            <div className="flex items-center gap-6 border-b border-gray-200 mb-4 px-2">
-            <button 
-              onClick={() => setFeedFilter('for_you')} 
-              className={`pb-3 font-semibold text-[15px] transition-colors relative ${feedFilter === 'for_you' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}
-            >
-              Senin İçin
-              {feedFilter === 'for_you' && <div className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-600 rounded-t-full"></div>}
-            </button>
-            <button 
-              onClick={() => setFeedFilter('following')} 
-              className={`pb-3 font-semibold text-[15px] transition-colors relative ${feedFilter === 'following' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}
-            >
-              Ağım
-              {feedFilter === 'following' && <div className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-600 rounded-t-full"></div>}
-            </button>
-            <button 
-              onClick={() => {
-                const store = useAppStore.getState();
-                if (store.setActivePortalBranch) store.setActivePortalBranch('alumni');
-                setView('birlik_agi');
-              }} 
-              className="pb-3 font-semibold text-[15px] text-gray-500 hover:text-emerald-700 transition-colors relative cursor-pointer"
-            >
-              İESÜ Mezunlar Portalı
-            </button>
+
+          <div className="flex items-center gap-5 sm:gap-6 border-b border-gray-200 dark:border-slate-800 px-2 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'for_you', label: 'Senin İçin' },
+              { id: 'jobs', label: 'İş & Kariyer' },
+              { id: 'events', label: 'Etkinlik & Duyuru' },
+              { id: 'following', label: 'Ağım' }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => { setFeedFilter(tab.id); setVisibleFeedCount(12); }}
+                className={`pb-3 font-bold text-[14px] whitespace-nowrap transition-colors relative cursor-pointer ${
+                  feedFilter === tab.id
+                    ? 'text-emerald-800 dark:text-emerald-300'
+                    : 'text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200'
+                }`}
+              >
+                {tab.label}
+                {feedFilter === tab.id && (
+                  <div className="absolute bottom-0 left-0 w-full h-[3px] bg-emerald-600 dark:bg-emerald-400 rounded-t-full"></div>
+                )}
+              </button>
+            ))}
           </div>
 
           {/* Mezun Kariyer & Memnuniyet Değerlendirme Davet Kartı */}
@@ -534,37 +579,38 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
             })();
 
             return (
-              <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-900 text-white rounded-3xl p-5 shadow-sm border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
-                    <ClipboardList size={22} />
+              <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-900 text-white rounded-2xl p-5 shadow-sm border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <ClipboardList size={21} />
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-black text-white truncate">Resmî Mezun Değerlendirme Anketi</h4>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-[14px] font-black text-white leading-snug">Resmî Mezun Değerlendirme Anketi</h4>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">
-                        {isSurveyCompleted ? 'Katılım Sağlandı ✓' : '10 Değerlendirme Sorusu'}
+                        {isSurveyCompleted ? 'Katılım Sağlandı ✓' : '10 Soru'}
                       </span>
                     </div>
-                    <p className="text-[12px] text-emerald-200/80 font-medium line-clamp-1 mt-0.5">
+                    <p className="text-[12px] text-emerald-100/80 font-medium leading-relaxed mt-1">
                       {isSurveyCompleted 
                         ? 'Değerlendirmeniz başarıyla kaydedilmiştir. Üniversitemize katkınız için teşekkür ederiz.'
-                        : 'Üniversitemizin akreditasyon ve kariyer kalitesini artırmak için deneyimlerinizi paylaşın.'}
+                        : 'Üniversitemizin akreditasyon ve kariyer kalitesini artırmak için mezuniyet sonrası deneyimlerinizi paylaşın.'}
                     </p>
                   </div>
                 </div>
                 {isSurveyCompleted ? (
-                  <div className="w-full sm:w-auto px-3.5 py-1.5 bg-emerald-800/60 text-emerald-200 text-[11px] font-bold rounded-xl border border-emerald-500/40 flex items-center justify-center gap-1.5 shrink-0">
-                    <CheckCircle2 size={13} className="text-emerald-300" />
+                  <div className="w-full sm:w-auto px-4 py-2 bg-emerald-800/60 text-emerald-200 text-xs font-bold rounded-xl border border-emerald-500/40 flex items-center justify-center gap-1.5 shrink-0">
+                    <CheckCircle2 size={14} className="text-emerald-300" />
                     <span>Katılımınız Alındı</span>
                   </div>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => window.dispatchEvent(new CustomEvent('open-survey-popup'))}
-                    className="w-full sm:w-auto px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold rounded-xl transition shadow-md shadow-emerald-600/30 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer border border-emerald-400/30"
+                    className="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl transition shadow-md shadow-emerald-600/30 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer border border-emerald-400/30 whitespace-nowrap"
                   >
                     <span>Soruları Yanıtla</span>
-                    <ArrowRight size={13} className="text-white" />
+                    <ArrowRight size={14} className="text-white" />
                   </button>
                 )}
               </div>
@@ -573,10 +619,23 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
           <div className="space-y-6">
             {filteredFeedItems.length === 0 ? (
-              <div className="p-10 text-center bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col items-center justify-center min-h-[300px]">
-                <div className="w-16 h-16 bg-emerald-50 text-emerald-700 rounded-2xl flex items-center justify-center mb-6 shadow-sm"><FileText size={32} /></div>
-                <h3 className="text-lg sm:text-xl font-black text-gray-900 mb-2">Henüz görüntülenecek yayın bulunmuyor.</h3>
-                <p className="text-sm text-gray-500 font-medium max-w-sm leading-relaxed">Mezun duyuruları, sektörel komite etkinlikleri ve kariyer paylaşımları yayınlandığında burada görünecek.</p>
+              <div className="p-10 text-center bg-white dark:bg-[#131c31] rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center min-h-[260px]">
+                <div className="w-14 h-14 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 rounded-2xl flex items-center justify-center mb-4 shadow-sm"><FileText size={28} /></div>
+                <h3 className="text-base sm:text-lg font-black text-gray-900 dark:text-slate-100 mb-1.5">Bu filtrede görüntülenecek yayın bulunmuyor.</h3>
+                <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400 font-medium max-w-sm leading-relaxed">
+                  {feedFilter !== 'for_you'
+                    ? 'Tüm mezun duyurularını, kariyer fırsatlarını ve ağ paylaşımlarını görmek için "Senin İçin" sekmesine geçebilirsiniz.'
+                    : 'Mezun duyuruları, sektörel komite etkinlikleri ve kariyer paylaşımları yayınlandığında burada görünecek.'}
+                </p>
+                {feedFilter !== 'for_you' && (
+                  <button
+                    type="button"
+                    onClick={() => setFeedFilter('for_you')}
+                    className="mt-4 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                  >
+                    Tüm Akışı Göster
+                  </button>
+                )}
               </div>
             ) : (
               <>
@@ -587,8 +646,9 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
                 {visibleFeedCount < filteredFeedItems.length && (
                   <div className="pt-4 pb-2 text-center">
                     <button
+                      type="button"
                       onClick={() => setVisibleFeedCount(prev => prev + 12)}
-                      className="px-6 py-3 bg-white hover:bg-slate-50 text-emerald-800 border-2 border-emerald-100 hover:border-emerald-700 font-bold text-sm rounded-2xl shadow-sm transition-all active:scale-95 cursor-pointer"
+                      className="px-6 py-3 bg-white dark:bg-[#131c31] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-2 border-emerald-100 dark:border-emerald-900/60 hover:border-emerald-600 font-bold text-sm rounded-2xl shadow-sm transition-all active:scale-95 cursor-pointer"
                     >
                       Daha Fazla Gönderi Yükle ({filteredFeedItems.length - visibleFeedCount} kalan)
                     </button>
@@ -608,7 +668,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
         </div>
 
-        <div className="hidden xl:block w-[300px] shrink-0 space-y-6 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain custom-scrollbar pr-1.5 pb-24">
+        <div className="hidden xl:block w-[300px] shrink-0 space-y-6 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar pb-24">
           {/* 1. MEZUN DALI ÖZEL GÜNDEM & HABERLER WIDGET'I */}
           <BranchNewsWidget branch="alumni" currentUser={effectiveCurrentUser} setView={setView} />
 
@@ -627,50 +687,50 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
           {/* 15 DAKİKA KAHVE & MİKRO-MENTORLUK RANDEVULARI (ALUMNI PANEL) */}
           <div
-            className="bg-white/90 backdrop-blur-xl rounded-2xl border border-amber-200/90 p-5 shadow-sm space-y-3"
+            className="bg-white/95 dark:bg-[#131c31] backdrop-blur-xl rounded-2xl border border-amber-200/90 dark:border-amber-900/50 p-5 shadow-sm space-y-3"
             data-testid="alumni-coffee-chat-widget"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-black">
+                <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 flex items-center justify-center font-black">
                   <Coffee size={16} />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm text-slate-900 leading-tight">
+                  <h3 className="font-black text-sm text-slate-900 dark:text-slate-100 leading-tight">
                     15 Dk Kahve Sohbeti
                   </h3>
-                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+                  <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                     Öğrenci Mikro-Mentorluk
                   </p>
                 </div>
               </div>
 
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60">
                 {coffeeChats.filter(c => c.alumniId === alumniId && c.status === 'PENDING').length} Bekleyen
               </span>
             </div>
 
-            <p className="text-xs text-slate-600 font-medium leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
               İESÜ öğrencileriyle 15 dakikalık hızlı kariyer provası, CV incelemesi ve sektör tecrübesi paylaşımı.
             </p>
 
             {/* Quick status counters */}
             <div className="grid grid-cols-3 gap-2 py-1 text-center">
-              <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
-                <p className="text-[10px] font-bold text-slate-400 uppercase">Bekleyen</p>
-                <p className="text-base font-black text-amber-700 mt-0.5">
+              <div className="p-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700/60">
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Bekleyen</p>
+                <p className="text-base font-black text-amber-700 dark:text-amber-400 mt-0.5">
                   {coffeeChats.filter(c => c.alumniId === alumniId && c.status === 'PENDING').length}
                 </p>
               </div>
-              <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
-                <p className="text-[10px] font-bold text-slate-400 uppercase">Onaylanan</p>
-                <p className="text-base font-black text-emerald-700 mt-0.5">
+              <div className="p-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700/60">
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Onaylanan</p>
+                <p className="text-base font-black text-emerald-700 dark:text-emerald-400 mt-0.5">
                   {coffeeChats.filter(c => c.alumniId === alumniId && c.status === 'CONFIRMED').length}
                 </p>
               </div>
-              <div className="p-2 bg-slate-50 rounded-xl border border-slate-100">
-                <p className="text-[10px] font-bold text-slate-400 uppercase">Tamamlanan</p>
-                <p className="text-base font-black text-blue-700 mt-0.5">
+              <div className="p-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700/60">
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Tamamlanan</p>
+                <p className="text-base font-black text-blue-700 dark:text-blue-400 mt-0.5">
                   {coffeeChats.filter(c => c.alumniId === alumniId && c.status === 'COMPLETED').length}
                 </p>
               </div>
@@ -686,12 +746,13 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
             </button>
           </div>
 
-          <div className="bg-white/80 backdrop-blur-xl rounded-xl border border-[var(--border-soft)] p-6 shadow-[var(--shadow-soft)]">
-            <h3 className="font-black text-gray-900 mb-2">Mezun Mentör Olun</h3>
-            <p className="text-xs text-gray-500 font-medium mb-4">Mezun olarak tecrübelerinizi İESÜ öğrencileriyle paylaşın ve onlara yol gösterin.</p>
+          <div className="bg-white/95 dark:bg-[#131c31] backdrop-blur-xl rounded-2xl border border-slate-100 dark:border-slate-800 p-5 shadow-[var(--shadow-soft)]">
+            <h3 className="font-black text-gray-900 dark:text-slate-100 mb-2">Mezun Mentör Olun</h3>
+            <p className="text-xs text-gray-500 dark:text-slate-400 font-medium mb-4 leading-relaxed">Mezun olarak tecrübelerinizi İESÜ öğrencileriyle paylaşın ve onlara kariyer yolculuklarında rehberlik edin.</p>
             <button
+              type="button"
               onClick={() => setShowMentorshipModal(true)}
-              className="w-full py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-[13px] font-bold transition-colors cursor-pointer"
+              className="w-full py-2.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/70 dark:border-emerald-800/60 rounded-xl text-[13px] font-bold transition-colors cursor-pointer"
             >
               Mentorluk Başvurusu Yap
             </button>
@@ -709,6 +770,7 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
               Kariyer Check-up, Mezun Kartı ve profil güncellemeleriniz için MBS'yi ziyaret edin.
             </p>
             <button 
+              type="button"
               onClick={() => setView('mbs')} 
               className="w-full py-3.5 bg-white text-emerald-900 hover:bg-slate-100 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-xl hover:scale-[1.02] active:scale-95 cursor-pointer flex items-center justify-center gap-2 border border-white"
             >
@@ -718,22 +780,27 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
           {/* Featured Opportunities */}
           {featuredOpportunities && (featuredOpportunities || []).filter(f => f.status === 'Yayında').length > 0 && (
-            <div className="sticky top-24 bg-white/80 backdrop-blur-xl rounded-xl border border-[var(--border-soft)] p-6 shadow-[var(--shadow-soft)]">
-              <h3 className="font-black text-gray-900 mb-4 flex items-center gap-2">
-                <Star size={18} className="text-yellow-500 fill-current" /> Öne Çıkanlar
+            <div className="bg-white/95 dark:bg-[#131c31] backdrop-blur-xl rounded-2xl border border-slate-100 dark:border-slate-800 p-5 shadow-[var(--shadow-soft)]">
+              <h3 className="font-black text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2 text-sm">
+                <Star size={17} className="text-amber-500 fill-current" /> Öne Çıkan Fırsatlar
               </h3>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {(featuredOpportunities || []).filter(f => f.status === 'Yayında').slice(0,2).map(feat => (
-                  <div key={feat.id} className="group cursor-pointer">
-                    <div className="h-24 bg-gray-200 rounded-xl overflow-hidden mb-3 relative">
-                      {feat.banner ? <img src={feat.banner} className="w-full h-full object-cover group-hover:scale-105 transition" /> : <div className="w-full h-full bg-gradient-to-r from-red-600 to-red-800"></div>}
-                      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition"></div>
-                      <div className="absolute bottom-2 left-2 right-2">
+                  <button
+                    key={feat.id}
+                    type="button"
+                    onClick={() => setView('jobs')}
+                    className="w-full text-left group cursor-pointer block"
+                  >
+                    <div className="h-24 bg-slate-200 dark:bg-slate-800 rounded-xl overflow-hidden relative">
+                      {feat.banner ? <img src={feat.banner} alt={feat.title || 'Fırsat'} className="w-full h-full object-cover group-hover:scale-105 transition" /> : <div className="w-full h-full bg-gradient-to-r from-emerald-700 to-teal-900"></div>}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent group-hover:from-black/65 transition"></div>
+                      <div className="absolute bottom-2.5 left-3 right-3">
                         <p className="text-white text-[12px] font-black truncate">{feat.title}</p>
-                        <p className="text-white/80 text-[10px] font-medium truncate">{feat.organization}</p>
+                        <p className="text-emerald-100/90 text-[10px] font-medium truncate">{feat.organization}</p>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -741,35 +808,35 @@ export default function AlumniFeed({ setView, setSelectedUserId, currentUser, us
 
           {/* Mentorships */}
           {mentorships && (mentorships || []).filter(m => m.status === 'Aktif').length > 0 && (
-            <div className="bg-white/80 backdrop-blur-xl rounded-xl border border-[var(--border-soft)] p-6 shadow-[var(--shadow-soft)]">
-              <h3 className="font-black text-gray-900 mb-4 flex items-center gap-2">
-                <UserCheck size={18} className="text-red-500" /> Mentorluk Başvuruları
+            <div className="bg-white/95 dark:bg-[#131c31] backdrop-blur-xl rounded-2xl border border-slate-100 dark:border-slate-800 p-5 shadow-[var(--shadow-soft)]">
+              <h3 className="font-black text-gray-900 dark:text-slate-100 mb-4 flex items-center gap-2 text-sm">
+                <UserCheck size={17} className="text-emerald-600 dark:text-emerald-400" /> Aktif Mentorluk Programları
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {(mentorships || []).filter(m => m.status === 'Aktif').slice(0,3).map(mnt => (
-                  <div key={mnt.id} className="p-3 bg-red-50/50 rounded-xl border border-red-100 hover:border-red-300 transition cursor-pointer group">
-                    <p className="text-[12px] font-black text-gray-900 group-hover:text-red-700 transition">{mnt.programTitle}</p>
-                    <p className="text-[11px] text-gray-500">{mnt.mentorName} • {mnt.department}</p>
-                  </div>
+                  <button
+                    key={mnt.id}
+                    type="button"
+                    onClick={() => setShowMentorshipModal(true)}
+                    className="w-full text-left p-3 bg-emerald-50/60 dark:bg-emerald-950/30 rounded-xl border border-emerald-100 dark:border-emerald-900/50 hover:border-emerald-300 dark:hover:border-emerald-700 transition cursor-pointer group"
+                  >
+                    <p className="text-[12px] font-black text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">{mnt.programTitle}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{mnt.mentorName} • {mnt.department}</p>
+                  </button>
                 ))}
               </div>
             </div>
           )}
 
-          {activeTab === 'career_network' && (
-            <CareerNetwork companies={companies} events={events} academicStaff={academicStaff} setView={setView} setSelectedUserId={setSelectedUserId} currentUser={effectiveCurrentUser} userRole="alumni" previousView="alumni" />
-          )}
-
-
           {/* PROFESSIONAL RIGHT SIDEBAR FOOTER */}
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-6 text-[12px] text-gray-500 font-medium px-4 text-center">
-            <button onClick={() => setFooterModal('about')} className="hover:text-emerald-700 transition-colors cursor-pointer">Hakkımızda</button>
-            <button onClick={() => setFooterModal('accessibility')} className="hover:text-emerald-700 transition-colors cursor-pointer">Erişilebilirlik</button>
-            <button onClick={() => setFooterModal('help')} className="hover:text-emerald-700 transition-colors cursor-pointer">Yardım Merkezi</button>
-            <button onClick={() => setFooterModal('privacy')} className="hover:text-emerald-700 transition-colors cursor-pointer">Gizlilik ve KVKK</button>
-            <button onClick={() => setFooterModal('careers')} className="hover:text-emerald-700 transition-colors cursor-pointer">Kariyer</button>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-6 text-[12px] text-gray-500 dark:text-slate-400 font-medium px-4 text-center">
+            <button onClick={() => setFooterModal('about')} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer">Hakkımızda</button>
+            <button onClick={() => setFooterModal('accessibility')} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer">Erişilebilirlik</button>
+            <button onClick={() => setFooterModal('help')} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer">Yardım Merkezi</button>
+            <button onClick={() => setFooterModal('privacy')} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer">Gizlilik ve KVKK</button>
+            <button onClick={() => setFooterModal('careers')} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer">Kariyer</button>
             <div className="w-full flex items-center justify-center gap-1 mt-2">
-              <span className="font-bold text-emerald-700">İESÜ Mezunlar Portalı</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">İESÜ Mezunlar Portalı</span>
               <span>© 2026</span>
             </div>
           </div>

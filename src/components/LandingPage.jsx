@@ -390,13 +390,13 @@ export default function LandingPage({ setView, currentUser, userRole }) {
             <button 
               onClick={() => setSelectedPillModal({
                 id: 'cvbuilder',
-                title: 'Akıllı CV Stüdyosu & EuroPass',
-                badge: '🤖 Yapay Zekâ Destekli',
+                title: 'Özgeçmiş Stüdyosu & EuroPass',
+                badge: '🎯 Kurumsal Kariyer',
                 imageUrl: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&auto=format&fit=crop&q=60',
-                desc: 'Akıllı CV Stüdyosu ile ATS uyumlu, modern ve EuroPass standartlarında özgeçmişinizi dakikalar içinde hazırlayın ve PDF olarak indirin.',
+                desc: 'Özgeçmiş Stüdyosu ile ATS uyumlu, modern ve EuroPass standartlarında özgeçmişinizi dakikalar içinde hazırlayın ve PDF olarak indirin.',
                 features: [
                   'Canlı A4 Önizlemeli 7 Adımlı CV Editörü',
-                  'ATS Optimizasyonu ve Yapay Zekâ Özet Üretici',
+                  'ATS Özgeçmiş Uyum Kontrolü ve Hazır Özet Şablonları',
                   'Tek Tıkla PDF ve EuroPass Dışa Aktarma'
                 ],
                 targetView: 'cvbuilder'

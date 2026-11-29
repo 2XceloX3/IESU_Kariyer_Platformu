@@ -2143,7 +2143,7 @@ export default function CMSDataPoolExport() {
                   type="text"
                   value={labFormData.name}
                   onChange={e => setLabFormData({ ...labFormData, name: e.target.value })}
-                  placeholder="Örn: Yapay Zeka ve Derin Öğrenme Araştırma Laboratuvarı"
+                  placeholder="Örn: Veri Analitiği ve Bilişim Araştırma Laboratuvarı"
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-cyan-600"
                   required
                 />

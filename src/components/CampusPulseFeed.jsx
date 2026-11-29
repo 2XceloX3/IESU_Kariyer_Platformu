@@ -164,7 +164,7 @@ const INITIAL_POSTS = [
     timeAgo: "3 saat önce",
     title: "Kampüs İçi Ders Notu ve Laboratuvar Asistanı Uygulamamız Yayında! 🎉",
     content:
-      "Dr. Öğr. Üyesi Ahmet Hocamızın danışmanlığında geliştirdiğimiz yapay zeka destekli laboratuvar asistanı projemiz TÜBİTAK 2209-A desteği kazandı! Mobil arayüz için 1 tasarım arkadaşı arıyoruz.",
+      "Dr. Öğr. Üyesi Ahmet Hocamızın danışmanlığında geliştirdiğimiz akıllı laboratuvar asistanı projemiz TÜBİTAK 2209-A desteği kazandı! Mobil arayüz için 1 tasarım arkadaşı arıyoruz.",
     projectHighlight: "TÜBİTAK 2209-A Kabul Aldı • Takıma 1 UI/UX Öğrencisi Aranıyor",
     tags: ["TÜBİTAK 2209-A", "Takım Arkadaşı", "React & Python"],
     likes: 134,
@@ -186,7 +186,7 @@ const INITIAL_POSTS = [
     content: "En çok oy alan 2 sektörün İK ekipleri önümüzdeki ay Esenyurt kampüsümüzde staj mülakatı yapacak.",
     votedOptionId: null,
     pollOptions: [
-      { id: "opt-1", label: "Yazılım, Yapay Zeka & Siber Güvenlik", votes: 142 },
+      { id: "opt-1", label: "Yazılım, Veri Analitiği & Siber Güvenlik", votes: 142 },
       { id: "opt-2", label: "Havacılık, Lojistik & Dış Ticaret", votes: 96 },
       { id: "opt-3", label: "Sağlık Bilimleri & Hastane Yönetimi", votes: 54 },
       { id: "opt-4", label: "Finans, Denetim & Dijital Pazarlama", votes: 26 },

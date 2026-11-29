@@ -322,7 +322,7 @@ export default function InterviewSimulator({ setView, userRole, currentUser, set
       `STAR(L) TAVSIYESI:`,
       ` - ${feedbackData.starAdvice}`
     ];
-    downloadReportPdf('IESU_Mulakat_Degerlendirme_Raporu', 'AI Mülakat Simülasyonu Değerlendirme Raporu', lines);
+    downloadReportPdf('IESU_Mulakat_Degerlendirme_Raporu', 'Mülakat Hazırlık & STAR(L) Değerlendirme Raporu', lines);
     window.toast?.success?.("📄 Mülakat değerlendirme raporunuz PDF olarak indirildi.");
   };
 
@@ -361,7 +361,7 @@ export default function InterviewSimulator({ setView, userRole, currentUser, set
         </div>
         <div>
           <h2 className="text-2xl font-black text-gray-900">Analiz Hazır</h2>
-          <p className="text-gray-500">Mülakat performansınız İESÜ Kariyer Geliştirme Koordinatörlüğü Yapay Zekâ Motoru tarafından analiz edildi.</p>
+          <p className="text-gray-500">Mülakat performansınız İESÜ Kariyer Geliştirme Koordinatörlüğü STAR(L) rubriğiyle değerlendirildi.</p>
         </div>
       </div>
 
@@ -495,7 +495,7 @@ export default function InterviewSimulator({ setView, userRole, currentUser, set
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => setView(backTarget)}>
             <Logo className="h-8 w-auto text-[#990000]" />
             <div className="hidden sm:block">
-              <h1 className="font-black text-slate-900 text-sm sm:text-base leading-tight">AI Mülakat Simülatörü</h1>
+              <h1 className="font-black text-slate-900 text-sm sm:text-base leading-tight">Mülakat Hazırlık & STAR Pratiği</h1>
               <p className="text-[10px] font-bold text-[#990000] uppercase tracking-wider">İESÜ Simülasyon Koçu & STAR Metodu Değerlendirmesi</p>
             </div>
           </div>

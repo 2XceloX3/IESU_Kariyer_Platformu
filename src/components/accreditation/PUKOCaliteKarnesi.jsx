@@ -302,7 +302,7 @@ export default function PUKOCaliteKarnesi({
                 rows="4"
                 value={customActionText}
                 onChange={(e) => setCustomActionText(e.target.value)}
-                placeholder="Örn: Bölüm müfredatında sektörün ihtiyaç duyduğu bulut mimarisi ve yapay zeka dersi eklenmiş, laboratuvar altyapısı güçlendirilerek PUKÖ döngüsü kapatılmıştır..."
+                placeholder="Örn: Bölüm müfredatında sektörün ihtiyaç duyduğu bulut mimarisi ve veri analitiği dersi eklenmiş, laboratuvar altyapısı güçlendirilerek PUKÖ döngüsü kapatılmıştır..."
                 className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 resize-none leading-relaxed"
               ></textarea>
             </div>

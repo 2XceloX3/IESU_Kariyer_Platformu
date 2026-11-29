@@ -25,7 +25,7 @@ const TABS = [
   { id: 'staj',            label: '💼 Deneyim & Yetenek' },
   { id: 'sertifika',       label: '🏆 Sertifika & Hedefler' },
   { id: 'dil',             label: '🌍 Yabancı Dil' },
-  { id: 'cv',              label: '📄 Akıllı CV' },
+  { id: 'cv',              label: '📄 Özgeçmiş (CV)' },
   { id: 'kariyer_checkup', label: '🧭 Mezun Kariyer Anketi' },
   { id: 'mezun_kart',      label: '💳 Mezun Kart' },
   { id: 'mezun_dernek_basvuru', label: '🏛️ İESÜ Mezunlar Ağı Başvurusu' },

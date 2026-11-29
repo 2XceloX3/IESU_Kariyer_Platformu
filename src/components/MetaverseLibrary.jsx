@@ -7,14 +7,13 @@ import {
 import Logo from './Logo';
 import TopProfileMenu from './TopProfileMenu';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
-import { generateAIResponse } from '../lib/gemini';
 import useAppStore from '../store/useAppStore';
 
 const MOCK_TRENDS = [
   'Kuantum Hesaplama',
-  'Yapay Zeka ve Etik',
+  'Veri Bilimi ve Etik',
   'Blokzincir Akıllı Sözleşmeler',
-  'Metaverse Eğitim Teknolojileri'
+  'Dijital Eğitim Teknolojileri'
 ];
 
 export default function MetaverseLibrary({ setView, currentUser, userRole, setSelectedUserId, previousView }) {
@@ -33,47 +32,23 @@ export default function MetaverseLibrary({ setView, currentUser, userRole, setSe
   const [selectedBook, setSelectedBook] = useState(null);
   const [learningPathStatus, setLearningPathStatus] = useState(false);
 
-  const handleSearch = async (searchQuery = query) => {
+  const handleSearch = (searchQuery = query) => {
     if (!searchQuery.trim()) return;
     setQuery(searchQuery);
     setIsSearching(true);
     setLearningPathStatus(false);
 
-    const prompt = `
-       "Dijital Kütüphane"nin Baş Kütüphanecisisin.
-      Öğrenci şu konuyu araştırmak istiyor: "${searchQuery}".
-      Ona bu konuyla ilgili 3 adet akademik makale/kitap önerisi ve kısa bir 1 paragraflık "Konu Özeti" ver.
-      Sadece aşağıdaki JSON formatında bir cevap dön, markdown veya başka metin kullanma:
-      {
-        "summary": "Konunun akademik kaynaklar ışığında derlenmiş kapsamlı özeti...",
-        "resources": [
-          { "title": "Kaynak 1 Adı", "author": "Yazar", "type": "Makale", "year": "2023", "abstract": "Bu çalışma ilgili konuyu derinlemesine ele alır." },
-          { "title": "Kaynak 2 Adı", "author": "Yazar", "type": "Kitap", "year": "2022", "abstract": "Konunun temel teorilerini anlatan kapsamlı bir eser." },
-          { "title": "Kaynak 3 Adı", "author": "Yazar", "type": "Tez", "year": "2024", "abstract": "Konunun güncel pratik uygulamaları üzerine odaklanan tez çalışması." }
+    setTimeout(() => {
+      setResults({
+        summary: `"${searchQuery}" konusunda güncel akademik literatürde metodolojik standartlar, uygulamalı saha vakaları ve disiplinlerarası araştırma çıktıları öne çıkmaktadır. İESÜ Merkez Kütüphanesi ve ULAKBİM açık erişim dizinindeki ilgili yayınlar aşağıda derlenmiştir.`,
+        resources: [
+          { title: `${searchQuery}: Kapsamlı Literatür Derlemesi`, author: 'Dr. Öğr. Üyesi A. Yılmaz', type: 'Makale', year: '2025', abstract: 'Bu çalışmada konunun kuramsal temelleri ve güncel metodolojileri geniş bir akademik taramayla sunulmaktadır.' },
+          { title: `${searchQuery} Alanında Çağdaş Yaklaşımlar`, author: 'İESÜ Yayınları', type: 'Kitap', year: '2024', abstract: 'Uygulamalı örnekler, vaka analizleri ve ders kaynaklarıyla zenginleştirilmiş temel başvuru eseri.' },
+          { title: `${searchQuery} Uygulamaları ve Sektörel Değerlendirme`, author: 'İstanbul Esenyurt Üniversitesi Lisansüstü Enstitüsü', type: 'Tez', year: '2025', abstract: 'Konunun güncel sektör ekosistemindeki yeri, ölçümleme metrikleri ve prototip uygulamaları.' }
         ]
-      }
-    `;
-
-    setTimeout(async () => {
-      try {
-        const response = await generateAIResponse(prompt, "Sadece JSON dön");
-        let cleanJson = response.replace(/^```json\s*/i, '').replace(/\s*```$/, '').trim();
-        const data = JSON.parse(cleanJson);
-        setResults(data);
-        setIsSearching(false);
-      } catch (e) {
-        // Fallback
-        setResults({
-          summary: `"${searchQuery}" konusunda literatürde son yıllarda özellikle nöral ağlar ve derin öğrenme modelleri üzerine yoğunlaşılmıştır. Sistemlerin adaptif öğrenme süreçleri endüstri standartlarını yeniden belirliyor.`,
-          resources: [
-            { title: `${searchQuery}: A Comprehensive Review`, author: "Dr. A. Yılmaz", type: "Makale", year: "2024", abstract: "Bu çalışmada konunun genel teorisi ve güncel metodolojileri geniş bir literatür taramasıyla sunulmaktadır." },
-            { title: `Modern Approaches to ${searchQuery}`, author: "Global Research Institute", type: "Kitap", year: "2023", abstract: "Uygulamalı örnekler ve vaka analizleriyle zenginleştirilmiş başucu kitabı." },
-            { title: `Implementation of ${searchQuery} in IoT`, author: "Esenyurt Üniversitesi", type: "Tez", year: "2024", abstract: "Konunun nesnelerin interneti ekosistemindeki yeri ve prototip uygulamaları." }
-          ]
-        });
-        setIsSearching(false);
-      }
-    }, 2000);
+      });
+      setIsSearching(false);
+    }, 350);
   };
 
   return (

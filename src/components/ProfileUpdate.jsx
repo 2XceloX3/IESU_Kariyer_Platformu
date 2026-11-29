@@ -2071,7 +2071,7 @@ export default function ProfileUpdate({
                         handleInputChange('specialization', e.target.value);
                       }} 
                       className={`w-full bg-gray-50/50 border border-gray-200 rounded-2xl p-4 text-sm font-medium text-gray-700 outline-none ${cfg.primaryFocusRing} resize-none`} 
-                      placeholder="Virgülle ayırarak çalışma alanlarınızı yazınız (Örn: Yapay Zeka, Derin Öğrenme, Siber Güvenlik, Veri Madenciliği)..." 
+                      placeholder="Virgülle ayırarak çalışma alanlarınızı yazınız (Örn: Veri Analitiği, Bulut Mimarisi, Siber Güvenlik, Yazılım Mühendisliği)..." 
                     />
                   </div>
 
@@ -2430,7 +2430,7 @@ export default function ProfileUpdate({
                    <h4 className="text-sm font-black text-gray-900">Hedeflenen Çalışma Alanları</h4>
                    <div className="flex flex-wrap gap-2">
                      {[
-                       'Yazılım & Bilişim', 'Yapay Zeka & Veri', 'Siber Güvenlik', 
+                       'Yazılım & Bilişim', 'Veri Analitiği & Bulut', 'Siber Güvenlik', 
                        'Mobil Uygulama', 'UI/UX Tasarım', 'Proje Yönetimi',
                        'Finans & Bankacılık', 'Sağlık Yönetimi', 'Dış Ticaret'
                      ].map((item, idx) => (
@@ -2454,7 +2454,7 @@ export default function ProfileUpdate({
               </div>
             )}
 
-            {/* TAB 5: AI CV Builder / CV Oluşturucu */}
+            {/* TAB 5: Özgeçmiş (CV) Oluşturucu */}
             {activeTab === 'cvbuilder' && (
               <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm">
                 <AICVBuilder currentUser={{ ...currentUser, ...formData }} userRole={userRole} setView={setView} />

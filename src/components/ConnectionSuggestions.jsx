@@ -226,38 +226,38 @@ export default function ConnectionSuggestions({
   return (
     <>
       {/* ─── GOOGLE STITCH ULTRA-MODERN CONNECTION CARD (ORİJİNAL TASARIMA SADIK) ─── */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] overflow-hidden">
+      <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-100 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.03)] overflow-hidden">
         
         {/* Card Header */}
-        <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100/60">
-          <div className="flex items-center gap-2">
-            <div className={`w-7 h-7 ${theme.headerBg} rounded-xl flex items-center justify-center font-bold`}>
+        <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-slate-100/60 dark:border-slate-800">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className={`w-7 h-7 ${theme.headerBg} dark:bg-slate-800 rounded-xl flex items-center justify-center font-bold shrink-0`}>
               <Users size={15} />
             </div>
-            <div>
-              <h3 className="text-xs font-black text-slate-900 tracking-tight">Senin İçin Önerilenler</h3>
-              <p className="text-[10px] text-slate-400 font-medium">Ortak ağ & bölüm eşleşmeleri</p>
+            <div className="min-w-0">
+              <h3 className="text-xs font-black text-slate-900 dark:text-slate-100 tracking-tight truncate">Senin İçin Önerilenler</h3>
+              <p className="text-[10px] text-slate-400 font-medium truncate">Ortak ağ & bölüm eşleşmeleri</p>
             </div>
           </div>
-          <span className={`${theme.badgeStyle} text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1`}>
-            <Sparkles size={10} /> Akıllı Eşleşme
+          <span className={`${theme.badgeStyle} dark:bg-slate-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 whitespace-nowrap shrink-0`}>
+            <Sparkles size={10} /> Ağ Önerisi
           </span>
         </div>
 
         {/* User Items List (Sade, Şık, Orijinal Düzen) */}
-        <div className="divide-y divide-slate-50">
+        <div className="divide-y divide-slate-50 dark:divide-slate-800/70">
           {suggestions.map((person) => {
             const isFollowed = followedIds.includes(person.id);
             return (
               <div 
                 key={person.id} 
                 onClick={() => handleViewProfile(person.id)}
-                className="flex items-center justify-between px-4 py-3 hover:bg-slate-50/70 transition-all cursor-pointer group"
+                className="flex items-center justify-between px-4 py-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {/* Avatar */}
                   <div className="relative shrink-0">
-                    <div className="w-10 h-10 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 group-hover:scale-105 transition-transform flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 group-hover:scale-105 transition-transform flex items-center justify-center">
                       <SafeAvatar 
                         name={person.name} 
                         src={person.avatar} 
@@ -269,10 +269,10 @@ export default function ConnectionSuggestions({
                   </div>
 
                   <div className="min-w-0">
-                    <h4 className={`text-xs font-bold text-slate-900 ${theme.hoverText} transition-colors truncate`}>
+                    <h4 className={`text-xs font-bold text-slate-900 dark:text-slate-100 ${theme.hoverText} transition-colors truncate`}>
                       {person.name}
                     </h4>
-                    <p className="text-[10px] font-medium text-slate-500 truncate">
+                    <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">
                       {person.sector ? `${person.sector} • ${person.location || 'Kurumsal Paydaş'}` : (person.department || person.title || 'İESÜ Üyesi')}
                     </p>
                   </div>
@@ -280,10 +280,11 @@ export default function ConnectionSuggestions({
 
                 {/* Follow / Connection Button */}
                 <button
+                  type="button"
                   onClick={(e) => handleToggleFollow(e, person.id)}
                   className={`ml-2 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all shrink-0 flex items-center gap-1 cursor-pointer ${
                     isFollowed 
-                      ? 'bg-slate-100 text-slate-600 border border-slate-200' 
+                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700' 
                       : theme.followBtn
                   }`}
                 >
@@ -300,8 +301,9 @@ export default function ConnectionSuggestions({
 
         {/* Safe View All Modal Trigger */}
         <button
+          type="button"
           onClick={() => setShowNetworkModal(true)}
-          className={`w-full py-2.5 bg-slate-50/50 text-xs font-bold transition-colors border-t border-slate-100 flex items-center justify-center gap-1 cursor-pointer ${theme.footerBtn}`}
+          className={`w-full py-2.5 bg-slate-50/50 dark:bg-slate-900/50 text-xs font-bold transition-colors border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-1 cursor-pointer ${theme.footerBtn}`}
         >
           Tüm Bağlantıları Keşfet <ChevronRight size={14} />
         </button>
@@ -314,7 +316,7 @@ export default function ConnectionSuggestions({
           onClick={() => setShowNetworkModal(false)}
         >
           <div 
-            className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[75vh]"
+            className="bg-white dark:bg-[#131c31] rounded-3xl w-full max-w-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden flex flex-col max-h-[75vh]"
             onClick={(e) => e.stopPropagation()}
           >
             

@@ -217,7 +217,7 @@ export default function StudentAnalytics({ setView, currentUser, userRole, previ
         { name: 'Yazılım Stajyeri', weight: 62 },
         { name: 'React & Frontend', weight: 45 },
         { name: 'Node.js & Backend', weight: 28 },
-        { name: 'Veri & Yapay Zekâ', weight: 15 }
+        { name: 'Veri Analitiği & Yazılım', weight: 15 }
       ],
       companies: [
         { name: 'Trendyol', logo: null, sector: 'E-Ticaret & Yazılım', time: '2 saat önce' },

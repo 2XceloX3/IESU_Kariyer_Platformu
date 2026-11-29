@@ -12,7 +12,7 @@ import SafeAvatar from './shared/SafeAvatar';
 import useAppStore from '../store/useAppStore';
 
 const MOCK_PROJECTS = [
-  { id: 1, title: 'AI Tabanlı Mülakat Botu', category: 'Yapay Zeka', tech: ['React', 'Python', 'OpenAI'], views: 1240, stars: 45, image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800', isCertified: true },
+  { id: 1, title: 'Akıllı Kampüs Randevu Platformu', category: 'Yazılım Geliştirme', tech: ['React', 'Node.js', 'PostgreSQL'], views: 1240, stars: 45, image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800', isCertified: true },
   { id: 2, title: 'Sürdürülebilir Kampüs IoT', category: 'Nesnelerin İnterneti', tech: ['Arduino', 'C++', 'Firebase'], views: 856, stars: 22, image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=800', isCertified: false },
   { id: 3, title: 'Kripto Cüzdan Arayüzü', category: 'Web3', tech: ['Next.js', 'Solidity', 'Tailwind'], views: 2100, stars: 128, image: 'https://images.unsplash.com/photo-1639762681485-074b7f4ec651?auto=format&fit=crop&q=80&w=800', isCertified: true },
 ];
@@ -35,7 +35,7 @@ export default function DigitalPortfolio({ setView, currentUser, userRole, setSe
 
   const [activeTab, setActiveTab] = useState('projects'); // 'projects' or 'certs'
   const [showAddProjectModal, setShowAddProjectModal] = useState(false);
-  const [newProject, setNewProject] = useState({ title: '', category: 'Yapay Zeka', tech: '', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800' });
+  const [newProject, setNewProject] = useState({ title: '', category: 'Yazılım Geliştirme', tech: '', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800' });
   
   const [projectsList, setProjectsList] = useState(() => {
     try {
@@ -67,7 +67,7 @@ export default function DigitalPortfolio({ setView, currentUser, userRole, setSe
     
     setProjectsList([added, ...projectsList]);
     setShowAddProjectModal(false);
-    setNewProject({ title: '', category: 'Yapay Zeka', tech: '', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800' });
+    setNewProject({ title: '', category: 'Yazılım Geliştirme', tech: '', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800' });
     
     window.toast && window.toast.success("🚀 Projeniz portfolyonuza eklendi ve IPFS hash'i oluşturuldu!");
   };
@@ -282,7 +282,7 @@ export default function DigitalPortfolio({ setView, currentUser, userRole, setSe
                     onChange={e => setNewProject({...newProject, category: e.target.value})}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold focus:outline-none focus:border-indigo-400"
                   >
-                    <option value="Yapay Zeka">Yapay Zeka</option>
+                    <option value="Yazılım Geliştirme">Yazılım Geliştirme</option>
                     <option value="Nesnelerin İnterneti">Nesnelerin İnterneti</option>
                     <option value="Web3">Web3</option>
                     <option value="Mobil Uygulama">Mobil Uygulama</option>

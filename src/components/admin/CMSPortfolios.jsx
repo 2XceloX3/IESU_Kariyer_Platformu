@@ -101,7 +101,7 @@ export default function CMSPortfolios() {
           />
         </Card>
 
-        {/* Sağ Taraf: CV Detay & AI Analiz Kartı */}
+        {/* Sağ Taraf: CV Detay & ATS İnceleme Kartı */}
         <Card className="p-6">
           {activeCV ? (
             <div className="space-y-5">

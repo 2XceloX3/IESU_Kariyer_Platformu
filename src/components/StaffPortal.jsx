@@ -678,7 +678,7 @@ export default function StaffPortal({
 
         {/* SOL SÜTUN: Yalnızca Ana Akışta görünür (İş masaları dar alana sıkışmaz!) */}
         {!isFullWidthWorkspace && (
-        <aside className="hidden lg:flex w-[280px] shrink-0 flex-col gap-4 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain custom-scrollbar pr-1.5 z-20 pb-24">
+        <aside className="hidden lg:flex w-[280px] shrink-0 flex-col gap-4 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar z-20 pb-24">
           <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs">
             <div className="h-24 bg-gradient-to-r from-slate-900 via-indigo-800 to-blue-900 relative">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(129,140,248,0.35),transparent_65%)]" />
@@ -2098,7 +2098,7 @@ export default function StaffPortal({
 
         {/* SAĞ SÜTUN: Yalnızca Ana Akışta görünür (İş masaları tam genişlikte açılır!) */}
         {!isFullWidthWorkspace && (
-        <aside className="hidden xl:block w-[300px] shrink-0 space-y-5 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain custom-scrollbar pr-1.5 pb-24">
+        <aside className="hidden xl:block w-[300px] shrink-0 space-y-5 sticky top-24 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto overscroll-contain no-scrollbar pb-24">
           {/* Dark Indigo Canlı Özet Kartı */}
           <div className="bg-gradient-to-br from-slate-950 via-[#1E1B4B] to-blue-950 text-white rounded-3xl p-5 shadow-xl border border-indigo-500/40 space-y-4">
             <div className="flex items-center justify-between">

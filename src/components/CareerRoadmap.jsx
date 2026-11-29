@@ -11,7 +11,6 @@ import SafeAvatar from './shared/SafeAvatar';
 import TopProfileMenu from './TopProfileMenu';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
 import useAppStore from '../store/useAppStore';
-import { generateAIResponse } from '../lib/gemini';
 import { downloadReportPdf } from '../utils/downloadPdf';
 
 const PRESET_SECTORS = [
@@ -24,7 +23,7 @@ const PRESET_SECTORS = [
 
 const SECTOR_MENTORS = {
   swe: { name: 'Caner Öztürk', title: 'Senior Frontend Developer', company: 'Trendyol', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', dept: 'Yazılım Mühendisliği 2022 Mezunu' },
-  data: { name: 'Melis Kara', title: 'Data Scientist & AI Specialist', company: 'Garanti BBVA Teknoloji', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150', dept: 'Bilgisayar Mühendisliği 2021 Mezunu' },
+  data: { name: 'Melis Kara', title: 'Kıdemli Veri Bilimci', company: 'Garanti BBVA Teknoloji', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150', dept: 'Bilgisayar Mühendisliği 2021 Mezunu' },
   fin: { name: 'Burak Demir', title: 'Kurumsal Finans Analisti', company: 'KPMG Türkiye', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', dept: 'İşletme 2020 Mezunu' },
   mkt: { name: 'Selin Acar', title: 'Growth & Product Designer', company: 'Getir', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150', dept: 'Görsel İletişim 2022 Mezunu' },
   eng: { name: 'Emre Koç', title: 'Operasyonel Mükemmellik Mühendisi', company: 'Şişecam', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', dept: 'Endüstri Mühendisliği 2021 Mezunu' }
@@ -339,72 +338,20 @@ export default function CareerRoadmap({ setView, currentUser, userRole, setSelec
     });
   };
 
-  const handleCustomGenerate = async () => {
+  const handleCustomGenerate = () => {
     if (!dreamRole.trim()) return;
     setIsGenerating(true);
-
-    const prompt = `
-      Sen İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Merkezi Danışmanısın.
-      Öğrenci "${currentUser?.name || 'Öğrenci'}" şu hedefi belirledi: "${dreamRole}".
-      Bu hedefe ulaşması için 4 aşamalı (Faz 1, Faz 2, Faz 3, Faz 4) bir kariyer yol haritası (roadmap) çıkar.
-      Lütfen sadece aşağıdaki JSON formatında, geçerli bir JSON objesi döndür, başka hiçbir metin veya markdown KULLANMA.
-      JSON Formatı:
-      {
-        "title": "${dreamRole} Kariyer Yol Haritası",
-        "phases": [
-          {
-            "id": 1,
-            "title": "Temeller ve Akademik Hazırlık",
-            "timeframe": "0 - 6 Ay",
-            "desc": "Kısa açıklama",
-            "tasks": ["Görev 1", "Görev 2", "Görev 3", "Görev 4"]
-          },
-          {
-            "id": 2,
-            "title": "Yetkinlik Geliştirme & Sertifikasyon",
-            "timeframe": "6 - 12 Ay",
-            "desc": "Kısa açıklama",
-            "tasks": ["Görev 1", "Görev 2", "Görev 3", "Görev 4"]
-          },
-          {
-            "id": 3,
-            "title": "Saha Deneyimi & Staj",
-            "timeframe": "1 - 2 Yıl",
-            "desc": "Kısa açıklama",
-            "tasks": ["Görev 1", "Görev 2", "Görev 3", "Görev 4"]
-          },
-          {
-            "id": 4,
-            "title": "Zirve, Uzmanlaşma & İşe Giriş",
-            "timeframe": "2+ Yıl",
-            "desc": "Kısa açıklama",
-            "tasks": ["Görev 1", "Görev 2", "Görev 3", "Görev 4"]
-          }
-        ]
-      }
-    `;
-
-    try {
-      const response = await generateAIResponse(prompt, "Sadece geçerli JSON dön");
-      let cleanJson = response.replace(/^```json\s*/i, '').replace(/\s*```$/, '').trim();
-      const data = JSON.parse(cleanJson);
-      setRoadmap(data);
-      setSelectedSectorId('custom');
-      setIsGenerating(false);
-    } catch (e) {
-      // Fallback
-      setRoadmap({
-        title: `${dreamRole} Yol Haritası`,
-        phases: [
-          { id: 1, title: 'Temeller ve İlk Adımlar', timeframe: '0 - 6 Ay', desc: 'Sektörün temellerini öğrenmek ve ilk portfolyoyu oluşturmak.', tasks: ['İlgili temel eğitimleri tamamla', 'Profesyonel platformlarda profil aç', 'İlk küçük projeni yayınla', 'İESÜ Mezun Ağı üzerinden 15 dk kahve sohbeti planla'] },
-          { id: 2, title: 'Gelişim ve Derinleşme', timeframe: '6 - 12 Ay', desc: 'İleri düzey kavramları öğrenmek ve mentor bulmak.', tasks: ['İleri seviye kurslara katıl', 'Mezun ağından bir mentor bul', 'Gönüllü staj başvuruları yap', 'Teknik sertifikasyonları tamamla'] },
-          { id: 3, title: 'Saha Deneyimi', timeframe: '1 - 2 Yıl', desc: 'Gerçek dünya projelerinde yer almak ve sektörle tanışmak.', tasks: ['Kariyer Fuarında staj ayarla', 'Freelance / Açık kaynak projelere katkı yap', 'Mülakat simülasyonları ile pratik yap', 'Sektör ağını genişlet'] },
-          { id: 4, title: 'Zirve ve Hedef', timeframe: '2+ Yıl', desc: 'Açık pozisyonlara başvuru ve profesyonel kariyerin başlangıcı.', tasks: ['CV ve Portfolyoyu son haline getir', 'Şirketlerin Senior İK çalışanları ile bağlantı kur', 'Hedef rol için resmi başvurulara başla', 'Kariyer merkezinden teklif danışmanlığı al'] },
-        ]
-      });
-      setSelectedSectorId('custom');
-      setIsGenerating(false);
-    }
+    setRoadmap({
+      title: `${dreamRole.trim()} Kariyer Yol Haritası`,
+      phases: [
+        { id: 1, title: 'Temeller ve İlk Adımlar', timeframe: '0 - 6 Ay', desc: `${dreamRole.trim()} alanı için temel yetkinlikleri edinmek ve ilk portfolyo çalışmalarını başlatmak.`, tasks: ['Alana yönelik temel eğitimleri ve ders notlarını tamamla', 'Profesyonel profilini ve özgeçmişini güncelle', 'İlk uygulamalı proje veya vaka analizini yayınla', 'İESÜ Mezun Ağı üzerinden 15 dk kahve sohbeti planla'] },
+        { id: 2, title: 'Gelişim ve Derinleşme', timeframe: '6 - 12 Ay', desc: 'İleri düzey uygulamalar geliştirmek, sertifikasyon almak ve sektör mentörüyle çalışmak.', tasks: ['Sektör standartlarına uygun ileri seviye eğitimleri tamamla', 'Mezun ağından alan deneyimli bir mentör ile eşleş', 'Ulusal Staj Programı ve gönüllü staj başvurularını yap', 'Alanla ilgili geçerli sertifika veya portfolyo belgesi edin'] },
+        { id: 3, title: 'Saha Deneyimi & Staj', timeframe: '1 - 2 Yıl', desc: 'Gerçek kurumsal projelerde görev almak, mülakat pratiği yapmak ve referans kazanmak.', tasks: ['İESÜ Kariyer Günleri ve anlaşmalı firmalarda staj yap', 'Ekip projelerine ve açık kaynak çalışmalara katkı sun', 'STAR tekniğiyle teknik ve davranışsal mülakat pratiği yap', 'Bölüm ve sektör bağlantı ağını genişlet'] },
+        { id: 4, title: 'Uzmanlaşma ve Kariyer Başlangıcı', timeframe: '2+ Yıl', desc: 'Açık pozisyonlara başvuru, teklif değerlendirme ve profesyonel kariyere geçiş.', tasks: ['ATS uyumlu özgeçmiş ve güncel portfolyonu son haline getir', 'Hedef firmaların İK ve birim yöneticileriyle bağlantı kur', 'Hedef pozisyon için resmi başvuruları tamamla', 'Kariyer Geliştirme Merkezi danışmanlığında teklifleri değerlendir'] },
+      ]
+    });
+    setSelectedSectorId('custom');
+    setIsGenerating(false);
   };
 
   // Metrics

@@ -102,7 +102,7 @@ const INITIAL_CANDIDATE_CHATS = [
     unreadCount: 0,
     status: 'Akran Dayanışması',
     messages: [
-      { id: 'm1', sender: 'candidate', senderName: 'Zeynep Kaya', text: 'Selam, bitirme tezi ve yapay zeka proje dökümanlarını kütüphane çalışma odasında birlikte inceleyebiliriz.', time: 'Dün 18:20' }
+      { id: 'm1', sender: 'candidate', senderName: 'Zeynep Kaya', text: 'Selam, bitirme tezi ve yazılım proje dökümanlarını kütüphane çalışma odasında birlikte inceleyebiliriz.', time: 'Dün 18:20' }
     ]
   }
 ];
@@ -126,7 +126,7 @@ const INITIAL_REQUESTS = [
     date: '1 Ağustos 2026 14:20',
     status: 'Beklemede',
     urgency: 'Yüksek',
-    note: 'Yaz stajım kapsamında geliştirdiğim yapay zeka modelini bitirme tezi konusu olarak kullanmak istiyorum. Ön inceleme ve görüşme talep ediyorum.',
+    note: 'Yaz stajım kapsamında geliştirdiğim veri analitiği projesini bitirme tezi konusu olarak kullanmak istiyorum. Ön inceleme ve görüşme talep ediyorum.',
     replies: []
   },
   {

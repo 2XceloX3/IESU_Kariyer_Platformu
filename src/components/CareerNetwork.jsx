@@ -240,7 +240,7 @@ export default function CareerNetwork({
       scope: 'İnsansız Sistemler & Gömülü Yazılım Stajı',
       badge: 'Havacılık & İHA',
       logo: 'https://ui-avatars.com/api/?name=Baykar&background=0A2342&color=fff',
-      desc: 'İHA aviyonik sistemleri, yapay zeka ve kompozit imalat alanında yıllık kontenjan tahsisi bulunmaktadır.'
+      desc: 'İHA aviyonik sistemleri, gömülü yazılım ve kompozit imalat alanında yıllık kontenjan tahsisi bulunmaktadır.'
     },
     { 
       id: 'cmp_p_3', 
@@ -288,7 +288,7 @@ export default function CareerNetwork({
       scope: 'Siber Güvenlik & Sanal Gerçeklik Protokolü',
       badge: 'Savunma & Yazılım',
       logo: 'https://ui-avatars.com/api/?name=Havelsan&background=b45309&color=fff',
-      desc: 'Savunma yazılımları, siber tatbikatlar ve yapay zeka tabanlı komuta kontrol projelerinde yer alma olanağı.'
+      desc: 'Savunma yazılımları, siber tatbikatlar ve gerçek zamanlı komuta kontrol projelerinde yer alma olanağı.'
     }
   ];
 
@@ -398,7 +398,7 @@ export default function CareerNetwork({
     },
     { 
       id: 'int_p_2', 
-      title: 'Yazılım ve Yapay Zeka Aday Mühendislik', 
+      title: 'Yazılım ve Sistem Aday Mühendislik', 
       company: 'Trendyol, Turkcell & Havelsan', 
       quota: '30 Öğrenci', 
       deadline: '30 Nisan 2026', 

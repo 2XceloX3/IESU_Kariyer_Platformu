@@ -1951,7 +1951,7 @@ export default function CorporateProtocolCRM({ currentUser = null, _currentUser 
                   type="text"
                   value={newMentor.expertise}
                   onChange={(e) => setNewMentor({ ...newMentor, expertise: e.target.value })}
-                  placeholder="Örn: Yapay Zeka, Otonom Sistemler, Bulut Bilişim"
+                  placeholder="Örn: Yazılım Geliştirme, Otonom Sistemler, Bulut Bilişim"
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl"
                 />
               </div>

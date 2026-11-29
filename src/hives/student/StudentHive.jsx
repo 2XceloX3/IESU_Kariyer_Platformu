@@ -49,7 +49,6 @@ const ATSResumeScannerModal = lazy(() => import('../../components/student/ATSRes
 const CampusPulseFeed = lazy(() => import('../../components/CampusPulseFeed'));
 const IesuWallet = lazy(() => import('../../components/IesuWallet'));
 const CampusMap = lazy(() => import('../../components/CampusMap'));
-const AnkaChat = lazy(() => import('../../components/AnkaChat'));
 const KariyerJobBoard = lazy(() => import('../../components/KariyerJobBoard'));
 const KnowledgePortal = lazy(() => import('../../components/KnowledgePortal'));
 const SkillTree = lazy(() => import('../../components/SkillTree'));
@@ -168,6 +167,7 @@ export default function StudentHive({ currentUser, setView }) {
       case 'cv_builder':
         return <AICVBuilder setView={handleSetView} currentUser={effectiveCurrentUser} userRole="student" setSelectedUserId={setSelectedUserId} previousView="student" />;
       case 'interview_sim':
+      case 'interview_sim':
       case 'interview_simulator':
         return <InterviewSimulator setView={handleSetView} currentUser={effectiveCurrentUser} userRole="student" setSelectedUserId={setSelectedUserId} previousView="student" />;
       case 'applications':
@@ -270,8 +270,6 @@ export default function StudentHive({ currentUser, setView }) {
         return <IesuWallet setView={handleSetView} currentUser={effectiveCurrentUser} userRole="student" setSelectedUserId={setSelectedUserId} />;
       case 'campus_map':
         return <CampusMap setView={handleSetView} currentUser={effectiveCurrentUser} userRole="student" setSelectedUserId={setSelectedUserId} />;
-      case 'anka_chat':
-        return <AnkaChat setView={handleSetView} currentUser={effectiveCurrentUser} userRole="student" setSelectedUserId={setSelectedUserId} />;
       case 'kariyer_board':
         return <KariyerJobBoard setView={handleSetView} currentUser={effectiveCurrentUser} userRole="student" setSelectedUserId={setSelectedUserId} />;
       case 'knowledge_portal':

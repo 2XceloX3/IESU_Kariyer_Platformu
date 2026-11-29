@@ -11,7 +11,6 @@ import Logo from './Logo';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
 import SafeAvatar from './shared/SafeAvatar';
 import { toast } from './shared/Toast';
-import { generateAIResponse } from '../lib/gemini';
 import { exportPDF } from '../lib/pdfExporter';
 import EuroPassExportModal from './global/EuroPassExportModal';
 
@@ -140,82 +139,53 @@ export default function AICVBuilder({ currentUser, userRole, setView, setSelecte
     return Math.min(100, score);
   }, [cvData]);
 
-  // ─── AI HANDLERS ───
-  const handleAIGenerateSummary = useCallback(async (tone = 'professional') => {
+  // ─── HAZIR ÖZET VE ATS YETKİNLİK ŞABLONLARI ───
+  const handleAIGenerateSummary = useCallback((tone = 'professional') => {
     setIsGenerating(true);
-    toast.info('ANKA AI kariyer özetinizi hazırlıyor...');
+    const dept = cvData.title || currentUser?.department || 'İstanbul Esenyurt Üniversitesi';
+    const topSkills = (cvData.skills || []).slice(0, 4).join(', ');
+    const skillClause = topSkills ? `${topSkills} alanlarındaki yetkinliklerimi ` : 'akademik ve uygulamalı yetkinliklerimi ';
+    const expClause = cvData.experience?.[0]?.company
+      ? `${cvData.experience[0].company} bünyesindeki ${cvData.experience[0].role || 'proje'} deneyimimle destekleyerek `
+      : 'staj ve proje çalışmalarıyla destekleyerek ';
 
-    const prompt = `
-Sen İstanbul Esenyurt Üniversitesi (İESÜ) Kariyer Geliştirme Koordinatörlüğü asistanı ANKA'sın.
-Aday Bilgileri:
-- Ad: ${cvData.name}
-- Alan / Bölüm: ${cvData.title}
-- Eğitim: ${cvData.education.map(e => `${e.degree} (${e.institution})`).join(', ')}
-- Yetenekler: ${cvData.skills.join(', ')}
-- Deneyimler: ${cvData.experience.map(e => `${e.role} @ ${e.company}`).join(', ')}
-
-İstenen Ton: ${tone === 'impact' ? 'Sonuç ve başarı odaklı (Impact-driven)' : tone === 'ats' ? 'ATS anahtar kelime optimizasyonlu ve net' : 'Yeni mezun ve gelişim odaklı'}
-
-Lütfen adayın CV'sinde kullanılacak, profesyonel, yapay klişelerden uzak, birinci tekil şahıs ("Ben") veya üçüncü şahıs nesnel dilinde en fazla 3 cümlelik etkileyici bir kariyer özeti üret. Sadece saf metin ver.
-    `;
-
-    try {
-      const response = await generateAIResponse(prompt, "Sadece özet metnini ver. Ekstra açıklama yapma.");
-      if (response && typeof response === 'string' && !response.includes('ulaşılamıyor')) {
-        const cleanText = response.replace(/^["']|["']$/g, '').trim();
-        setCvData(prev => ({ ...prev, summary: cleanText }));
-        toast.success('Yapay zekâ destekli kariyer özeti başarıyla oluşturuldu!');
-      } else {
-        throw new Error('AI fallback');
-      }
-    } catch {
-      const fallbackSummary = `${cvData.title || 'Alanında'} edindiğim kurumsal ve akademik yetkinliklerle, dinamik çalışma ortamlarında analitik çözümler üreten ve sürekli gelişime açık profesyonel bir adayım.`;
-      setCvData(prev => ({ ...prev, summary: fallbackSummary }));
-      toast.success('Örnek kariyer özeti uygulandı!');
-    } finally {
-      if (isMounted.current) setIsGenerating(false);
+    let summaryText = '';
+    if (tone === 'impact') {
+      summaryText = `${dept} alanında ${skillClause}${expClause}ölçülebilir sonuçlar üretmeye odaklanan bir adayım. Takım içi iş birliği, süreç iyileştirme ve zamanında teslim prensipleriyle kurumsal hedeflere doğrudan katkı sağlamayı amaçlıyorum.`;
+    } else if (tone === 'ats') {
+      summaryText = `${dept} eğitimi kapsamında ${skillClause}geliştiren, kurumsal iş akışlarına ve analitik raporlama standartlarına hızlı uyum sağlayan adayım. Staj ve tam zamanlı pozisyonlarda sürdürülebilir değer üretmek üzere aktif rol almaya hazırım.`;
+    } else {
+      summaryText = `İstanbul Esenyurt Üniversitesi ${dept} altyapımla ${skillClause}${expClause}profesyonel iş hayatına değer katmayı hedefliyorum. Sürekli öğrenmeye açık, sorumluluk sahibi ve çözüm odaklı bir çalışma disiplinine sahibim.`;
     }
-  }, [cvData.name, cvData.title, cvData.education, cvData.skills, cvData.experience]);
 
-  const evolveCVWithGeneticAlgorithms = useCallback(async () => {
+    setCvData(prev => ({ ...prev, summary: summaryText }));
+    toast.success('Hazır kariyer özeti şablonu uygulandı — dilediğiniz gibi düzenleyebilirsiniz.');
+    if (isMounted.current) setIsGenerating(false);
+  }, [cvData.title, cvData.skills, cvData.experience, currentUser?.department]);
+
+  const evolveCVWithGeneticAlgorithms = useCallback(() => {
     setIsEvolving(true);
-    toast.info('ATS anahtar kelimeleri ve etki analizi yürütülüyor...');
-    const department = cvData.title || currentUser?.department || 'Genel';
-    const currentSkills = (cvData.skills || []).join(', ') || 'Yok';
-
-    const prompt = `Öğrencinin alanı: ${department}. Mevcut yetkinlikleri: ${currentSkills}.
-Bu öğrencinin CV'sini ATS (Aday Takip Sistemi) filtrelerinden başarıyla geçirecek, sektör standardı en güncel 5 adet teknik ve metodolojik yetkinliği JSON formatında üret.
-JSON formatı: { "skills": ["Yetkinlik 1", "Yetkinlik 2", "Yetkinlik 3", "Yetkinlik 4", "Yetkinlik 5"] }`;
-
-    try {
-      const response = await generateAIResponse(prompt, 'Sadece saf JSON formatında cevap ver.');
-      let parsed = null;
-      if (response) {
-        try {
-          const clean = response.replace(/^```json\s*/i, '').replace(/\s*```$/, '').trim();
-          parsed = JSON.parse(clean);
-        } catch (_) {}
-      }
-
-      const recommendedSkills = Array.isArray(parsed?.skills) && parsed.skills.length > 0
-        ? parsed.skills
-        : ["Agile & Scrum", "Veri Analitiği", "REST API Mimarisi", "Çözüm Odaklı Problem Çözme", "CI/CD & DevOps"];
-
-      setCvData(prev => ({
-        ...prev,
-        skills: [...new Set([...(prev.skills || []), ...recommendedSkills])]
-      }));
-      toast.success('CV başarıyla ATS anahtar kelimeleriyle zenginleştirildi!');
-    } catch {
-      setCvData(prev => ({
-        ...prev,
-        skills: [...new Set([...(prev.skills || []), "Agile & Scrum", "Veri Analitiği", "Proje Yönetimi", "Problem Çözme"])]
-      }));
-      toast.success('ATS yetkinlikleri başarıyla eklendi!');
-    } finally {
-      if (isMounted.current) setIsEvolving(false);
+    const department = String(cvData.title || currentUser?.department || '').toLocaleLowerCase('tr-TR');
+    let recommendedSkills = ['Proje Yönetimi', 'Analitik Raporlama', 'MS Office & Excel', 'Kurumsal İletişim', 'Problem Çözme'];
+    if (department.includes('bilgisayar') || department.includes('yazılım') || department.includes('bilişim')) {
+      recommendedSkills = ['Git & Versiyon Kontrolü', 'REST API Geliştirme', 'SQL & Veri Tabanı', 'Agile & Scrum', 'Birim Testi'];
+    } else if (department.includes('endüstri') || department.includes('makine') || department.includes('elektrik')) {
+      recommendedSkills = ['Yalın Üretim', 'Süreç Optimizasyonu', 'Kalite Yönetimi (ISO)', 'AutoCAD / CAD', 'Veri Analizi'];
+    } else if (department.includes('işletme') || department.includes('finans') || department.includes('iktisat') || department.includes('ticaret')) {
+      recommendedSkills = ['Finansal Raporlama', 'İleri Excel & Pivot', 'Bütçe Planlama', 'Müşteri İlişkileri (CRM)', 'Sunum Teknikleri'];
+    } else if (department.includes('sağlık') || department.includes('hemşire') || department.includes('fizyo') || department.includes('beslenme')) {
+      recommendedSkills = ['Hasta İletişimi', 'Klinik Dokümantasyon', 'Hijyen & Kalite Standartları', 'Ekip Koordinasyonu', 'Vaka Takibi'];
+    } else if (department.includes('mimar') || department.includes('tasarım') || department.includes('iletişim')) {
+      recommendedSkills = ['Görsel Hikâye Anlatımı', 'Portfolyo Sunumu', 'Figma / Adobe Suite', 'Kullanıcı Deneyimi', 'Proje Planlama'];
     }
-  }, [cvData.title, cvData.skills, currentUser?.department]);
+
+    setCvData(prev => ({
+      ...prev,
+      skills: [...new Set([...(prev.skills || []), ...recommendedSkills])]
+    }));
+    toast.success('Bölümünüze uygun kurumsal ATS yetkinlikleri eklendi.');
+    if (isMounted.current) setIsEvolving(false);
+  }, [cvData.title, currentUser?.department]);
 
   const handleSaveToProfile = useCallback(() => {
     try {
@@ -607,22 +577,22 @@ JSON formatı: { "skills": ["Yetkinlik 1", "Yetkinlik 2", "Yetkinlik 3", "Yetkin
               </div>
             )}
 
-            {/* TAB CONTENT: 2. Özet & Yapay Zeka */}
+            {/* TAB CONTENT: 2. Profesyonel Kariyer Özeti */}
             {activeTab === 'summary' && (
               <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 animate-fade-in text-left">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-purple-600" /> Profesyonel Kariyer Özeti
+                    <Sparkles size={16} className="text-[#990000]" /> Profesyonel Kariyer Özeti
                   </h3>
-                  <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
-                    ANKA AI Destekli
+                  <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                    Hazır Şablonlar
                   </span>
                 </div>
 
-                {/* AI Prompt Buttons */}
-                <div className="p-3 bg-purple-50/60 border border-purple-100 rounded-xl space-y-2">
-                  <p className="text-[11px] font-bold text-purple-900">
-                    ✨ Tek Tıkla Yapay Zekâ Kariyer Özeti Üret:
+                {/* Hazır Şablon Butonları */}
+                <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2">
+                  <p className="text-[11px] font-bold text-slate-800">
+                    Tek Tıkla Hazır Kariyer Özeti Şablonu Uygula:
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button

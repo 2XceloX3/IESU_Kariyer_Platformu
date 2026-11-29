@@ -67,7 +67,7 @@ const INITIAL_DEMO_POOL = [
     priority: 'Yüksek',
     status: 'Beklemede',
     date: 'Dün 14:20',
-    description: 'Yaz stajım kapsamında geliştirdiğim yapay zeka modelini bitirme tezi konusu olarak kullanmak istiyorum. Üniversite Kariyer Koordinatörlüğü ve akademisyen onaylı denkleştirme görüşmesi talep ediyorum.',
+    description: 'Yaz stajım kapsamında geliştirdiğim veri analitiği projesini bitirme tezi konusu olarak kullanmak istiyorum. Üniversite Kariyer Koordinatörlüğü ve akademisyen onaylı denkleştirme görüşmesi talep ediyorum.',
     details: {
       preferredDate: '2026-08-15',
       preferredTimeSlot: '14:00 - 14:30',

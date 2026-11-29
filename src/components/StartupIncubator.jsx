@@ -11,7 +11,6 @@ import TopProfileMenu from './TopProfileMenu';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
 import SafeAvatar from './shared/SafeAvatar';
 import { downloadReportPdf } from '../utils/downloadPdf';
-import { generateAIResponse } from '../lib/gemini';
 import { VERIFIED_MENTORS } from '../data/mentorsData';
 import { toast } from './shared/Toast';
 import useAppStore from '../store/useAppStore';
@@ -110,99 +109,63 @@ export default function StartupIncubator({ setView, currentUser, userRole, setSe
     } catch (e) {}
   }, []);
 
-  const handleGenerateCanvas = async (customPitch) => {
+  const handleGenerateCanvas = (customPitch) => {
     const textToAnalyze = customPitch || pitch;
     if (!textToAnalyze.trim()) return;
 
     setIsGenerating(true);
     setSubmittedToPool(false);
 
-    const prompt = `
-      Sen İstanbul Esenyurt Üniversitesi Teknoloji Transfer Ofisi (TTO) Kıdemli Girişimcilik ve Fizibilite Danışmanısın.
-      Şu girişim fikrini profesyonelce analiz et: "${textToAnalyze}".
-      Fikrin pazar potansiyeli, riskleri ve büyüme dinamikleri üzerinden 9 kutulu Yalın Kanvas (Lean Canvas) ve Fizibilite Skoru çıkar.
-      Lütfen sadece aşağıdaki geçerli JSON formatında bir cevap dön, markdown (\`\`\`) veya başka metin KESİNLİKLE kullanma.
-      JSON Formatı:
-      {
-        "score": 86,
-        "name": "Fikre Özgün ve Kurumsal Bir İsim",
-        "category": "Teknoloji & Yazılım",
-        "feedback": "Yatırım komitesi ve pazar doğrulama değerlendirmemiz...",
-        "canvas": {
-          "problem": ["Temel Problem 1", "Problem 2", "Mevcut Alternatifler"],
-          "solution": ["Çözüm Bileşeni 1", "Çözüm Bileşeni 2", "MVP Kapsamı"],
-          "uniqueValue": "Müşterinin sizi tercih etmesini sağlayacak tek ve net cümle",
-          "unfairAdvantage": "Rakiplerin kolayca kopyalayamayacağı avantaj (patent, ağ, tescil vb.)",
-          "customerSegment": ["Ana Hedef Kitle", "İlk Benimseyenler (Early Adopters)"],
-          "keyMetrics": ["Kullanıcı Edinme Maliyeti (CAC)", "Aylık Tekrarlayan Gelir (MRR)", "Bağlılık (Retention)"],
-          "channels": ["Dijital Pazarlama", "B2B Doğrudan Satış", "Üniversite Ağı"],
-          "costStructure": ["Bulut Altyapı ve Sunucu Giderleri", "Ar-Ge & Yazılımcı Personel", "Pazarlama ve Satış"],
-          "revenueStreams": ["Aylık/Yıllık Abonelik (SaaS)", "İşlem Başına Komisyon", "Kurumsal Kurulum & Danışmanlık"]
-        }
+    const shortTitle = textToAnalyze.trim().split(/[\s,.-]+/).slice(0, 3).join(' ');
+    const fallbackData = {
+      score: 84,
+      name: shortTitle ? `${shortTitle} Girişimi` : 'İESÜ TTO Girişim Kanvası',
+      category: 'Bilişim & İnovasyon',
+      feedback: 'Pazar doğrulama (Market Validation) süreci iyi kurgulanmış olup müşteri edinme maliyetleri (CAC) başlangıç aşamasında yakından izlenmelidir. B2B kurumsal abonelik veya pilot iş birliği modeline odaklanılması tavsiye edilir.',
+      canvas: {
+        problem: [
+          'Kurumsal süreçlerdeki manuel operasyonel verimsizlik',
+          'Yüksek işletme, zaman ve kaynak maliyetleri',
+          'Mevcut çözümlerin yerel ölçekte entegrasyon zorluğu'
+        ],
+        solution: [
+          'Uçtan uca dijital süreç yönetimi ve otomasyon altyapısı',
+          'Veriye dayalı performans ve verimlilik takip panoları',
+          'Hızlı kurulum sağlayan modüler API ve bulut entegrasyonu'
+        ],
+        uniqueValue: `"${textToAnalyze.trim().slice(0, 90)}" odağında ölçülebilir verimlilik sağlayan ve hızlı devreye alınan kurumsal çözüm.`,
+        unfairAdvantage: 'İESÜ TTO patent desteği ve akademik Ar-Ge danışman kadrosu.',
+        customerSegment: [
+          'B2B Orta ve Büyük Ölçekli Kurumsal Firmalar',
+          'Teknopark ve Kuluçka Merkezleri'
+        ],
+        keyMetrics: [
+          'Aktif Kurumsal Müşteri Sayısı',
+          'Aylık Tekrarlayan Gelir (MRR)',
+          'Net Tavsiye Skoru (NPS)'
+        ],
+        channels: [
+          'B2B Doğrudan Satış Ekibi',
+          'Sektörel İnovasyon Fuarları & Zirveler',
+          'Üniversite-Sanayi İş Birliği ve TTO Ağı'
+        ],
+        costStructure: [
+          'Bulut Sunucu Altyapısı',
+          'Yazılım Geliştirici ve Ar-Ge Ekibi',
+          'Pazarlama, B2B Saha Satış ve Lisans Giderleri'
+        ],
+        revenueStreams: [
+          'Kullanıcı Başı Aylık Lisans (SaaS)',
+          'Yıllık Kurumsal Bakım & Destek Paketi',
+          'Özel API Entegrasyon Danışmanlığı'
+        ]
       }
-    `;
-
+    };
+    setCanvas(fallbackData);
     try {
-      const response = await generateAIResponse(prompt, "Sadece geçerli JSON dön");
-      let cleanJson = response.replace(/^```json\s*/i, '').replace(/\s*```$/, '').trim();
-      const data = JSON.parse(cleanJson);
-      setCanvas(data);
-      try {
-        localStorage.setItem('iesu_active_startup_canvas_v2', JSON.stringify(data));
-      } catch (e) {}
-      setIsGenerating(false);
-    } catch (e) {
-      // High-quality fallback
-      const fallbackData = {
-        score: 84,
-        name: "SmartCampus Solutions",
-        category: "Bilişim & İnovasyon",
-        feedback: "Pazar doğrulama (Market Validation) süreci iyi kurgulanmış ancak müşteri edinme maliyetleri (CAC) başlangıçta yakından izlenmelidir. B2B kurumsal abonelik modeline odaklanılması tavsiye edilir.",
-        canvas: {
-          problem: [
-            "Kurumsal süreçlerdeki manuel operasyonel verimsizlik",
-            "Yüksek enerji ve altyapı işletim maliyetleri",
-            "Mevcut geleneksel yazılımların entegrasyon zorluğu"
-          ],
-          solution: [
-            "Uçtan uca akıllı süreç otomasyon yazılımı",
-            "Veriye dayalı kestirimci tüketim panoları",
-            "Tak-çalıştır API ve bulut entegrasyonu"
-          ],
-          uniqueValue: "Kurumlar için işletme maliyetlerini %30 azaltan, 48 saatte devreye alınan bulut optimizasyon altyapısı.",
-          unfairAdvantage: "İESÜ TTO patent desteği ve akademik Ar-Ge danışman kadrosu.",
-          customerSegment: [
-            "B2B Orta ve Büyük Ölçekli Kurumsal Firmalar",
-            "Teknopark ve Kuluçka Merkezleri"
-          ],
-          keyMetrics: [
-            "Aktif Kurumsal Müşteri Sayısı",
-            "Aylık Tekrarlayan Gelir (MRR)",
-            "Net Tavsiye Skoru (NPS)"
-          ],
-          channels: [
-            "B2B Doğrudan Satış Ekibi",
-            "Sektörel İnovasyon Fuarları & Zirveler",
-            "LinkedIn ve İçerik Pazarlaması"
-          ],
-          costStructure: [
-            "Bulut Sunucu (AWS/Azure) Altyapısı",
-            "Yazılım Geliştirici ve Veri Mühendisi Maaşları",
-            "Pazarlama, B2B Saha Satış ve Lisans Giderleri"
-          ],
-          revenueStreams: [
-            "Kullanıcı Başı Aylık Lisans (SaaS)",
-            "Yıllık Kurumsal Bakım & Destek Paketi",
-            "Özel API Entegrasyon Danışmanlığı"
-          ]
-        }
-      };
-      setCanvas(fallbackData);
-      try {
-        localStorage.setItem('iesu_active_startup_canvas_v2', JSON.stringify(fallbackData));
-      } catch (err) {}
-      setIsGenerating(false);
-    }
+      localStorage.setItem('iesu_active_startup_canvas_v2', JSON.stringify(fallbackData));
+    } catch (err) {}
+    setIsGenerating(false);
   };
 
   const handleSendToTTO = () => {

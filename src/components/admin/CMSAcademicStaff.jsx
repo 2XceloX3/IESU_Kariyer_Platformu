@@ -256,7 +256,7 @@ export default function CMSAcademicStaff({ academicStaff = [], setAcademicStaff 
 
         <div className="pt-4 border-t border-gray-100">
           <label className="text-xs font-bold text-gray-600 block mb-1.5">Uzmanlık Alanları (Virgülle ayırın)</label>
-          <input type="text" value={form.expertise} onChange={e=>setForm({...form, expertise: e.target.value})} className="w-full bg-gray-50 border-none rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-red-500/20" placeholder="Örn: Yapay Zekâ, Veri Bilimi" />
+          <input type="text" value={form.expertise} onChange={e=>setForm({...form, expertise: e.target.value})} className="w-full bg-gray-50 border-none rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-red-500/20" placeholder="Örn: Veri Bilimi, Yazılım Mimarisi" />
         </div>
 
         <div className="flex justify-between items-center pt-6 border-t border-gray-100">

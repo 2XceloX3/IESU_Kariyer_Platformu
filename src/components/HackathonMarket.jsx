@@ -9,12 +9,11 @@ import Logo from './Logo';
 import TopProfileMenu from './TopProfileMenu';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
 import useAppStore from '../store/useAppStore';
-import { generateAIResponse } from '../services/aiService';
 
 const HACKATHONS = [
   { id: 1, title: 'Akıllı Kampüs İnovasyon Maratonu', company: 'Esenyurt Teknopark', prize: '₺50.000 Hibe Desteği', deadline: '2 Gün Kaldı', type: 'Sürdürülebilirlik', participants: 142, status: 'active', color: 'blue' },
   { id: 2, title: 'Finansal Teknolojiler (Fintech) Hackathonu', company: 'Garanti BBVA Teknoloji', prize: 'Staj + Mac M3', deadline: '5 Gün Kaldı', type: 'Finans & Web3', participants: 85, status: 'active', color: 'emerald' },
-  { id: 3, title: 'Otonom Araç Sistemleri AR-GE Kampı', company: 'Ford Otosan', prize: 'Tam Zamanlı İş Teklifi', deadline: 'Kayıtlar Açık', type: 'Yapay Zeka & IoT', participants: 56, status: 'upcoming', color: 'purple' },
+  { id: 3, title: 'Otonom Araç Sistemleri AR-GE Kampı', company: 'Ford Otosan', prize: 'Tam Zamanlı İş Teklifi', deadline: 'Kayıtlar Açık', type: 'Gömülü Sistemler & IoT', participants: 56, status: 'upcoming', color: 'purple' },
 ];
 
 const MOCK_TEAMMATES = [
@@ -41,7 +40,7 @@ export default function HackathonMarket({ setView, currentUser, userRole, setSel
     if (hack.type?.includes('Finans') || hack.title?.includes('Fintech')) {
       return "Mikro KOBİ'ler için Açık Bankacılık & Otomatik Fatura İskonto Protokolü";
     }
-    if (hack.type?.includes('Yapay Zeka') || hack.title?.includes('Otonom')) {
+    if (hack.type?.includes('Gömülü') || hack.title?.includes('Otonom')) {
       return "LiDAR ve Kamera Füzyonu Tabanlı Otonom Kampüs İçi Kargo Dağıtım Robotu";
     }
     return "Kampüs Karbon Ayak İzini Sıfırlayan Dinamik Enerji ve IoT Optimizasyon Platformu";
@@ -241,21 +240,12 @@ export default function HackathonMarket({ setView, currentUser, userRole, setSel
 
               <div className="flex gap-2 w-full mt-auto">
                 <button 
-                  onClick={async (e) => {
+                  onClick={(e) => {
                     e.preventDefault();
-                    window.toast?.info?.(`"${hack.title}" için AI inovasyon analizi yapılıyor...`);
-                    try {
-                      const prompt = `${hack.company} tarafından düzenlenen "${hack.title}" (${hack.type}) hackathonu için yenilikçi, uygulanabilir ve kazanma şansı yüksek bir proje başlığı ve 1 cümlelik özet öner.`;
-                      const aiRes = await generateAIResponse(prompt, "Sen üniversite hackathon takımları için inovasyon ve startup mentörüsün. Kısa, etkileyici ve doğrudan Türkçe proje fikri ver.");
-                      if (aiRes) {
-                        window.toast?.success?.(`💡 AI Proje Önerisi: ${aiRes.slice(0, 150)}`);
-                        return;
-                      }
-                    } catch {}
-                    window.toast?.success?.(`💡 ${hack.type} Önerisi: "${getContextualIdea(hack)}". Başarı Potansiyeli: %92`);
+                    window.toast?.success?.(`💡 ${hack.type} Proje Önerisi: "${getContextualIdea(hack)}"`);
                   }}
                   className="w-12 h-12 bg-red-50 hover:bg-red-100 text-red-600 rounded-2xl border border-red-200 flex items-center justify-center transition shrink-0 cursor-pointer"
-                  title="Proje Fikri Üret"
+                  title="Örnek Proje Fikri Göster"
                 >
                   <Sparkles size={18} />
                 </button>
