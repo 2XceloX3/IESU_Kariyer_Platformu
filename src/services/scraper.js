@@ -326,10 +326,24 @@ export const MOCK_IESU_KARIYER_DATA = {
 };
 
 export const OFFICIAL_FALLBACK_IMAGES = {
-  news: 'https://www.esenyurt.edu.tr/uploads/2026/10/ygwdtig4tykmo-cumhuriyetimizin-103-yil-donumunu-buyuk-bir-cosku-ve-gururla-kutluyoruz.jpg',
-  event: 'https://www.esenyurt.edu.tr/uploads/2026/10/nz19buzmdccs4-mimari-kultur-ve-sanat-kulubunden-teknik-gezi-novawood-showroom-ziyareti.jpg',
-  announcement: 'https://www.esenyurt.edu.tr/uploads/2026/07/bm3ic54a7zlig-2026-ozyes-ozel-yetenek-sinavi-basvurulari-basladi.jfif'
+  news: '',
+  event: '',
+  announcement: ''
 };
+
+/**
+ * Detects legacy recycled fallback URLs (e.g. the 2026 ÖZYES poster previously stamped
+ * onto unrelated exam/academic announcements in Firestore/localStorage caches).
+ */
+export function isStaleRecycledFallbackImage(rawUrl = '', title = '') {
+  const u = String(rawUrl || '').toLowerCase();
+  if (!u) return false;
+  const t = String(title || '').toLocaleLowerCase('tr-TR');
+  if (u.includes('bm3ic54a7zlig-2026-ozyes') && !t.includes('özyes') && !t.includes('ozyes') && !t.includes('özel yetenek')) {
+    return true;
+  }
+  return false;
+}
 
 // Known soft-404 upload slugs on esenyurt.edu.tr that return text/html instead of image/*
 const BROKEN_UPLOAD_PATTERNS = [
@@ -535,7 +549,9 @@ export function deduplicateFeedItems(existingItems = [], incomingItems = [], max
         : urlKey.startsWith('haber:') || String(item.id || '').startsWith('haber') || String(item.id || '').startsWith('news')
         ? 'news'
         : 'event';
-    const normalizedImg = rawImg ? normalizeScrapedImageUrl(rawImg, fallbackType) : '';
+    const normalizedImg = (rawImg && !isStaleRecycledFallbackImage(rawImg, cleanedTitle))
+      ? normalizeScrapedImageUrl(rawImg, fallbackType)
+      : '';
 
     const isSpecificUploadImg =
       normalizedImg.includes('/uploads/') &&
@@ -593,8 +609,8 @@ export function parseIesuRssXml(xmlString = '') {
     return `https://www.esenyurt.edu.tr/${trimmed}`;
   };
 
-  const DEFAULT_NEWS_IMAGE = "https://www.esenyurt.edu.tr/uploads/2026/10/ygwdtig4tykmo-cumhuriyetimizin-103-yil-donumunu-buyuk-bir-cosku-ve-gururla-kutluyoruz.jpg";
-  const DEFAULT_EVENT_IMAGE = "https://www.esenyurt.edu.tr/uploads/2026/10/nz19buzmdccs4-mimari-kultur-ve-sanat-kulubunden-teknik-gezi-novawood-showroom-ziyareti.jpg";
+  const DEFAULT_NEWS_IMAGE = '';
+  const DEFAULT_EVENT_IMAGE = '';
   const DEFAULT_ANN_IMAGE = "https://www.esenyurt.edu.tr/uploads/2026/07/bm3ic54a7zlig-2026-ozyes-ozel-yetenek-sinavi-basvurulari-basladi.jfif";
 
   const extractTag = (block, tagNames) => {
@@ -937,7 +953,7 @@ export function extractNews(doc, html = '') {
     if (trimmed.startsWith('/')) return `https://www.esenyurt.edu.tr${trimmed}`;
     return `https://www.esenyurt.edu.tr/${trimmed}`;
   };
-  const DEFAULT_NEWS_IMAGE = "https://www.esenyurt.edu.tr/uploads/2026/10/ygwdtig4tykmo-cumhuriyetimizin-103-yil-donumunu-buyuk-bir-cosku-ve-gururla-kutluyoruz.jpg";
+  const DEFAULT_NEWS_IMAGE = '';
 
   // 1. Parse <a href="/haber/..."> cards from HTML string (works in both Node & Browser)
   if (html && typeof html === 'string') {
@@ -1035,7 +1051,7 @@ export function extractAnnouncements(doc, html = '') {
     return `https://www.esenyurt.edu.tr/${trimmed}`;
   };
 
-  const DEFAULT_ANNOUNCEMENT_IMAGE = "https://www.esenyurt.edu.tr/uploads/2026/07/bm3ic54a7zlig-2026-ozyes-ozel-yetenek-sinavi-basvurulari-basladi.jfif";
+  const DEFAULT_ANNOUNCEMENT_IMAGE = '';
 
   if (doc && typeof doc.querySelectorAll === 'function') {
     const selector = '.duyuru-list li, .announcement-item, .card-duyuru, .duyuru-item, .news-item, article.duyuru, .duyuru-box';
@@ -1112,7 +1128,7 @@ export function extractEvents(doc, html = '') {
     return `https://www.esenyurt.edu.tr/${trimmed}`;
   };
 
-  const DEFAULT_EVENT_IMAGE = "https://www.esenyurt.edu.tr/uploads/2026/10/nz19buzmdccs4-mimari-kultur-ve-sanat-kulubunden-teknik-gezi-novawood-showroom-ziyareti.jpg";
+  const DEFAULT_EVENT_IMAGE = '';
 
   // 1. Structured DOM fixtures (e.g. .etkinlik-list .etkinlik-item)
   if (doc && typeof doc.querySelectorAll === 'function') {

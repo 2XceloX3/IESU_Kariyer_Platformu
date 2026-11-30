@@ -6,7 +6,7 @@ import MainFooter from './MainFooter';
 import SubPanelFloatingDock from './SubPanelFloatingDock';
 import SafeEventImage from './shared/SafeEventImage';
 import RichContentRenderer from './RichContentRenderer';
-import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl, fetchIesuArticleDetail } from '../services/scraper';
+import { cleanScrapedText, normalizeTitleForDedup, normalizeScrapedImageUrl, fetchIesuArticleDetail, isStaleRecycledFallbackImage } from '../services/scraper';
 
 export default function PublicNewsView({ setView, currentUser, userRole }) {
   const news = useAppStore(state => state.news) || [];
@@ -76,11 +76,11 @@ export default function PublicNewsView({ setView, currentUser, userRole }) {
       if (!key || key.length < 6 || seen.has(key)) continue;
 
       const fallbackType = item.itemType === 'Duyuru' ? 'announcement' : 'news';
-      const normalizedImg = normalizeScrapedImageUrl(item.imageUrl || item.image || '', fallbackType);
-      const isUniqueUpload =
-        normalizedImg.includes('/uploads/') &&
-        !normalizedImg.includes('bm3ic54a7zlig-2026-ozyes') &&
-        !normalizedImg.includes('ygwdtig4tykmo-cumhuriyetimizin-103-yil-donumu');
+      const rawCandidate = item.imageUrl || item.image || '';
+      const normalizedImg = (rawCandidate && !isStaleRecycledFallbackImage(rawCandidate, cleanTitle))
+        ? normalizeScrapedImageUrl(rawCandidate, fallbackType)
+        : '';
+      const isUniqueUpload = normalizedImg.includes('/uploads/');
 
       if (isUniqueUpload && seenImgs.has(normalizedImg)) continue;
 
@@ -178,20 +178,39 @@ export default function PublicNewsView({ setView, currentUser, userRole }) {
                   <div className="absolute top-0 left-0 right-0 h-1.5 z-30 bg-[#990000]"></div>
 
                   <div>
-                    {(item.imageUrl || item.image) && (
+                    {item.imageUrl ? (
                       <div className="w-full h-56 bg-slate-100 overflow-hidden relative">
                         <SafeEventImage
-                          src={item.imageUrl || item.image}
+                          src={item.imageUrl}
                           alt={item.title}
                           fallbackType={item.itemType === 'Duyuru' ? 'announcement' : 'news'}
                           mode="poster"
                           className="w-full h-full"
                         />
                         <div className="absolute top-4 left-4 z-20">
-                          <span className="bg-white/90 backdrop-blur-md text-[#990000] text-[10px] font-black px-3 py-1 rounded-full border border-red-100 shadow-sm">
+                          <span className="bg-white/95 backdrop-blur-md text-[#990000] text-[10px] font-black px-3 py-1 rounded-full border border-red-100 shadow-sm">
                             {item.badge}
                           </span>
                         </div>
+                      </div>
+                    ) : (
+                      <div className="w-full px-6 pt-6 pb-2 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0 p-1.5">
+                            <img src="/iesu-logo.svg" alt="İESÜ" className="w-full h-full object-contain" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-[#990000] block truncate">
+                              İstanbul Esenyurt Üniversitesi
+                            </span>
+                            <span className="text-[10px] font-bold text-slate-400 block">
+                              Resmî {item.itemType} Bülteni
+                            </span>
+                          </div>
+                        </div>
+                        <span className="bg-red-50 text-[#990000] text-[10px] font-black px-2.5 py-1 rounded-full border border-red-100 shrink-0">
+                          {item.badge}
+                        </span>
                       </div>
                     )}
 
@@ -268,10 +287,10 @@ export default function PublicNewsView({ setView, currentUser, userRole }) {
 
             {/* Scrollable Body: Full Uncropped Image + Complete Content + Attachments */}
             <div className="p-5 sm:p-8 overflow-y-auto no-scrollbar space-y-6 text-slate-800 dark:text-slate-100 flex-1">
-              {(selectedItem.imageUrl || selectedItem.image) && (
+              {selectedItem.imageUrl && (
                 <div className="w-full rounded-2xl bg-slate-950/95 p-2 sm:p-3 flex items-center justify-center overflow-hidden">
                   <img
-                    src={normalizeScrapedImageUrl(selectedItem.imageUrl || selectedItem.image, selectedItem.itemType === 'Duyuru' ? 'announcement' : 'news')}
+                    src={normalizeScrapedImageUrl(selectedItem.imageUrl, selectedItem.itemType === 'Duyuru' ? 'announcement' : 'news')}
                     alt={selectedItem.title}
                     className="w-auto max-w-full max-h-[65vh] object-contain rounded-xl mx-auto"
                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
