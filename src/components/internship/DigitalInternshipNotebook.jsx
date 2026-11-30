@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  BookOpen, Plus, Download, Send, Trash2, Sparkles 
+  BookOpen, Plus, Download, Send, Trash2 
 } from 'lucide-react';
 import { 
   calculateLogbookProgress, 
@@ -37,22 +37,7 @@ export default function DigitalInternshipNotebook({
     return intern?.startDate || new Date().toISOString().slice(0, 10);
   };
 
-  const [entries, setEntries] = useState(() => internship?.notebookEntries || [
-    {
-      day: 1,
-      date: internship?.startDate || '2026-07-01',
-      unit: 'Yazılım Geliştirme & Ar-Ge Birimi',
-      activity: 'Şirket oryantasyon eğitimi tamamlandı. Git versiyon kontrol sistemi mimarisi ve ekip içi kod standartları incelendi.',
-      skills: ['Git', 'Oryantasyon', 'Yazılım Mimarisi']
-    },
-    {
-      day: 2,
-      date: '2026-07-02',
-      unit: 'Yazılım Geliştirme & Ar-Ge Birimi',
-      activity: 'React ve Tailwind tabanlı kullanıcı arayüzü bileşenleri incelendi, mevcut proje dizini ve durum yönetimi (Zustand) analiz edildi.',
-      skills: ['React', 'Tailwind CSS', 'Zustand']
-    }
-  ]);
+  const [entries, setEntries] = useState(() => (Array.isArray(internship?.notebookEntries) ? internship.notebookEntries : []));
 
   const [newEntry, setNewEntry] = useState(() => ({
     day: (internship?.notebookEntries || entries).length + 1,

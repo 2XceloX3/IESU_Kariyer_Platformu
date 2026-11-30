@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { downloadReportPdf } from '../utils/downloadPdf';
 import { 
   FileText, CheckCircle, Clock, Download, Briefcase, FileSignature, 
   ArrowRight, ShieldCheck, HelpCircle, LogIn, Search, ChevronLeft, 
@@ -178,37 +177,9 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
     }
   };
 
-  const handleDownloadSGKDeclarationPdf = () => {
-    const sName = effectiveCurrentUser?.name || internshipStatus?.studentName || 'Öğrenci Adı Soyadı';
-    const sNo = effectiveCurrentUser?.studentNo || internshipStatus?.studentNo || '20220101001';
-    const sCompany = internshipStatus?.company || 'Staj Yapılan Kurum';
-    const sBarcode = internshipStatus?.sgkBarcode || 'IESU-SGK-5510-8842193';
-
-    downloadReportPdf(
-      'sgk-5510-ise-giris-bildirgesi',
-      `${sName.replace(/\s+/g, '_')}_SGK_5510_Ise_Giris_Bildirgesi`,
-      [
-        'T.C. SOSYAL GÜVENLİK KURUMU BAŞKANLIĞI',
-        'SİGORTALI İŞE GİRİŞ BİLDİRGESİ',
-        '5510 Sayılı Kanun Madde 5/b & 3308 Sayılı Kanun Kapsamında',
-        '------------------------------------------------------------',
-        `Barkod Referans No: ${sBarcode}`,
-        `Tescil Tarihi: ${new Date().toLocaleDateString('tr-TR')}`,
-        `İşveren Kurum: İSTANBUL ESENYURT ÜNİVERSİTESİ REKTÖRLÜĞÜ`,
-        `İşyeri SGK Sicil No: 2.1234.01.01.0001923.034.01-00`,
-        '------------------------------------------------------------',
-        `Sigortalı Adı Soyadı: ${sName}`,
-        `Öğrenci Numarası: ${sNo}`,
-        `Sigorta Kolu Kodu: 07 (Çırak, Stajyer ve Kursiyer)`,
-        `Staj Yapılacak İşletme: ${sCompany}`,
-        `Prim Ödeme Durumu: Üniversitemiz Bütçesinden Karşılanmaktadır.`,
-        'Genel Sağlık Sigortası (GSS): e-Devlet Kapısı Üzerinden Tescillidir.',
-        '------------------------------------------------------------',
-        'Bu belge e-Devlet ve Sosyal Güvenlik Kurumu sistemi ile uyumlu resmi',
-        'sigortalı işe giriş bildirgesi özetidir. e-İmzalıdır.'
-      ]
-    );
-    window.toast?.success?.('📄 Resmî SGK 5510/5-b Sigortalı İşe Giriş Bildirgesi PDF olarak indirildi.');
+  const handleOpenEDevletSGK = () => {
+    window.open('https://www.turkiye.gov.tr/sgk-tescil-ve-hizmet-dokumu', '_blank', 'noopener,noreferrer');
+    window.toast?.info?.('Resmî barkodlu SGK işe giriş bildirgeniz için e-Devlet Kapısı açıldı.');
   };
 
   const adimlar = [
@@ -356,11 +327,11 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                   {internshipStatus?.sgkBarcode && (
                     <button
                       type="button"
-                      onClick={handleDownloadSGKDeclarationPdf}
-                      className="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 text-xs font-black transition flex items-center gap-1.5 cursor-pointer"
+                      onClick={handleOpenEDevletSGK}
+                      className="ui-press px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 text-xs font-black flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Barcode size={15} className="text-emerald-300" />
-                      <span>SGK Bildirgesi</span>
+                      <Barcode size={15} className="text-emerald-300 shrink-0" />
+                      <span>e-Devlet SGK Bildirgesi</span>
                     </button>
                   )}
                 </div>
@@ -380,7 +351,7 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap transition-all cursor-pointer ${
+                    className={`ui-press px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap cursor-pointer ${
                       activeTab === tab.id
                         ? 'bg-white text-[#990000] shadow-xs font-black'
                         : `${tab.highlight || 'text-white/85'} hover:bg-white/10 hover:text-white`
@@ -422,18 +393,18 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                   <div className="lg:col-span-5 space-y-4">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-black text-slate-600 uppercase tracking-wider block mb-1.5">Program Düzeyi</label>
-                        <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-                          <button type="button" onClick={() => setAssistDegree('lisans')} className={`py-2 rounded-lg text-xs font-black transition cursor-pointer ${assistDegree === 'lisans' ? 'bg-[#990000] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>Lisans</button>
-                          <button type="button" onClick={() => { setAssistDegree('onlisans'); if (assistYear > 2) setAssistYear(2); }} className={`py-2 rounded-lg text-xs font-black transition cursor-pointer ${assistDegree === 'onlisans' ? 'bg-[#990000] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>MYO</button>
+                        <label className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block mb-1.5">Program Düzeyi</label>
+                        <div className="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                          <button type="button" onClick={() => setAssistDegree('lisans')} className={`ui-press py-2 rounded-lg text-xs font-black cursor-pointer ${assistDegree === 'lisans' ? 'bg-[#990000] text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}>Lisans</button>
+                          <button type="button" onClick={() => { setAssistDegree('onlisans'); if (assistYear > 2) setAssistYear(2); }} className={`ui-press py-2 rounded-lg text-xs font-black cursor-pointer ${assistDegree === 'onlisans' ? 'bg-[#990000] text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}>MYO</button>
                         </div>
                       </div>
                       <div>
-                        <label className="text-[11px] font-black text-slate-600 uppercase tracking-wider block mb-1.5">Sınıfın</label>
+                        <label className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block mb-1.5">Sınıf</label>
                         <select
                           value={assistYear}
                           onChange={(e) => setAssistYear(Number(e.target.value))}
-                          className="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-800 outline-none focus:border-[#990000]"
+                          className="w-full py-2.5 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-black text-slate-800 dark:text-slate-100 outline-none focus:border-[#990000]"
                         >
                           {(assistDegree === 'onlisans' ? [1, 2] : [1, 2, 3, 4]).map((y) => (
                             <option key={y} value={y}>{y}. Sınıf</option>
@@ -444,7 +415,7 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-black text-slate-600 uppercase tracking-wider block mb-1.5">GANO (4.00 üzerinden)</label>
+                        <label className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block mb-1.5">GANO (4.00 üzerinden)</label>
                         <input
                           type="number"
                           min="0"
@@ -452,15 +423,15 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                           step="0.05"
                           value={assistGpa}
                           onChange={(e) => setAssistGpa(Math.max(0, Math.min(4, Number(e.target.value) || 0)))}
-                          className="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-800 outline-none focus:border-[#990000]"
+                          className="tabular-figures w-full py-2.5 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-black text-slate-800 dark:text-slate-100 outline-none focus:border-[#990000]"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-black text-slate-600 uppercase tracking-wider block mb-1.5">Hedef Staj Türü</label>
+                        <label className="text-[11px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider block mb-1.5">Staj Türü</label>
                         <select
                           value={assistType}
                           onChange={(e) => setAssistType(e.target.value)}
-                          className="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-800 outline-none focus:border-[#990000]"
+                          className="w-full py-2.5 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-black text-slate-800 dark:text-slate-100 outline-none focus:border-[#990000]"
                         >
                           <option value="usp">Ulusal Staj (USP)</option>
                           <option value="zorunlu">Zorunlu Bölüm Stajı</option>
@@ -529,15 +500,15 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                   </div>
                 </div>
                 
-                <div className="space-y-5">
+                <div className="space-y-4">
                   {adimlar.map((adim, idx) => (
-                    <div key={idx} className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200/80 flex items-start gap-6 hover:shadow-xl hover:border-red-100 transition-all group">
-                      <div className="w-14 h-14 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-inner">
+                    <div key={idx} className="bg-white dark:bg-[#131c31] rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 flex items-start gap-4 sm:gap-5 hover:border-red-200 dark:hover:border-rose-800/60 transition-colors group">
+                      <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-rose-950/60 border border-red-100 dark:border-rose-900/60 flex items-center justify-center shrink-0">
                         {adim.icon}
                       </div>
-                      <div>
-                        <h3 className="text-lg md:text-xl font-black text-slate-900 mb-2 group-hover:text-[#990000] transition-colors">{adim.title}</h3>
-                        <p className="text-slate-600 text-sm font-medium leading-relaxed">{adim.desc}</p>
+                      <div className="min-w-0">
+                        <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-1 group-hover:text-[#990000] dark:group-hover:text-rose-400 transition-colors">{adim.title}</h3>
+                        <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">{adim.desc}</p>
                       </div>
                     </div>
                   ))}
@@ -546,7 +517,7 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
 
               {/* Sidebar Info Card */}
               <div className="lg:col-span-4">
-                <div className="bg-gradient-to-br from-[#990000] via-[#800000] to-[#660000] rounded-3xl p-8 text-white shadow-2xl border border-red-800 sticky top-8 space-y-6">
+                <div className="bg-gradient-to-br from-[#990000] via-[#800000] to-[#660000] rounded-3xl p-6 sm:p-7 text-white shadow-xl border border-red-800 sticky top-24 space-y-5">
                   <div className="flex items-center gap-3 border-b border-white/20 pb-4">
                     <ShieldCheck className="text-red-200 shrink-0" size={28} />
                     <div>
@@ -678,65 +649,59 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
           {/* TAB: STAJ & KOMİSYON TAKİBİ */}
           {activeTab === 'takip' && (
             <div className="space-y-8 animate-fade-in">
-              <div className="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200 pb-5">
+              <div className="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="text-xs font-black uppercase text-emerald-700 tracking-wider">Aktif Staj Dosyası</span>
+                    <span className={`w-2 h-2 rounded-full ${internshipStatus ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
+                    <span className={`text-xs font-black uppercase tracking-wider ${internshipStatus ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                      {internshipStatus ? 'Aktif Staj Dosyası' : 'Staj Dosyası Durumu'}
+                    </span>
                   </div>
-                  <h2 className="text-2xl font-black text-slate-900 mt-1">Staj & Fakülte Komisyon Takip Kartı</h2>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1">Staj & Fakülte Komisyon Takip Kartı</h2>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-3.5 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-black flex items-center gap-1.5">
-                    <CheckCircle2 size={15} className="text-emerald-600" /> {internshipStatus?.status || (internshipLoading ? 'Yükleniyor…' : 'Henüz staj kaydı yok')}
+                  <span className="px-3.5 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl text-xs font-black flex items-center gap-1.5">
+                    <CheckCircle2 size={15} className={internshipStatus ? 'text-emerald-600' : 'text-slate-400'} /> {internshipStatus?.status || (internshipLoading ? 'Yükleniyor…' : 'Henüz staj kaydı yok')}
                   </span>
                 </div>
               </div>
 
-              {/* 3308 Sayılı Kanun Şeffaf Stajyer Güvencesi Rozetleri & Bilgilendirme */}
-              <div className="bg-gradient-to-r from-blue-900/10 via-slate-900/5 to-emerald-900/10 p-5 rounded-2xl border border-blue-200/80 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4" data-testid="staj-panel-3308-banner">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-blue-900 text-white flex items-center justify-center font-black shrink-0">
-                    <ShieldCheck size={22} />
+              {/* 3308 & 5510 Sayılı Kanun Kapsamında Yasal Güvenceler */}
+              <div className="bg-white dark:bg-[#131c31] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4" data-testid="staj-panel-3308-banner">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-rose-950/60 text-[#990000] dark:text-rose-400 border border-red-100 dark:border-rose-900/50 flex items-center justify-center shrink-0">
+                    <ShieldCheck size={20} />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-xs font-black text-slate-900">
-                        3308 Sayılı Kanun Şeffaf Stajyer Güvencesi
-                      </h4>
-                      <span className="px-2 py-0.5 bg-blue-100 text-blue-900 rounded-md text-[10px] font-black">
-                        Mevzuat Koruma Kalkanı
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-600 font-medium mt-0.5">
-                      Öğrencilerimiz bedava ve güvencesiz staj sömürüsünden yasal olarak korunmaktadır.
+                  <div className="min-w-0">
+                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                      3308 &amp; 5510 Sayılı Kanun Kapsamında Yasal Güvenceler
+                    </h4>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium mt-0.5 leading-relaxed">
+                      Zorunlu ve uygulamalı eğitim stajlarında iş kazası, meslek hastalığı sigortası ve stajyer ücreti mevzuat çerçevesinde yürütülür.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-1 bg-white text-blue-900 border border-blue-200 rounded-lg text-xs font-black shadow-xs flex items-center gap-1">
-                    ⚖️ 3308 Ücret Güvenceli
+                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                  <span className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-bold flex items-center gap-1.5">
+                    <ShieldCheck size={13} className="text-[#990000] dark:text-rose-400 shrink-0" /> 3308 Ücret Güvencesi
                   </span>
-                  <span className="px-2.5 py-1 bg-white text-emerald-900 border border-emerald-200 rounded-lg text-xs font-black shadow-xs flex items-center gap-1">
-                    🏛️ Üniversite SGK Onaylı
-                  </span>
-                  <span className="px-2.5 py-1 bg-white text-amber-900 border border-amber-200 rounded-lg text-xs font-black shadow-xs flex items-center gap-1">
-                    🍽️ Yol & Yemek Karşılanıyor
+                  <span className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-bold flex items-center gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" /> 5510/5-b Üniversite SGK
                   </span>
                 </div>
               </div>
 
               {/* Status Bento Grid — Gerçek Staj Kaydı Varsa Detay, Yoksa Dürüst Başlatma Rehberi */}
               {!internshipStatus ? (
-                <div className="bg-white dark:bg-[#131c31] rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-red-50 dark:bg-rose-950/50 text-[#990000] dark:text-rose-400 flex items-center justify-center mx-auto">
-                    <Briefcase size={28} />
+                <div className="bg-white dark:bg-[#131c31] rounded-3xl p-7 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xs text-center space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-rose-950/50 text-[#990000] dark:text-rose-400 flex items-center justify-center mx-auto">
+                    <Briefcase size={24} />
                   </div>
                   <div className="max-w-lg mx-auto">
-                    <h3 className="text-lg font-black text-slate-900 dark:text-white">Henüz Aktif Staj Başvurun Bulunmuyor</h3>
+                    <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">Henüz Aktif Staj Başvurunuz Bulunmuyor</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                      Zorunlu veya gönüllü stajın için Form-1 başvurunu oluştur; Bölüm Komisyonu onayı ve Rektörlük 5510/5-b SGK tescilini buradan adım adım takip et.
+                      Zorunlu veya gönüllü stajınız için Form-1 başvurunuzu oluşturarak Bölüm Komisyonu onayını ve 5510/5-b SGK tescil sürecini buradan takip edebilirsiniz.
                     </p>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl mx-auto pt-2 text-left">
@@ -755,7 +720,7 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                   <button
                     type="button"
                     onClick={() => setIsForm1ModalOpen(true)}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#990000] hover:bg-red-800 text-white text-xs font-black shadow-md transition cursor-pointer"
+                    className="ui-press inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#990000] hover:bg-red-800 text-white text-xs font-black shadow-md cursor-pointer"
                   >
                     <Plus size={15} /> Form-1 Staj Başvurusu Başlat
                   </button>
@@ -829,11 +794,11 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
                   </button>
                   {internshipStatus?.sgkBarcode && (
                     <button 
-                      onClick={handleDownloadSGKDeclarationPdf}
-                      className="px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5"
+                      onClick={handleOpenEDevletSGK}
+                      className="ui-press px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-xl text-xs font-black cursor-pointer flex items-center gap-1.5"
                     >
                       <Barcode size={15} />
-                      <span>SGK Bildirgesi İndir</span>
+                      <span>e-Devlet SGK Bildirgesi</span>
                     </button>
                   )}
                 </div>

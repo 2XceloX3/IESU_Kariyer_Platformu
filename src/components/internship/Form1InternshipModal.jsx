@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   X, CheckCircle, AlertCircle, FileText, Building2, ShieldCheck, 
   Calendar, UserCheck, Download, Send, ArrowRight, ArrowLeft, 
-  HelpCircle, CheckCircle2, Check, Sparkles 
+  HelpCircle, CheckCircle2, Check 
 } from 'lucide-react';
 import { 
   validateTCKN, 
