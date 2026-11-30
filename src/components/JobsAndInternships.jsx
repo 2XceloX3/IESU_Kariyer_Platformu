@@ -15,7 +15,7 @@ import SafeAvatar from './shared/SafeAvatar';
 import eventBus from '../brain/eventBus';
 import useAdminStore from '../brain/useAdminStore';
 import { getTenantConfig } from '../config/tenantConfig';
-import { downloadReportPdf } from '../utils/downloadPdf';
+import { OFFICIAL_STAJ_DOCUMENTS, OFFICIAL_KGM_FORMS_PAGE_URL } from '../config/officialStajDocuments';
 
 export default function JobsAndInternships({ 
   userRole, 
@@ -954,25 +954,31 @@ export default function JobsAndInternships({
                 </div>
               </div>
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                <h4 className="font-extrabold text-[15px] text-gray-900 mb-4 flex items-center gap-2"><FileText size={18} className="text-[#990000]" /> İlgili Formlar</h4>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <h4 className="font-extrabold text-[15px] text-gray-900 flex items-center gap-2"><FileText size={18} className="text-[#990000]" /> İESÜ Resmî Formlar ve Belgeler</h4>
+                  <a href={OFFICIAL_KGM_FORMS_PAGE_URL} target="_blank" rel="noopener noreferrer" className="text-[11px] font-black text-[#990000] hover:underline flex items-center gap-1 shrink-0">
+                    esenyurt.edu.tr <ExternalLink size={12} />
+                  </a>
+                </div>
                 <div className="space-y-2.5">
-                  {[{title:'Zorunlu Staj Formu (Form-1)'},{title:'Mesleki Eğitim Sözleşmesi (SHMYO-SBF)'},{title:'İş Sağlığı ve Güvenliği Belgesi (SHMYO)'},{title:'İş Sağlığı ve Güvenliği Belgesi (SBF)'},{title:'Ulusal Staj Başvuru & Kabul Formu'}].map((doc,i)=>(
-                    <button key={i} type="button" onClick={() => {
-                      try {
-                        downloadReportPdf('staj_formu_' + (i + 1), doc.title, [
-                          'Kurum: Istanbul Esenyurt Universitesi - Kariyer Gelistirme Koordinatorlugu',
-                          'Belge: ' + doc.title,
-                          'Tarih: ' + new Date().toLocaleDateString('tr-TR'),
-                          'Durum: Resmi Staj ve Uygulamali Egitim Basvuru Formu'
-                        ]);
-                        (window.toast?.success || console.log)(doc.title + ' indirildi.');
-                      } catch {
-                        (window.toast?.info || console.log)('Belge indirilemedi.');
-                      }
-                    }} className="w-full flex items-center justify-between p-3.5 bg-gray-50 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition group cursor-pointer text-left"><span className="font-semibold text-[13px] text-gray-700 group-hover:text-blue-700 transition">{doc.title}</span><Download size={16} className="text-gray-400 group-hover:text-blue-600 transition" /></button>
+                  {OFFICIAL_STAJ_DOCUMENTS.map((doc) => (
+                    <a
+                      key={doc.id}
+                      href={doc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="ui-press w-full flex items-center justify-between gap-3 p-3.5 bg-gray-50 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition group cursor-pointer text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-semibold text-[13px] text-gray-800 group-hover:text-blue-700 transition block truncate">{doc.title}</span>
+                        <span className="text-[10px] font-bold text-gray-500 uppercase">{doc.ext} • {doc.size} • Resmî Belge</span>
+                      </div>
+                      <Download size={16} className="text-gray-400 group-hover:text-blue-600 transition shrink-0" />
+                    </a>
                   ))}
                 </div>
-                <div className="mt-5 p-4 bg-amber-50 rounded-xl border border-amber-100 text-[12px] text-amber-800 font-medium"><strong>Not:</strong> İstenilen evrakların eksiksiz doldurulması zorunludur.</div>
+                <div className="mt-5 p-4 bg-amber-50 rounded-xl border border-amber-100 text-[12px] text-amber-800 font-medium"><strong>Not:</strong> Tüm belgeler doğrudan İstanbul Esenyurt Üniversitesi resmî sunucusundan indirilir. İstenilen evrakların eksiksiz doldurulması zorunludur.</div>
               </div>
             </div>
           )}
@@ -1008,7 +1014,7 @@ export default function JobsAndInternships({
                 <div className="p-5 flex items-center justify-center bg-gray-50 h-52 overflow-hidden group">
                   <img src="https://www.esenyurt.edu.tr/uploads/2025/08/y2j65ag3nsq19-gonullu-staj-formu.jpg" alt="İsteğe Bağlı Staj İnfografik" className="w-full h-full object-contain cursor-zoom-in group-hover:scale-105 transition-transform duration-200 ease-emil-out" onError={(e)=>{if(e.target.src.includes('2025/08')){e.target.src='https://www.esenyurt.edu.tr/uploads/2023/11/y2j65ag3nsq19-gonullu-staj-formu.jpg';}}} />
                 </div>
-                <div className="p-5 border-t border-gray-100"><a href="https://www.esenyurt.edu.tr/icerik/4540-kariyer-gelistirme-ofisi-koordinatorlugu-formlar-ve-belgeler" target="_blank" rel="noreferrer" className="w-full bg-[#990000] hover:bg-red-800 text-white py-3 rounded-xl font-bold text-[13px] transition flex items-center justify-center gap-2">Tüm Formlar Sayfasına Git <ExternalLink size={15}/></a></div>
+                <div className="p-5 border-t border-gray-100"><a href={OFFICIAL_KGM_FORMS_PAGE_URL} target="_blank" rel="noreferrer" className="ui-press w-full bg-[#990000] hover:bg-red-800 text-white py-3 rounded-xl font-bold text-[13px] transition flex items-center justify-center gap-2">Tüm Resmî Formlar Sayfasına Git <ExternalLink size={15}/></a></div>
               </div>
             </div>
           )}

@@ -1400,10 +1400,10 @@ export default function AICVBuilder({
               <span className="text-[11px] text-slate-400 font-mono">210mm × 297mm</span>
             </div>
 
-            <div className="w-full overflow-x-auto pb-8 flex justify-center">
+            <div className="w-full overflow-x-auto no-scrollbar pb-8 flex justify-start xl:justify-center">
               <div
                 id="cv-print-area"
-                className={`bg-white w-[210mm] min-h-[297mm] shadow-2xl p-10 sm:p-12 relative text-slate-800 rounded-md border border-slate-200 text-left transition-all ${templateTopBar}`}
+                className={`bg-white w-[210mm] max-w-[210mm] min-h-[297mm] shrink-0 box-border shadow-2xl p-10 sm:p-12 relative text-slate-800 rounded-md border border-slate-200 text-left ${templateTopBar}`}
               >
                 <header className="border-b-2 border-slate-800 pb-6 mb-6 flex justify-between items-start gap-4">
                   <div className="flex-1">

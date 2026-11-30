@@ -4,8 +4,9 @@ import {
   FileText, CheckCircle, Clock, Download, Briefcase, FileSignature, 
   ArrowRight, ShieldCheck, HelpCircle, LogIn, Search, ChevronLeft, 
   Building2, CheckCircle2, UserCheck, Calendar, Plus, BookOpen, 
-  Barcode, Award, FileSpreadsheet, RotateCcw, AlertCircle 
+  Barcode, Award, FileSpreadsheet, RotateCcw, AlertCircle, ExternalLink 
 } from 'lucide-react';
+import { OFFICIAL_STAJ_DOCUMENTS, OFFICIAL_KGM_FORMS_PAGE_URL } from '../config/officialStajDocuments';
 import useAppStore from '../store/useAppStore';
 import Logo from './Logo';
 import SubPanelFooter from './SubPanelFooter';
@@ -233,30 +234,7 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
     }
   ];
 
-  const dokumanlar = [
-    { 
-      title: "Form-1: Resmî Staj Kabul ve SGK Taahhüt Formu (3308 / 5510)", 
-      size: "145 KB", 
-      ext: "PDF",
-      isForm1: true 
-    },
-    { 
-      title: "Dijital Staj Defteri Resmî Şablonu", 
-      size: "215 KB", 
-      ext: "PDF",
-      isNotebook: true
-    },
-    { 
-      title: "3308 Sayılı Kanun Staj Ücretlerine İşsizlik Fonu Katkısı Formu", 
-      size: "142 KB", 
-      ext: "PDF" 
-    },
-    { 
-      title: "İşveren Stajyer Performans ve Yetkinlik Değerlendirme Formu", 
-      size: "86 KB", 
-      ext: "DOCX" 
-    }
-  ];
+  const dokumanlar = OFFICIAL_STAJ_DOCUMENTS;
 
   const activePortalBranch = useAppStore(state => state.activePortalBranch);
   const effectiveRole = (() => {
@@ -614,74 +592,85 @@ export default function StajPanel({ setView, userRole = 'student', currentUser, 
 
           {/* TAB: RESMÎ BELGELER */}
           {activeTab === 'belgeler' && (
-            <div className="animate-fade-in max-w-4xl mx-auto space-y-8">
-              <div className="flex items-center justify-between">
+            <div className="animate-fade-in max-w-4xl mx-auto space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-3 h-8 bg-[#990000] rounded-full"></div>
+                  <div className="w-2.5 h-8 bg-[#990000] rounded-full shrink-0"></div>
                   <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">Resmî Formlar ve Belgeler</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">3308 ve 5510 Sayılı Kanunlara Uygun İESÜ Resmî Şablonları</p>
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Resmî Formlar ve Belgeler</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      İstanbul Esenyurt Üniversitesi Kariyer Geliştirme Merkezi resmî sunucusundan doğrudan güncel PDF &amp; DOCX belgeleri
+                    </p>
                   </div>
                 </div>
+                <a
+                  href={OFFICIAL_KGM_FORMS_PAGE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ui-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 dark:bg-rose-950/60 hover:bg-red-100 dark:hover:bg-rose-900/60 text-[#990000] dark:text-rose-300 border border-red-200/80 dark:border-rose-800/60 text-xs font-black shrink-0"
+                >
+                  esenyurt.edu.tr Resmî Sayfa <ExternalLink size={13} className="shrink-0" />
+                </a>
               </div>
 
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-md overflow-hidden divide-y divide-slate-100">
-                {dokumanlar.map((doc, idx) => (
-                  <div key={idx} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 hover:bg-red-50/30 transition-colors gap-4 group">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center text-[#990000] group-hover:scale-110 transition-transform shrink-0">
-                        <Download size={22} />
+              <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+                {dokumanlar.map((doc) => (
+                  <div key={doc.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 sm:p-6 hover:bg-red-50/30 dark:hover:bg-slate-800/40 transition-colors gap-4 group">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="w-11 h-11 rounded-2xl bg-red-50 dark:bg-rose-950/60 border border-red-100 dark:border-rose-900/60 flex items-center justify-center text-[#990000] dark:text-rose-400 shrink-0">
+                        <FileText size={20} />
                       </div>
-                      <div>
-                        <h4 className="font-extrabold text-base text-slate-900 mb-1 group-hover:text-[#990000] transition-colors">{doc.title}</h4>
-                        <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">{doc.ext} • {doc.size}</span>
+                      <div className="min-w-0">
+                        <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mb-0.5 group-hover:text-[#990000] dark:group-hover:text-rose-400 transition-colors">
+                          {doc.title}
+                        </h4>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase">
+                            {doc.ext}
+                          </span>
+                          <span className="tabular-figures">{doc.size}</span>
+                          <span>•</span>
+                          <span>{doc.category}</span>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap">
-                      {doc.isForm1 ? (
+                    <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap shrink-0">
+                      {doc.isForm1 && (
                         <button 
+                          type="button"
                           onClick={() => setIsForm1ModalOpen(true)}
-                          className="px-4 py-2.5 rounded-xl bg-[#990000] text-white font-black text-xs hover:bg-red-800 transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                          className="ui-press px-3.5 py-2.5 rounded-xl bg-[#990000] text-white font-black text-xs hover:bg-red-800 flex items-center gap-1.5 cursor-pointer shadow-sm"
                         >
-                          <Plus size={15} /> Dijital Başvuru Yap
+                          <Plus size={14} className="shrink-0" /> Dijital Başvuru Yap
                         </button>
-                      ) : doc.isNotebook ? (
-                        <button 
-                          onClick={() => setActiveTab('defter')}
-                          className="px-4 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 font-bold text-xs hover:bg-purple-100 transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-                        >
-                          <BookOpen size={15} /> Defteri Aç
-                        </button>
-                      ) : null}
+                      )}
 
-                      <button 
-                        onClick={(e) => {
-                          e.preventDefault();
-                          const sName = effectiveCurrentUser?.name || 'Öğrenci Adı Soyadı';
-                          const sNo = effectiveCurrentUser?.studentNo || '20220101001';
-                          const sDept = effectiveCurrentUser?.department || 'Bölüm';
-                          downloadReportPdf('staj-resmi-belge', `${doc.title.replace(/\s+/g, '_')}`, [
-                            'İSTANBUL ESENYURT ÜNİVERSİTESİ',
-                            'KARİYER GELİŞTİRME KOORDİNATÖRLÜĞÜ',
-                            doc.title.toUpperCase(),
-                            '------------------------------------------------------------',
-                            `Öğrenci Adı Soyadı: ${sName}`,
-                            `Öğrenci Numarası: ${sNo}`,
-                            `Fakülte / Bölüm: ${sDept}`,
-                            `Tarih: ${new Date().toLocaleDateString('tr-TR')}`,
-                            'Kurum Yetkili Onayı: [Kaşe ve Islak İmza]',
-                            'Fakülte Staj Komisyonu: [Onaylandı]'
-                          ]);
-                          window.toast?.success?.(`✅ "${doc.title}" PDF olarak indirildi.`);
-                        }}
-                        className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer shadow-sm"
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        className="ui-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-black text-xs shadow-2xs"
                       >
-                        PDF İndir
-                      </button>
+                        <Download size={14} className="shrink-0" /> Resmî {doc.ext} İndir
+                      </a>
                     </div>
                   </div>
                 ))}
+              </div>
+
+              <div className="bg-slate-50 dark:bg-slate-900/70 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+                  Tüm belgeler doğrudan <strong>esenyurt.edu.tr</strong> sunucusundan orijinal imzaya hazır resmî şablon olarak açılır. Dijital staj defterinizi doldurmak için defter sekmesine geçebilirsiniz.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('defter')}
+                  className="ui-press px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-black flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <BookOpen size={14} className="text-[#990000] dark:text-rose-400 shrink-0" /> Dijital Staj Defteri
+                </button>
               </div>
             </div>
           )}
