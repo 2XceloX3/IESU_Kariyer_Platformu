@@ -28,7 +28,7 @@ import {
   Bell, Briefcase, Building2, GraduationCap, Award,
   CheckCircle2, XCircle, Search, MessageSquare, FileText,
   Download, Plus, Trash2, CheckSquare, Square, Star,
-  Send, Megaphone, Sparkles, ArrowUpRight,
+  Send, Megaphone, ArrowUpRight, Clock,
   Users, Newspaper, ShieldCheck, Layers, Eye, Edit3, Printer, X, Settings2, Paperclip
 } from 'lucide-react';
 
@@ -369,28 +369,84 @@ export default function StaffPortal({
     });
   };
 
+  // Son yapılan personel işlem günlüğü (mesai içi hızlı izleme)
+  const activityStorageKey = `iesu_staff_activity_${effectiveUser?.id || effectiveUser?.uid || 'default'}`;
+  const [recentStaffActions, setRecentStaffActions] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(activityStorageKey) || '[]');
+      return Array.isArray(saved) ? saved.slice(0, 12) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const recordStaffAction = (label, category = 'Operasyon') => {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    setRecentStaffActions(prev => {
+      const next = [{ id: `ACT-${Date.now()}`, label, category, time: timeStr }, ...(prev || [])].slice(0, 12);
+      try { localStorage.setItem(activityStorageKey, JSON.stringify(next)); } catch { /* intentional */ }
+      return next;
+    });
+  };
+
+  // Tek tıkla Günlük Mesai & Devir Teslim Özeti PDF/Yazdır
+  const handleExportShiftSummary = () => {
+    const today = new Date().toLocaleDateString('tr-TR');
+    const rows = [
+      ['Personel / Birim', `${staffName} — ${staffTitle}`],
+      ['Tarih', today],
+      ['Yetkili Modül Sayısı', `${allowedGroups.length} / ${STAFF_PERMISSION_GROUPS.length}`],
+      ['Bekleyen Toplam Onay', String(totalPendingCount)],
+      ['Açık Günlük Takip Notu', String(openTasksCount)],
+      ['Tamamlanan Takip Notu', String(dailyTasks.filter(t => t.done).length)],
+      ['Aktif Öğrenci / Mezun', `${students.length} öğrenci • ${alumni.length} mezun`],
+      ['Aktif Firma / İlan', `${companies.length} firma • ${jobs.length} ilan`]
+    ];
+    (recentStaffActions || []).slice(0, 5).forEach((act, idx) => {
+      rows.push([`Son İşlem #${idx + 1} (${act.time})`, `[${act.category}] ${act.label}`]);
+    });
+    exportPrintableReportHtml({
+      title: 'İESÜ KGM Günlük Mesai & Devir Teslim Özeti',
+      subtitle: `${staffName} • ${today}`,
+      headers: ['Kalem', 'Durum / Değer'],
+      rows
+    });
+    recordStaffAction('Günlük mesai özeti raporu oluşturuldu', 'Rapor');
+    window.toast?.success?.('Günlük mesai ve devir teslim özeti hazırlandı.');
+  };
+
   // Satır içi operasyon aksiyonları
   const handleApproveJob = (jobId) => {
+    const target = jobs.find(j => j.id === jobId);
     setJobs?.(prev => (prev || []).map(j => j.id === jobId ? { ...j, status: 'Yayında' } : j));
+    recordStaffAction(`İlan onaylandı: ${target?.title || jobId}`, 'İlan');
     window.toast?.success?.('İlan onaylanarak yayına alındı.');
   };
 
   const handleRejectJob = (jobId) => {
+    const target = jobs.find(j => j.id === jobId);
     setJobs?.(prev => (prev || []).map(j => j.id === jobId ? { ...j, status: 'Reddedildi' } : j));
+    recordStaffAction(`İlan reddedildi: ${target?.title || jobId}`, 'İlan');
     window.toast?.info?.('İlan reddedildi.');
   };
 
   const handleApproveInternship = (id) => {
+    const target = voluntaryInternships.find(v => v.id === id);
     setVoluntaryInternships?.(prev => (prev || []).map(v => v.id === id ? { ...v, status: 'Onaylı' } : v));
+    recordStaffAction(`Staj onaylandı: ${target?.student || id}`, 'Staj');
     window.toast?.success?.('Staj başvurusu onaylandı.');
   };
 
   const handleRejectInternship = (id) => {
+    const target = voluntaryInternships.find(v => v.id === id);
     setVoluntaryInternships?.(prev => (prev || []).map(v => v.id === id ? { ...v, status: 'Reddedildi' } : v));
+    recordStaffAction(`Staj reddedildi: ${target?.student || id}`, 'Staj');
     window.toast?.info?.('Staj başvurusu reddedildi.');
   };
 
   const handleProtocolDecision = (protocolId, nextStatus) => {
+    const target = corporateProtocols.find(p => p.id === protocolId);
     setCorporateProtocols?.(prev =>
       (prev || []).map(p =>
         p.id === protocolId
@@ -402,6 +458,10 @@ export default function StaffPortal({
             }
           : p
       )
+    );
+    recordStaffAction(
+      `${nextStatus === 'ACTIVE' ? 'Protokol yürürlüğe alındı' : 'Protokol revizyona gönderildi'}: ${target?.companyName || protocolId}`,
+      'Protokol'
     );
     window.toast?.success?.(nextStatus === 'ACTIVE' ? 'Kurumsal protokol yürürlüğe alındı.' : 'Protokol revizyona gönderildi.');
   };
@@ -645,7 +705,7 @@ export default function StaffPortal({
           </div>
 
           {/* Orta: İmza Portal Rozeti */}
-          <div className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center justify-center pointer-events-none z-20">
+          <div className="absolute left-1/2 -translate-x-1/2 hidden xl:flex items-center justify-center pointer-events-none z-20">
             <span className="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider text-white bg-gradient-to-r from-slate-900 via-indigo-700 to-blue-800 shadow-lg shadow-indigo-600/30 border border-indigo-300/60 flex items-center gap-2 whitespace-nowrap shrink-0">
               <span className="w-2 h-2 rounded-full bg-sky-300 ring-2 ring-white/25 shrink-0" />
               KURUMSAL PERSONEL PORTALI
@@ -719,16 +779,16 @@ export default function StaffPortal({
               </div>
 
               {/* 3'lü Canlı Gösterge (Tıklanabilir Hızlı Özet) */}
-              <div className="grid grid-cols-3 gap-1 border-y border-slate-100 dark:border-slate-800 py-3 my-4 text-center">
-                <button type="button" onClick={() => setActiveDesk('approvals')} className="hover:bg-indigo-50/60 dark:hover:bg-slate-800 rounded-xl py-1 transition cursor-pointer">
+              <div className="grid grid-cols-3 gap-1 border-y border-slate-100 dark:border-slate-800 py-3 my-4 text-center tabular-figures">
+                <button type="button" onClick={() => setActiveDesk('approvals')} className="ui-press hover:bg-indigo-50/60 dark:hover:bg-slate-800 rounded-xl py-1 cursor-pointer">
                   <div className="text-base font-black text-slate-900 dark:text-white">{totalPendingCount}</div>
                   <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Onay</div>
                 </button>
-                <button type="button" onClick={openOwnProfile} className="border-x border-slate-100 dark:border-slate-800 hover:bg-indigo-50/60 dark:hover:bg-slate-800 py-1 transition cursor-pointer">
+                <button type="button" onClick={openOwnProfile} className="ui-press border-x border-slate-100 dark:border-slate-800 hover:bg-indigo-50/60 dark:hover:bg-slate-800 py-1 cursor-pointer">
                   <div className="text-base font-black text-indigo-700 dark:text-indigo-400">{allowedGroups.length}</div>
                   <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Yetki</div>
                 </button>
-                <button type="button" onClick={() => setActiveDesk('stream')} className="hover:bg-indigo-50/60 dark:hover:bg-slate-800 rounded-xl py-1 transition cursor-pointer">
+                <button type="button" onClick={() => setActiveDesk('stream')} className="ui-press hover:bg-indigo-50/60 dark:hover:bg-slate-800 rounded-xl py-1 cursor-pointer">
                   <div className="text-base font-black text-emerald-600 dark:text-emerald-400">{openTasksCount}</div>
                   <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Görev</div>
                 </button>
@@ -738,9 +798,9 @@ export default function StaffPortal({
                 <button
                   type="button"
                   onClick={openOwnProfile}
-                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 hover:from-indigo-800 hover:to-blue-800 text-white text-xs font-black transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="ui-press w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 hover:from-indigo-800 hover:to-blue-800 text-white text-xs font-black shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <ShieldCheck size={14} /> Profilimi Görüntüle
+                  <ShieldCheck size={14} className="shrink-0" /> Profilimi Görüntüle
                 </button>
                 <button
                   type="button"
@@ -748,9 +808,9 @@ export default function StaffPortal({
                     setActivePortalBranch?.('staff');
                     setView?.('cvbuilder');
                   }}
-                  className="w-full py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800/60 text-[11px] font-black transition flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="ui-press w-full py-2 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800/60 text-[11px] font-black flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <FileText size={13} /> Hizmet & Görev Özgeçmişim
+                  <FileText size={13} className="shrink-0" /> Hizmet & Görev Özgeçmişim
                 </button>
               </div>
             </div>
@@ -841,7 +901,7 @@ export default function StaffPortal({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-[10px] font-black uppercase tracking-wider text-sky-200 mb-2">
-                        <Sparkles size={11} /> İESÜ Kariyer Geliştirme Merkezi
+                        <ShieldCheck size={11} className="shrink-0" /> İESÜ Kariyer Geliştirme Merkezi
                       </span>
                       <h2 className="text-lg sm:text-xl font-black tracking-tight text-white">
                         Hoş Geldiniz, {staffName}
@@ -2170,27 +2230,27 @@ export default function StaffPortal({
               <span className="text-[10px] font-black uppercase tracking-wider text-sky-300">Canlı Birim Özeti</span>
               <Layers size={15} className="text-indigo-300" />
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 tabular-figures">
               {allowedSet.has('students_staj') && (
-                <button type="button" onClick={() => { setActiveDesk('students_staj'); setStudentsSubTab('students'); }} className="bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left transition cursor-pointer">
+                <button type="button" onClick={() => { setActiveDesk('students_staj'); setStudentsSubTab('students'); }} className="ui-press bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left cursor-pointer">
                   <div className="text-lg font-black text-white">{students.length}</div>
                   <div className="text-[10px] font-bold text-indigo-200">Öğrenci</div>
                 </button>
               )}
               {allowedSet.has('alumni') && (
-                <button type="button" onClick={() => setActiveDesk('alumni')} className="bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left transition cursor-pointer">
+                <button type="button" onClick={() => setActiveDesk('alumni')} className="ui-press bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left cursor-pointer">
                   <div className="text-lg font-black text-white">{alumni.length}</div>
                   <div className="text-[10px] font-bold text-indigo-200">Mezun</div>
                 </button>
               )}
               {allowedSet.has('companies_protocols') && (
-                <button type="button" onClick={() => { setActiveDesk('companies_jobs'); setCompaniesSubTab('companies'); }} className="bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left transition cursor-pointer">
+                <button type="button" onClick={() => { setActiveDesk('companies_jobs'); setCompaniesSubTab('companies'); }} className="ui-press bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left cursor-pointer">
                   <div className="text-lg font-black text-white">{companies.length}</div>
                   <div className="text-[10px] font-bold text-indigo-200">Firma</div>
                 </button>
               )}
               {allowedSet.has('jobs_applications') && (
-                <button type="button" onClick={() => { setActiveDesk('companies_jobs'); setCompaniesSubTab('jobs'); }} className="bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left transition cursor-pointer">
+                <button type="button" onClick={() => { setActiveDesk('companies_jobs'); setCompaniesSubTab('jobs'); }} className="ui-press bg-white/10 hover:bg-white/15 rounded-2xl p-3 text-left cursor-pointer">
                   <div className="text-lg font-black text-white">{jobs.length}</div>
                   <div className="text-[10px] font-bold text-indigo-200">İlan</div>
                 </button>
@@ -2199,7 +2259,7 @@ export default function StaffPortal({
             <button
               type="button"
               onClick={() => setActiveDesk('approvals')}
-              className="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black transition cursor-pointer shadow-md"
+              className="ui-press tabular-figures w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black cursor-pointer shadow-md"
             >
               Onay & İşlem Kuyruğunu Aç ({totalPendingCount})
             </button>
@@ -2209,7 +2269,7 @@ export default function StaffPortal({
           <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Günlük Takip Notlarım</h3>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+              <span className="tabular-figures text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
                 {openTasksCount} açık
               </span>
             </div>
@@ -2219,17 +2279,17 @@ export default function StaffPortal({
                 value={newTaskText}
                 onChange={(e) => setNewTaskText(e.target.value)}
                 placeholder="Yeni görev notu..."
-                className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium"
+                className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium"
               />
               <button
                 type="submit"
                 aria-label="Görev Ekle"
-                className="p-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white cursor-pointer shrink-0"
+                className="ui-press p-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white cursor-pointer shrink-0"
               >
                 <Plus size={14} />
               </button>
             </form>
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+            <div className="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar pr-0.5">
               {dailyTasks.map(task => (
                 <div key={task.id} className="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                   <button
@@ -2242,7 +2302,7 @@ export default function StaffPortal({
                     ) : (
                       <Square size={14} className="text-slate-400 mt-0.5 shrink-0" />
                     )}
-                    <span className={`text-xs leading-snug ${task.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200 font-semibold'}`}>
+                    <span className={`text-xs leading-snug break-words ${task.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200 font-semibold'}`}>
                       {task.text}
                     </span>
                   </button>
@@ -2257,6 +2317,49 @@ export default function StaffPortal({
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Kurumsal Mesai & Hızlı Devir Araçları */}
+          <div className="bg-white dark:bg-[#131c31] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-xs space-y-3" data-testid="staff-shift-tools">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                <Clock size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" /> Mesai & Devir Araçları
+              </h3>
+              <span className="tabular-figures text-[10px] font-bold text-slate-400">
+                {recentStaffActions.length} işlem
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-1.5">
+              <button
+                type="button"
+                onClick={handleExportShiftSummary}
+                className="ui-press w-full px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-800 dark:text-indigo-200 text-[11px] font-black flex items-center justify-between cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5 truncate"><Printer size={13} className="shrink-0" /> Günlük Mesai Özeti (PDF)</span>
+                <ArrowUpRight size={13} className="shrink-0" />
+              </button>
+              {allowedSet.has('companies_protocols') && (
+                <button
+                  type="button"
+                  onClick={() => setProtocolEditorState({ open: true, mode: 'template', protocol: null })}
+                  className="ui-press w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold flex items-center justify-between cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5 truncate"><Settings2 size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" /> Protokol Şablonunu Düzenle</span>
+                  <ArrowUpRight size={13} className="shrink-0" />
+                </button>
+              )}
+            </div>
+            {recentStaffActions.length > 0 && (
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Son İşlemlerim</p>
+                {recentStaffActions.slice(0, 3).map(act => (
+                  <div key={act.id} className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                    <span className="truncate font-medium">{act.label}</span>
+                    <span className="tabular-figures text-[10px] font-bold text-slate-400 shrink-0">{act.time}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <BranchNewsWidget branch="staff" currentUser={effectiveUser} setView={setView} />
@@ -2308,7 +2411,7 @@ export default function StaffPortal({
           aria-modal="true"
           data-testid="staff-detail-modal"
         >
-          <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700 rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700 rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-modal-enter">
             <div className="bg-gradient-to-r from-slate-950 via-indigo-900 to-blue-900 text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
                 <span className="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-sky-200 mb-1">
